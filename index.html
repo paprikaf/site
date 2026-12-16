@@ -3,15 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F3F6F7" />
+    <meta name="theme-color" content="#FAF9F6" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {
+          /* storage unavailable */
+        }
+        const dark =
+          saved === 'dark' ||
+          (saved !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? '#0D0E10'
+          : '#FAF9F6';
+      })();
+    </script>
+    <style media="screen">
+      html {
+        background: #faf9f6;
+      }
+      html[data-theme='dark'] {
+        color-scheme: dark;
+        background: #0d0e10;
+      }
+    </style>
+    <link
+      rel="preload"
+      href="/fonts/instrument-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta name="author" content="Ahmed Felfel" />
     <meta
       name="description"
       content="Ahmed Felfel is a product engineer and GTM Engineer at Builder.io. He has built learning software, developer tools, and internal AI systems."
     />
 
-    <link rel="icon" type="image/png" href="/brand-mark.png" />
-    <link rel="apple-touch-icon" href="/brand-mark.png" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23C9381C'/%3E%3C/svg%3E"
+    />
     <link rel="canonical" href="https://paprikaf.com/" />
 
     <meta property="og:type" content="website" />

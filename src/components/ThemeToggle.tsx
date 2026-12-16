@@ -1,49 +1,83 @@
-import { useEffect, useState } from 'react';
-import { Sun, Moon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useEffect, useRef, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+
+type Theme = 'light' | 'dark';
+
+function preference(value: string | null): Theme | null {
+  return value === 'dark' || value === 'light' ? value : null;
+}
+
+function storedTheme() {
+  try {
+    return preference(localStorage.getItem('theme'));
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]'
+  );
+  if (meta) meta.content = theme === 'dark' ? '#0D0E10' : '#FAF9F6';
+}
 
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+  );
+  const explicit = useRef<Theme | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-    const isDarkMode =
-      localStorage.getItem('theme') === 'dark' ||
-      (!localStorage.getItem('theme') &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches);
-    setIsDark(isDarkMode);
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    function syncTheme() {
+      const next = explicit.current ?? (media.matches ? 'dark' : 'light');
+      applyTheme(next);
+      setTheme(next);
     }
+    function onStorage(event: StorageEvent) {
+      if (event.key === 'theme' || event.key === null) {
+        explicit.current = storedTheme();
+        syncTheme();
+      }
+    }
+    explicit.current = storedTheme();
+    syncTheme();
+    media.addEventListener('change', syncTheme);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      media.removeEventListener('change', syncTheme);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
-  const toggleTheme = () => {
-    const newIsDark = !isDark;
-    setIsDark(newIsDark);
-
-    if (newIsDark) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    explicit.current = next;
+    applyTheme(next);
+    setTheme(next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* The selection still applies for this visit. */
     }
   };
 
-  if (!mounted) return null;
-
   return (
-    <Button
-      onClick={toggleTheme}
-      variant="ghost"
-      size="icon"
-      aria-label="Toggle theme"
-      className="rounded-sm"
+    <button
+      className="theme-toggle"
+      type="button"
+      onClick={toggle}
+      aria-label="Dark theme"
+      aria-pressed={theme === 'dark'}
+      title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
     >
-      <Sun className="hidden dark:inline h-5 w-5 stroke-foreground" />
-      <Moon className="inline dark:hidden h-5 w-5 stroke-foreground" />
-      <span className="sr-only">Toggle theme</span>
-    </Button>
+      {theme === 'dark' ? (
+        <Sun aria-hidden="true" />
+      ) : (
+        <Moon aria-hidden="true" />
+      )}
+    </button>
   );
 }

@@ -6,7 +6,7 @@ import {
   FileUp,
   Link2,
   LoaderCircle,
-  Paperclip,
+  PencilLine,
   X,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
@@ -41,7 +41,27 @@ import {
   type FitStageId,
 } from './fit-stream';
 import { WaitPlate } from './WaitPlate';
-import { SAMPLE_ROLE_TEXT } from './sample-role';
+import { SAMPLE_ROLE_LABEL, SAMPLE_ROLE_TEXT } from './sample-role';
+
+const INPUT_MODES = [
+  { id: 'paste', label: 'Paste role', Icon: PencilLine },
+  { id: 'url', label: 'From URL', Icon: Link2 },
+  { id: 'file', label: 'Upload file', Icon: FileUp },
+] as const;
+type InputMode = (typeof INPUT_MODES)[number]['id'];
+
+const MATCH_SECTIONS = [
+  {
+    relationship: 'direct',
+    title: 'Strong evidence',
+    empty: 'No direct matches in the public work reviewed.',
+  },
+  {
+    relationship: 'adjacent',
+    title: 'Adjacent',
+    empty: 'No adjacent matches in the public work reviewed.',
+  },
+] as const;
 
 const MIN_ROLE_LENGTH = 250;
 const MAX_ROLE_LENGTH = 12_000;
@@ -300,11 +320,13 @@ function formatEvidenceReviewedAt(version: string): string | null {
 function SourceReference({ source }: { source: FitEvidenceSource }) {
   const content = (
     <>
+      <span className="role-fit__source-label">
+        {source.label}
+        {source.url && <ArrowUpRight aria-hidden="true" />}
+      </span>
       <span className="role-fit__provenance">
         {PROVENANCE_LABELS[source.provenance]}
       </span>
-      <span>{source.label}</span>
-      {source.url ? <ArrowUpRight aria-hidden="true" /> : null}
     </>
   );
 
@@ -328,7 +350,7 @@ function EvidenceRecord({ evidence }: { evidence: FitEvidence }) {
   return (
     <div className="role-fit__evidence-record">
       <div className="role-fit__evidence-heading">
-        <h5>{evidence.title}</h5>
+        <h6>{evidence.title}</h6>
         <span>{evidence.organization}</span>
       </div>
       <p>{evidence.claim}</p>
@@ -369,117 +391,83 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
     <article className="role-fit__desk" aria-labelledby="fit-brief-title">
       <header className="role-fit__desk-header">
         <div>
-          <p className="role-fit__desk-label">Role interpretation</p>
-          <h3 id="fit-brief-title">{roleName || 'Pasted role'}</h3>
+          <p className="role-fit__desk-label">Role fit brief</p>
+          <h3 id="fit-brief-title">{roleName || 'Your role'}</h3>
         </div>
-        <p>
-          This uses only what you pasted. Any inferred priorities are labeled.
-        </p>
+        <p className="role-fit__summary">{brief.summary}</p>
       </header>
 
-      <ul className="role-fit__requirements" aria-label="Role priorities">
-        {brief.role.requirements.slice(0, 6).map((requirement) => (
-          <li key={requirement.id}>
-            <span>{PRIORITY_LABELS[requirement.priority]}</span>
-            {requirement.label}
-          </li>
-        ))}
-      </ul>
+      <details className="role-fit__priorities">
+        <summary>Role requirements ({brief.role.requirements.length})</summary>
+        <ul className="role-fit__requirements">
+          {brief.role.requirements.map((requirement) => (
+            <li key={requirement.id}>
+              <span>{PRIORITY_LABELS[requirement.priority]}</span>
+              {requirement.label}
+            </li>
+          ))}
+        </ul>
+      </details>
 
-      <section
-        className="role-fit__summary"
-        aria-labelledby="fit-summary-title"
-      >
-        <p className="role-fit__desk-label" id="fit-summary-title">
-          Bottom line
-        </p>
-        <p>{brief.summary}</p>
-      </section>
-
-      <section
-        className="role-fit__desk-section"
-        aria-labelledby="fit-overlaps-title"
-      >
-        <header className="role-fit__section-heading">
-          <p className="role-fit__desk-label">Matches</p>
-          <h4 id="fit-overlaps-title">Where Ahmed’s work lines up</h4>
-        </header>
-
-        <div className="role-fit__matches">
-          {brief.matches.length > 0 ? (
-            brief.matches.map((match) => {
-              const requirement = requirementById.get(match.requirementId);
-
-              return (
-                <article
-                  className="role-fit__match"
-                  key={`${match.requirementId}-${match.relationship}`}
-                >
-                  <div className="role-fit__match-role">
-                    <span className="role-fit__relationship">
-                      {match.relationship === 'direct'
-                        ? 'Mapped overlap'
-                        : 'Related work'}
-                    </span>
+      {MATCH_SECTIONS.map(({ relationship, title, empty }) => {
+        const matches = brief.matches.filter(
+          (match) => match.relationship === relationship
+        );
+        return (
+          <section
+            key={relationship}
+            className="role-fit__desk-section"
+            aria-labelledby={`fit-${relationship}-title`}
+          >
+            <h4 id={`fit-${relationship}-title`}>{title}</h4>
+            <div className="role-fit__matches">
+              {matches.length === 0 && (
+                <p className="role-fit__empty-result">{empty}</p>
+              )}
+              {matches.map((match) => {
+                const requirement = requirementById.get(match.requirementId);
+                return (
+                  <article
+                    key={match.requirementId}
+                    className="role-fit__match"
+                  >
                     <h5>{requirement?.label ?? 'Role requirement'}</h5>
                     {requirement?.sourceExcerpt &&
-                    requirement.sourceExcerpt !== requirement.label ? (
-                      <p>“{requirement.sourceExcerpt}”</p>
-                    ) : null}
-                  </div>
-
-                  <div className="role-fit__arrow" aria-hidden="true">
-                    <ArrowRight />
-                  </div>
-
-                  <div className="role-fit__match-evidence">
+                      requirement.sourceExcerpt !== requirement.label && (
+                        <blockquote>“{requirement.sourceExcerpt}”</blockquote>
+                      )}
                     <p className="role-fit__rationale">{match.rationale}</p>
                     {match.evidence.map((evidence) => (
                       <EvidenceRecord key={evidence.id} evidence={evidence} />
                     ))}
-                  </div>
-                </article>
-              );
-            })
-          ) : (
-            <p className="role-fit__empty-result">
-              Nothing on this site clearly matches the role. Ahmed may still
-              have relevant experience that isn’t public.
-            </p>
-          )}
-        </div>
-      </section>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
 
       <section
         className="role-fit__desk-section"
         aria-labelledby="fit-unknowns-title"
       >
-        <header className="role-fit__section-heading">
-          <p className="role-fit__desk-label">Open questions</p>
-          <h4 id="fit-unknowns-title">What this site can’t answer</h4>
-        </header>
-
+        <h4 id="fit-unknowns-title">What this site can’t answer</h4>
         <div className="role-fit__unknowns">
-          {brief.unknowns.length > 0 ? (
-            brief.unknowns.map((unknown) => {
-              const requirement = requirementById.get(unknown.requirementId);
-
-              return (
-                <article key={`${unknown.requirementId}-${unknown.reason}`}>
-                  <div>
-                    <span>No public evidence here</span>
-                    <h5>{requirement?.label ?? 'Role requirement'}</h5>
-                  </div>
-                  <p>{unknown.explanation}</p>
-                </article>
-              );
-            })
-          ) : (
+          {brief.unknowns.length === 0 && (
             <p className="role-fit__empty-result">
-              This comparison did not leave any listed requirement without
-              related public work.
+              Every listed requirement has some related public evidence.
             </p>
           )}
+          {brief.unknowns.map((unknown) => (
+            <article key={unknown.requirementId}>
+              <h5>
+                {requirementById.get(unknown.requirementId)?.label ??
+                  'Role requirement'}
+              </h5>
+              <p>{unknown.explanation}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -487,17 +475,10 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
         className="role-fit__desk-section"
         aria-labelledby="fit-questions-title"
       >
-        <header className="role-fit__section-heading">
-          <p className="role-fit__desk-label">Interview guide</p>
-          <h4 id="fit-questions-title">Questions worth asking Ahmed</h4>
-        </header>
-
+        <h4 id="fit-questions-title">Questions to ask Ahmed</h4>
         <ol className="role-fit__questions">
-          {brief.interviewQuestions.map((question, index) => (
-            <li key={question.question}>
-              <span aria-hidden="true">Q{index + 1}</span>
-              <p>{question.question}</p>
-            </li>
+          {brief.interviewQuestions.map((question) => (
+            <li key={question.question}>{question.question}</li>
           ))}
         </ol>
       </section>
@@ -506,10 +487,8 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
         <div>
           <p className="role-fit__desk-label">About this brief</p>
           <p>
-            This AI-assisted comparison uses claims and links Ahmed has
-            published. Project links show that the work exists; some role and
-            ownership details are Ahmed’s own account. Use the questions above
-            to verify them, or{' '}
+            This comparison draws on public work. Ahmed’s own accounts of his
+            role are labeled alongside independent records. You can also{' '}
             <a href="#ask-your-ai">ask your own AI the follow-ups</a>.
           </p>
           <p className="role-fit__meta">
@@ -533,6 +512,8 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
 }
 
 export function RoleFit() {
+  const [inputMode, setInputMode] = useState<InputMode>('paste');
+  const [runningSample, setRunningSample] = useState(false);
   const [roleText, setRoleText] = useState('');
   const [roleFiles, setRoleFiles] = useState<RoleFileState[]>([]);
   const [roleUrl, setRoleUrl] = useState('');
@@ -548,6 +529,7 @@ export function RoleFit() {
   const fileReadSequenceRef = useRef(0);
   const fileReadersRef = useRef(new Map<string, AbortController>());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const tabRefs = useRef(new Map<InputMode, HTMLButtonElement>());
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const readyFiles = useMemo(
@@ -715,6 +697,7 @@ export function RoleFit() {
   };
 
   const handleDragOver = (event: DragEvent<HTMLElement>) => {
+    if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
 
     if (!isLoading && roleFiles.length < MAX_FILES) {
@@ -730,10 +713,12 @@ export function RoleFit() {
   };
 
   const handleDrop = (event: DragEvent<HTMLElement>) => {
+    if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
     setIsDragActive(false);
 
     if (!isLoading) {
+      selectMode('file');
       addRoleFiles(Array.from(event.dataTransfer.files));
     }
   };
@@ -755,16 +740,6 @@ export function RoleFit() {
     }
 
     fileInputRef.current?.click();
-  };
-
-  const handleUseSample = () => {
-    if (isLoading) return;
-
-    setRoleText(SAMPLE_ROLE_TEXT);
-    setFieldError(null);
-    setRequestState({ status: 'idle' });
-    setNotice('Sample role loaded. Edit it or compare it as is.');
-    focusTextarea(true);
   };
 
   const handleLoadUrl = async () => {
@@ -790,9 +765,8 @@ export function RoleFit() {
         signal: controller.signal,
       });
 
-      if (urlControllerRef.current !== controller) return;
-
       const payload: unknown = await response.json().catch(() => null);
+      if (urlControllerRef.current !== controller) return;
 
       if (!response.ok) {
         const apiError = getApiError(payload);
@@ -832,7 +806,7 @@ export function RoleFit() {
         status: 'loaded',
         label: `Loaded ${what} from ${where}. Check it before comparing.`,
       });
-      setNotice('Role loaded from the link.');
+      setInputMode('paste');
       focusTextarea(true);
     } catch {
       if (controller.signal.aborted) return;
@@ -849,35 +823,15 @@ export function RoleFit() {
     }
   };
 
-  const handleUrlKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    // Enter in this field means "load this link", never "run the comparison".
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      void handleLoadUrl();
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (requestState.status === 'loading' || abortControllerRef.current) {
-      return;
-    }
-
-    if (filesAreReading) {
-      setFieldError('Wait for the attached files to finish reading.');
-      setNotice(null);
-      return;
-    }
-
-    const text = roleInput.trim();
+  const compareRole = async (text: string) => {
+    if (abortControllerRef.current) return;
 
     if (text.length < MIN_ROLE_LENGTH) {
       const message = `Add the role’s responsibilities and requirements (${MIN_ROLE_LENGTH} characters minimum).`;
       setFieldError(message);
       setRequestState({ status: 'idle' });
       setNotice(null);
-      textareaRef.current?.focus();
+      returnToInput();
       return;
     }
 
@@ -886,7 +840,7 @@ export function RoleFit() {
       setFieldError(message);
       setRequestState({ status: 'idle' });
       setNotice(null);
-      textareaRef.current?.focus();
+      returnToInput();
       return;
     }
 
@@ -917,6 +871,7 @@ export function RoleFit() {
 
       if (!response.ok) {
         const errorPayload: unknown = await response.json().catch(() => null);
+        if (abortControllerRef.current !== controller) return;
         const apiError = getApiError(errorPayload);
         const message =
           response.status === 429
@@ -938,6 +893,7 @@ export function RoleFit() {
       if (!isUiMessageStream) {
         const payload: unknown = await response.json().catch(() => null);
 
+        if (abortControllerRef.current !== controller) return;
         if (!isFitBrief(payload)) {
           setRequestState({
             status: 'error',
@@ -1028,18 +984,29 @@ export function RoleFit() {
     }
   };
 
+  const returnToInput = () => {
+    if (inputMode === 'paste') {
+      focusTextarea();
+    } else {
+      window.requestAnimationFrame(() =>
+        tabRefs.current.get(inputMode)?.focus()
+      );
+    }
+  };
+
   const handleCancel = () => {
     abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setRequestState({ status: 'idle' });
     setNotice(FIT_STOPPED_COPY);
-    focusTextarea();
+    returnToInput();
   };
 
   const handleEdit = () => {
     setRequestState({ status: 'idle' });
     setFieldError(null);
-    setNotice('Role description ready to edit.');
-    focusTextarea();
+    setNotice(null);
+    returnToInput();
   };
 
   const handleReset = () => {
@@ -1047,6 +1014,7 @@ export function RoleFit() {
     fileReadersRef.current.clear();
     urlControllerRef.current?.abort();
     urlControllerRef.current = null;
+    setInputMode('paste');
     setRoleText('');
     setRoleFiles([]);
     setRoleUrl('');
@@ -1066,351 +1034,424 @@ export function RoleFit() {
     clearTransientState();
   };
 
-  const handleTextareaKeyDown = (
-    event: ReactKeyboardEvent<HTMLTextAreaElement>
-  ) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      event.currentTarget.form?.requestSubmit();
+  const isLoading = requestState.status === 'loading';
+  const importing = urlState.status === 'loading';
+  const showingSample = isLoading && runningSample;
+  const visibleMode = showingSample ? 'paste' : inputMode;
+  const inputLength = showingSample ? SAMPLE_ROLE_TEXT.length : roleInputLength;
+  const belowFloor = inputLength < MIN_ROLE_LENGTH;
+  const overCeiling = inputLength > MAX_ROLE_LENGTH;
+  const submitBlocked = filesAreReading || belowFloor || overCeiling;
+
+  const selectMode = (mode: InputMode) => {
+    if (mode === inputMode) return;
+    if (importing) {
+      urlControllerRef.current?.abort();
+      urlControllerRef.current = null;
+      setUrlState({ status: 'idle' });
     }
+    clearTransientState();
+    setInputMode(mode);
   };
 
-  const isLoading = requestState.status === 'loading';
-  const showForm = requestState.status !== 'success';
+  const handleTabKey = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (index + 1) % INPUT_MODES.length;
+        break;
+      case 'ArrowLeft':
+        next = (index + INPUT_MODES.length - 1) % INPUT_MODES.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = INPUT_MODES.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const mode = INPUT_MODES[next].id;
+    selectMode(mode);
+    tabRefs.current.get(mode)?.focus();
+  };
 
-  // The 250-character floor is the real gate, so count toward it first. Showing
-  // "0 / 12,000" advertises a ceiling nobody is near and hides the requirement
-  // that actually blocks the visitor.
-  const belowFloor = roleInputLength < MIN_ROLE_LENGTH;
-  const overCeiling = roleInputLength > MAX_ROLE_LENGTH;
-  const countTarget = belowFloor ? MIN_ROLE_LENGTH : MAX_ROLE_LENGTH;
-  const countLabel = `${roleInputLength.toLocaleString()} / ${countTarget.toLocaleString()}`;
-  const countAriaLabel = belowFloor
-    ? `${roleInputLength.toLocaleString()} of ${MIN_ROLE_LENGTH.toLocaleString()} characters needed to compare`
-    : `${roleInputLength.toLocaleString()} of ${MAX_ROLE_LENGTH.toLocaleString()} combined characters used`;
-  const countClassName = overCeiling
-    ? 'role-fit__count role-fit__count--over'
-    : belowFloor && roleInputLength > 0
-      ? 'role-fit__count role-fit__count--pending'
-      : 'role-fit__count';
-  const submitBlocked = filesAreReading || belowFloor || overCeiling;
-  const gateHint = filesAreReading
-    ? 'Reading the attached files…'
-    : overCeiling
-      ? `Remove ${(roleInputLength - MAX_ROLE_LENGTH).toLocaleString()} characters to compare.`
-      : roleInputLength === 0
-        ? 'Load a link, paste a role, or try the sample.'
-        : belowFloor
-          ? `${(MIN_ROLE_LENGTH - roleInputLength).toLocaleString()} more characters needed.`
-          : `Takes about 15 seconds. ${SUBMIT_SHORTCUT} to compare.`;
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isLoading || importing) return;
+    if (inputMode === 'url') {
+      void handleLoadUrl();
+      return;
+    }
+    if (filesAreReading) {
+      setFieldError('Wait for the attached files to finish reading.');
+      return;
+    }
+    setRunningSample(false);
+    void compareRole(roleInput.trim());
+  };
+
+  const handleUseSample = () => {
+    if (isLoading || importing || filesAreReading) return;
+    if (!roleText && !roleUrl && roleFiles.length === 0) {
+      setRoleText(SAMPLE_ROLE_TEXT);
+      setInputMode('paste');
+    }
+    setRunningSample(true);
+    void compareRole(SAMPLE_ROLE_TEXT);
+  };
+
+  const gateHint =
+    inputMode === 'url'
+      ? 'Review the imported text before comparing.'
+      : filesAreReading
+        ? 'Reading files in your browser…'
+        : overCeiling
+          ? `Remove ${(inputLength - MAX_ROLE_LENGTH).toLocaleString()} characters to compare.`
+          : belowFloor
+            ? `${(MIN_ROLE_LENGTH - inputLength).toLocaleString()}${inputLength ? ' more' : ''} characters needed.`
+            : `About 15 seconds · ${SUBMIT_SHORTCUT}`;
 
   return (
     <section
       className="role-fit"
       id="role-fit"
       aria-labelledby="role-fit-title"
-      aria-busy={isLoading}
     >
-      <div className="role-fit__inner">
-        <header className="role-fit__intro">
-          <p className="eyebrow">ROLE / EVIDENCE</p>
-          <div>
-            <h2 id="role-fit-title">How does Ahmed fit this role?</h2>
-            <p>
-              Bring a job posting as a link, the text, or a file. You’ll see
-              where Ahmed’s public work lines up, what this site can’t answer,
-              and three questions to test the fit.
-            </p>
-          </div>
-        </header>
+      <header className="role-fit__intro">
+        <h2 id="role-fit-title">
+          Check fit against <em>a role.</em>
+        </h2>
+        <p>
+          Each match is checked server-side against Ahmed’s public work, and the
+          brief flags what the evidence leaves open.
+        </p>
+      </header>
 
-        {showForm ? (
-          <div className="role-fit__workbench">
-            <form
-              className={`role-fit__form${isDragActive ? ' role-fit__form--dropping' : ''}`}
-              onSubmit={handleSubmit}
-              onDragEnter={handleDragOver}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              aria-labelledby="role-fit-add-title"
-              noValidate
-            >
-              <div className="role-fit__paste">
-                <div className="role-fit__paste-head">
-                  <div>
-                    <h3 id="role-fit-add-title">Add the role</h3>
-                    <p>
-                      Load a job link, attach a file, or paste the text.
-                      Whatever you add lands in the field below, so you can
-                      check it before comparing.
-                    </p>
-                  </div>
+      {requestState.status !== 'success' ? (
+        <div className="role-fit__workbench">
+          <form
+            className="role-fit__form"
+            aria-labelledby="role-fit-title"
+            onSubmit={handleSubmit}
+            onDragEnter={handleDragOver}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault();
+                event.currentTarget.requestSubmit();
+              }
+            }}
+            noValidate
+          >
+            <div className="role-fit__toolbar">
+              <div
+                className="role-fit__tabs"
+                role="tablist"
+                aria-label="Role input method"
+              >
+                {INPUT_MODES.map(({ id, label, Icon }, index) => (
                   <button
+                    key={id}
+                    id={`role-tab-${id}`}
                     type="button"
-                    className="role-fit__sample"
-                    onClick={handleUseSample}
+                    role="tab"
+                    ref={(node) => {
+                      if (node) tabRefs.current.set(id, node);
+                      else tabRefs.current.delete(id);
+                    }}
+                    aria-selected={visibleMode === id}
+                    aria-controls={`role-panel-${id}`}
+                    tabIndex={visibleMode === id ? 0 : -1}
+                    onClick={() => selectMode(id)}
+                    onKeyDown={(event) => handleTabKey(event, index)}
                     disabled={isLoading}
                   >
-                    <FileText aria-hidden="true" />
-                    Try a sample role
+                    <Icon aria-hidden="true" />
+                    {label}
                   </button>
-                </div>
-
-                <div className="role-fit__sources">
-                  <div className="role-fit__url">
-                    <Link2 aria-hidden="true" />
-                    <input
-                      type="url"
-                      id="role-fit-url"
-                      value={roleUrl}
-                      onChange={(event) => {
-                        setRoleUrl(event.target.value);
-                        if (urlState.status !== 'loading') {
-                          setUrlState({ status: 'idle' });
-                        }
-                      }}
-                      onKeyDown={handleUrlKeyDown}
-                      placeholder="Paste a job posting link"
-                      aria-label="Job posting link"
-                      aria-describedby="role-fit-source-help"
-                      spellCheck={false}
-                      autoComplete="off"
-                      disabled={isLoading}
-                    />
-                    <button
-                      type="button"
-                      className="role-fit__url-load"
-                      onClick={() => void handleLoadUrl()}
-                      disabled={
-                        isLoading ||
-                        urlState.status === 'loading' ||
-                        roleUrl.trim().length === 0
-                      }
-                    >
-                      {urlState.status === 'loading' ? (
-                        <>
-                          <LoaderCircle aria-hidden="true" />
-                          Loading
-                        </>
-                      ) : (
-                        'Load'
-                      )}
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="role-fit__attach-button"
-                    onClick={openFilePicker}
-                    aria-disabled={
-                      isLoading || roleFiles.length >= MAX_FILES
-                        ? 'true'
-                        : undefined
-                    }
-                    aria-describedby="role-fit-source-help"
-                  >
-                    <Paperclip aria-hidden="true" />
-                    {roleFiles.length >= MAX_FILES
-                      ? `${MAX_FILES} files added`
-                      : 'Attach files'}
-                  </button>
-                </div>
-
-                <p id="role-fit-source-help" className="role-fit__source-help">
-                  Links work on job boards that publish the text in the page.
-                  Files: PDF, DOCX, TXT, or Markdown, up to {MAX_FILES} at{' '}
-                  {MAX_FILE_SIZE_LABEL} each. You can also drop them anywhere on
-                  this panel.
-                </p>
-
-                {urlState.status === 'error' ? (
-                  <p className="role-fit__url-note is-error" role="alert">
-                    {urlState.message}
-                  </p>
-                ) : urlState.status === 'loaded' ? (
-                  <p className="role-fit__url-note is-loaded" role="status">
-                    <Check aria-hidden="true" />
-                    {urlState.label}
-                  </p>
-                ) : null}
-
-                <input
-                  ref={fileInputRef}
-                  className="role-fit__file-input"
-                  type="file"
-                  aria-label="Choose job description files"
-                  accept={ACCEPTED_FILE_TYPES}
-                  multiple
-                  onChange={handleFileInputChange}
-                  disabled={isLoading || roleFiles.length >= MAX_FILES}
-                  tabIndex={-1}
-                />
-
-                {roleFiles.length > 0 ? (
-                  <ul
-                    className="role-fit__file-list"
-                    aria-label="Files added to the role description"
-                    aria-live="polite"
-                  >
-                    {roleFiles.map((roleFile) => (
-                      <li
-                        key={roleFile.id}
-                        className={`role-fit__file-row role-fit__file-row--${roleFile.status}`}
-                      >
-                        <span className="role-fit__file-status">
-                          {roleFile.status === 'reading' ? (
-                            <LoaderCircle aria-hidden="true" />
-                          ) : roleFile.status === 'ready' ? (
-                            <Check aria-hidden="true" />
-                          ) : (
-                            <span aria-hidden="true">!</span>
-                          )}
-                        </span>
-                        <span className="role-fit__file-copy">
-                          <strong>{roleFile.file.name}</strong>
-                          <small>
-                            {roleFile.status === 'reading'
-                              ? 'Reading locally…'
-                              : roleFile.status === 'ready'
-                                ? `${formatFileSize(roleFile.file.size)} · ${roleFile.text.trim().length.toLocaleString()} characters ready`
-                                : roleFile.error}
-                          </small>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFile(roleFile.id)}
-                          disabled={isLoading}
-                          aria-label={`Remove ${roleFile.file.name}`}
-                        >
-                          <X aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {/* The count sits on the field it measures. It shows the
-                    250-character floor first, because that is the limit a
-                    visitor actually hits. */}
+                ))}
+              </div>
+              <button
+                type="button"
+                className="role-fit__button role-fit__sample"
+                title={SAMPLE_ROLE_LABEL}
+                onClick={handleUseSample}
+                disabled={isLoading || importing || filesAreReading}
+              >
+                <FileText aria-hidden="true" />
+                Run sample role
+              </button>
+            </div>
+            <div className="role-fit__editor">
+              <div
+                id="role-panel-paste"
+                role="tabpanel"
+                aria-labelledby="role-tab-paste"
+                hidden={visibleMode !== 'paste'}
+              >
                 <div className="role-fit__field-head">
                   <label htmlFor="role-fit-input">Role description</label>
-                  <span className={countClassName} aria-label={countAriaLabel}>
-                    {countLabel}
+                  <span
+                    className="role-fit__count"
+                    data-over={overCeiling}
+                    title="Combined character count, including attachments"
+                  >
+                    {inputLength.toLocaleString()} /{' '}
+                    {(belowFloor
+                      ? MIN_ROLE_LENGTH
+                      : MAX_ROLE_LENGTH
+                    ).toLocaleString()}
                   </span>
                 </div>
-
                 <textarea
                   ref={textareaRef}
                   id="role-fit-input"
                   name="role-description"
-                  value={roleText}
+                  value={showingSample ? SAMPLE_ROLE_TEXT : roleText}
                   onChange={(event) => handleRoleTextChange(event.target.value)}
-                  onKeyDown={handleTextareaKeyDown}
+                  placeholder="Paste the responsibilities and requirements from a public job posting…"
+                  aria-describedby={
+                    fieldError
+                      ? 'role-fit-input-error'
+                      : isLoading
+                        ? undefined
+                        : 'role-fit-gate'
+                  }
+                  aria-invalid={fieldError ? true : undefined}
                   maxLength={MAX_ROLE_LENGTH}
-                  placeholder="Paste the full role here — responsibilities, requirements, team context…"
-                  aria-describedby={`role-fit-input-help${fieldError ? ' role-fit-input-error' : ''}`}
-                  aria-invalid={fieldError ? 'true' : undefined}
                   disabled={isLoading}
                 />
-
-                <div className="role-fit__dropveil" aria-hidden="true">
-                  <span>
-                    <FileUp aria-hidden="true" />
-                    Drop to add files
-                  </span>
-                </div>
               </div>
-
-              <div className="role-fit__input-meta">
-                <p id="role-fit-input-help">
-                  Public role descriptions only. Responsibilities and
-                  requirements give the sharpest comparison.
+              <div
+                id="role-panel-url"
+                role="tabpanel"
+                aria-labelledby="role-tab-url"
+                hidden={visibleMode !== 'url'}
+              >
+                <label htmlFor="role-fit-url">Job posting URL</label>
+                <input
+                  id="role-fit-url"
+                  type="url"
+                  value={roleUrl}
+                  inputMode="url"
+                  onChange={(event) => {
+                    setRoleUrl(event.target.value);
+                    setUrlState({ status: 'idle' });
+                  }}
+                  placeholder="https://…"
+                  spellCheck={false}
+                  autoComplete="off"
+                  aria-describedby="role-fit-url-help"
+                  disabled={isLoading || importing}
+                />
+                <p className="role-fit__hint" id="role-fit-url-help">
+                  Use a public posting that opens without signing in.
                 </p>
-                {fieldError ? (
-                  <p id="role-fit-input-error" role="alert">
-                    {fieldError}
+                {urlState.status === 'error' && (
+                  <p className="role-fit__feedback" role="alert">
+                    {urlState.message}
                   </p>
-                ) : null}
-              </div>
-
-              <div className="role-fit__form-footer">
-                {isLoading && requestState.status === 'loading' ? (
-                  <WaitPlate
-                    stage={requestState.stage}
-                    label={requestState.label}
-                    onCancel={handleCancel}
-                  />
-                ) : (
-                  <>
-                    <button
-                      className="role-fit__submit"
-                      type="submit"
-                      data-blocked={submitBlocked ? 'true' : undefined}
-                      aria-disabled={submitBlocked ? 'true' : undefined}
-                    >
-                      {filesAreReading
-                        ? 'Reading files…'
-                        : 'Compare with Ahmed’s work'}
-                      <ArrowRight aria-hidden="true" />
-                    </button>
-                    <p className="role-fit__gate">{gateHint}</p>
-                  </>
                 )}
               </div>
-            </form>
-
-            <ul className="role-fit__promises">
-              <li>
-                <span>In your browser</span>
-                Files are parsed locally. The file itself never leaves your
-                machine.
-              </li>
-              <li>
-                <span>Sent once</span>
-                Only the extracted text goes to Anthropic, for this one
-                comparison.
-              </li>
-              <li>
-                <span>Not stored</span>
-                Ahmed’s site does not save the role description or the brief.
-              </li>
-            </ul>
-
-            {requestState.status === 'error' ? (
-              <div className="role-fit__error" role="alert">
-                <div>
-                  <p className="role-fit__desk-label">Brief not completed</p>
-                  <p>{requestState.message}</p>
-                </div>
-                <Link to="/resume">Read Ahmed’s résumé</Link>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {notice ? (
-          <p className="role-fit__notice" role="status" aria-live="polite">
-            {notice}
-          </p>
-        ) : null}
-
-        {requestState.status === 'success' ? (
-          <div ref={resultRef} className="role-fit__result" tabIndex={-1}>
-            <div className="role-fit__result-actions">
-              <div>
-                <button type="button" onClick={handleEdit}>
-                  Edit role
-                </button>
-                <button type="button" onClick={handleReset}>
-                  Try another role
+              <div
+                id="role-panel-file"
+                role="tabpanel"
+                aria-labelledby="role-tab-file"
+                hidden={visibleMode !== 'file'}
+              >
+                <button
+                  type="button"
+                  className="role-fit__dropzone"
+                  onClick={openFilePicker}
+                  disabled={isLoading || roleFiles.length >= MAX_FILES}
+                >
+                  <FileUp aria-hidden="true" />
+                  <span>
+                    Choose files{' '}
+                    <span className="role-fit__drop-hint">
+                      or drop them here
+                    </span>
+                  </span>
+                  <small>
+                    PDF, DOCX, TXT or Markdown
+                    <br />
+                    Up to {MAX_FILES} files · {MAX_FILE_SIZE_LABEL} each
+                  </small>
                 </button>
               </div>
             </div>
-            <FitBriefView brief={requestState.brief} />
+
+            <input
+              hidden
+              ref={fileInputRef}
+              type="file"
+              aria-label="Choose job description files"
+              accept={ACCEPTED_FILE_TYPES}
+              multiple
+              onChange={handleFileInputChange}
+              disabled={isLoading || roleFiles.length >= MAX_FILES}
+            />
+
+            {roleFiles.length > 0 && (
+              <ul
+                className="role-fit__file-list"
+                data-draft-hidden={showingSample || undefined}
+                aria-label="Attached files"
+                aria-live="polite"
+              >
+                {roleFiles.map((roleFile) => (
+                  <li key={roleFile.id} className="role-fit__file-row">
+                    {roleFile.status === 'reading' ? (
+                      <LoaderCircle
+                        className="role-fit__spinner"
+                        aria-hidden="true"
+                      />
+                    ) : roleFile.status === 'ready' ? (
+                      <Check aria-hidden="true" />
+                    ) : (
+                      <FileText aria-hidden="true" />
+                    )}
+                    <div>
+                      <strong>{roleFile.file.name}</strong>
+                      <small>
+                        {roleFile.status === 'reading'
+                          ? 'Reading locally…'
+                          : roleFile.status === 'ready'
+                            ? `${formatFileSize(roleFile.file.size)} · ${roleFile.text.trim().length.toLocaleString()} characters ready`
+                            : roleFile.error}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFile(roleFile.id)}
+                      disabled={isLoading}
+                      aria-label={`Remove ${roleFile.file.name}`}
+                    >
+                      <X aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {urlState.status === 'loaded' && (
+              <p
+                className="role-fit__hint"
+                role="status"
+                data-draft-hidden={showingSample || undefined}
+              >
+                {urlState.label}
+              </p>
+            )}
+            {fieldError && (
+              <p
+                id="role-fit-input-error"
+                className="role-fit__feedback"
+                role="alert"
+              >
+                {fieldError}
+              </p>
+            )}
+            {isDragActive && (
+              <div className="role-fit__dropveil" aria-hidden="true">
+                <FileUp />
+                Drop to attach files
+              </div>
+            )}
+
+            <div className="role-fit__form-footer">
+              {requestState.status === 'loading' ? (
+                <WaitPlate
+                  stage={requestState.stage}
+                  label={requestState.label}
+                  onCancel={handleCancel}
+                />
+              ) : (
+                <div className="role-fit__submit-row">
+                  <button
+                    className="role-fit__button role-fit__submit"
+                    type="submit"
+                    disabled={
+                      inputMode === 'url' && (importing || !roleUrl.trim())
+                    }
+                    aria-disabled={
+                      inputMode !== 'url' && submitBlocked ? true : undefined
+                    }
+                  >
+                    {inputMode === 'url'
+                      ? importing
+                        ? 'Importing…'
+                        : 'Import posting'
+                      : filesAreReading
+                        ? 'Reading files…'
+                        : 'Compare role'}
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                  <p className="role-fit__gate" id="role-fit-gate">
+                    {gateHint}
+                  </p>
+                </div>
+              )}
+            </div>
+          </form>
+          <p className="role-fit__privacy">
+            Files are read in your browser. Anthropic receives the role text for
+            this comparison. This site saves neither the role nor the brief.
+          </p>
+
+          {requestState.status === 'error' && (
+            <div className="role-fit__error" role="alert">
+              <div>
+                <strong>Comparison incomplete</strong>
+                <p>{requestState.message}</p>
+              </div>
+              <Link to="/resume">
+                Read Ahmed’s résumé <ArrowUpRight aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div
+          ref={resultRef}
+          className="role-fit__result"
+          tabIndex={-1}
+          aria-labelledby="fit-brief-title"
+        >
+          <div className="role-fit__result-actions">
+            <button
+              className="role-fit__button"
+              type="button"
+              onClick={handleEdit}
+            >
+              {runningSample &&
+              (roleText !== SAMPLE_ROLE_TEXT || roleFiles.length > 0)
+                ? 'Back to your role'
+                : 'Edit role'}
+            </button>
+            <button
+              className="role-fit__button"
+              type="button"
+              onClick={handleReset}
+            >
+              Try another role
+            </button>
           </div>
-        ) : null}
-      </div>
+          <FitBriefView brief={requestState.brief} />
+        </div>
+      )}
+      {notice && (
+        <p className="role-fit__notice" role="status">
+          {notice}
+        </p>
+      )}
     </section>
   );
 }

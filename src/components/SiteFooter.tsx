@@ -13,42 +13,45 @@ function buildDate(): string | null {
     : BUILD_DATE_FORMATTER.format(parsed);
 }
 
+const contactLinks = [
+  { label: 'Email', href: publicLinks.email },
+  { label: 'GitHub', href: publicLinks.github },
+  { label: 'LinkedIn', href: publicLinks.linkedin },
+  { label: 'Book a call', href: publicLinks.calendar },
+];
+
 export function SiteFooter() {
   const sha = __BUILD_SHA__;
   const date = buildDate();
 
   return (
     <footer className="site-footer">
-      <p className="site-footer__build">
-        {sha ? (
-          <>
-            <span>Built from</span>
-            <a
-              className="site-footer__sha"
-              href={`${publicLinks.repo}/commit/${sha}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {sha}
+      <div className="site-footer__inner site-container">
+        <p className="site-footer__location">Montréal, Canada</p>
+        <nav className="site-footer__links" aria-label="Contact">
+          {contactLinks.map(({ label, href }) => (
+            <a key={label} href={href}>
+              {label}
             </a>
-          </>
-        ) : (
-          <span>Built locally</span>
-        )}
-        {date ? <span>on {date}</span> : null}
-      </p>
-
-      <p>
-        <a href={publicLinks.repo} target="_blank" rel="noreferrer">
-          Source
-        </a>
-        {' · '}
-        <a href="/llms.txt">llms.txt</a>
-        {' · '}
-        <a href={publicLinks.github} target="_blank" rel="noreferrer">
-          GitHub
-        </a>
-      </p>
+          ))}
+        </nav>
+        <p className="site-footer__build">
+          {sha ? (
+            <>
+              Built from{' '}
+              <a
+                href={`${publicLinks.repo}/commit/${sha}`}
+                aria-label={`View build commit ${sha} on GitHub`}
+              >
+                {sha}
+              </a>
+            </>
+          ) : (
+            'Built locally'
+          )}
+          {date && <> · {date}</>}
+        </p>
+      </div>
     </footer>
   );
 }

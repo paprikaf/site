@@ -6,7 +6,8 @@
  * is room for them.
  */
 
-export const MCP_ENDPOINT = 'https://paprikaf.com/api/mcp';
+export const MCP_PATH = '/api/mcp';
+export const MCP_ENDPOINT = `https://paprikaf.com${MCP_PATH}`;
 export const MCP_SETUP_URL =
   'https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md#connect';
 

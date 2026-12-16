@@ -1,0 +1,105 @@
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-mono.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #faf9f6;
+  --surface: #f3f2ee;
+  --ink: #141517;
+  --muted: #5e6268;
+  --hairline: rgba(20, 21, 23, 0.09);
+  --accent: #c9381c;
+  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  --danger: var(--accent);
+  --font-body:
+    'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --text-label: 0.75rem;
+  --text-meta: 0.8125rem;
+  --text-body: clamp(1rem, 0.975rem + 0.14vw, 1.0625rem);
+  --text-heading: clamp(2.25rem, 4.8vw, 4rem);
+  --text-display: clamp(3rem, 7vw, 6rem);
+  --measure: 65ch;
+  --page-width: 72rem;
+  --page-gutter: clamp(1.25rem, 5vw, 3rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --section-space: clamp(4rem, 9vw, 8rem);
+  --radius: 0.5rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --focus-ring: 2px solid var(--accent);
+  --viewport-width: 100vw;
+
+  /* The WebGPU wait field reads these properties through getComputedStyle. */
+  --steel: var(--muted);
+  --route: var(--accent);
+  --checkpoint: var(--ink);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0d0e10;
+  --surface: #15171a;
+  --ink: #f2f1ec;
+  --muted: #969a9f;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --accent: #e8563a;
+}
+
+/* Also follow the device when JavaScript is unavailable. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #0d0e10;
+    --surface: #15171a;
+    --ink: #f2f1ec;
+    --muted: #969a9f;
+    --hairline: rgba(255, 255, 255, 0.09);
+    --accent: #e8563a;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --color-text: var(--ink);
+  --color-darkText: var(--ink);
+  --color-main: var(--paper);
+  --color-darkBg: var(--paper);
+  --color-border: var(--line);
+  --color-darkBorder: var(--line);
+  --color-mainAccent: var(--surface);
+  --color-mainAccent2: var(--accent);
+  --radius-base: var(--radius);
+}

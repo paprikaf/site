@@ -9,7 +9,7 @@ function RootComponent() {
         Skip to content
       </a>
       <Nav />
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
       <SiteFooter />
@@ -19,11 +19,11 @@ function RootComponent() {
 
 function NotFoundComponent() {
   return (
-    <div className="not-found-page">
-      <p className="eyebrow">404 / LOST SIGNAL</p>
-      <h1>This route goes nowhere.</h1>
+    <div className="not-found-page site-container">
+      <p className="eyebrow">404</p>
+      <h1>Page not found.</h1>
       <Link className="text-link" to="/">
-        Return to the work
+        Back to home
       </Link>
     </div>
   );

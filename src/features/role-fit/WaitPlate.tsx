@@ -1,35 +1,42 @@
-import {
-  AnimatePresence,
-  domAnimation,
-  LazyMotion,
-  m,
-  MotionConfig,
-} from 'motion/react';
 import { Layers, PenLine, ScanLine } from 'lucide-react';
-import type { ComponentType } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { FIT_STAGE_IDS, type FitStageId } from './stages';
 import { WaitField } from './WaitField';
 
-const STAGE_ICONS: Record<
-  FitStageId,
-  ComponentType<{ 'aria-hidden': 'true' }>
-> = {
-  1: ScanLine,
-  2: Layers,
-  3: PenLine,
-};
+const STAGE_ICONS = { 1: ScanLine, 2: Layers, 3: PenLine };
 
-/**
- * The comparison takes about fifteen seconds across three named stages, which
- * is long enough that a spinner would be a shrug. So the plate says what is
- * happening, and the surface behind it changes colour as it moves on.
- *
- * The label morphs the way Family's transaction button does: the row animates
- * its own width while the old label leaves to the right and the new one enters
- * from the left. Both labels are `nowrap` and neither is ever scaled, which is
- * what stops the text going jelly — the box resizes, the text only travels.
- */
+// WaitField reads its GPU palette at startup. Recreate it when the active
+// theme changes so a running comparison follows the rest of the page.
+function subscribeToAppearance(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  const appearance = window.matchMedia('(prefers-color-scheme: dark)');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  appearance.addEventListener('change', update);
+  motion.addEventListener('change', update);
+  return () => {
+    observer.disconnect();
+    appearance.removeEventListener('change', update);
+    motion.removeEventListener('change', update);
+  };
+}
+
+function readAppearance() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return 'static';
+  }
+  return (
+    document.documentElement.dataset.theme ??
+    (window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light')
+  );
+}
+
 export function WaitPlate({
   stage,
   label,
@@ -39,71 +46,43 @@ export function WaitPlate({
   label: string;
   onCancel: () => void;
 }) {
+  const appearance = useSyncExternalStore(
+    subscribeToAppearance,
+    readAppearance,
+    () => 'static'
+  );
   const Icon = STAGE_ICONS[stage];
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    cancelRef.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <div className="wait-plate" data-stage={stage}>
-      <WaitField stage={stage} />
-
-      <div className="wait-plate__body">
-        <LazyMotion features={domAnimation} strict>
-          {/* reducedMotion="user" drops the transforms and keeps the crossfade,
-              so the stage still changes visibly without anything travelling. */}
-          <MotionConfig reducedMotion="user">
-            <m.div layout className="wait-plate__pill" transition={PILL_LAYOUT}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <m.span
-                  key={`icon-${stage}`}
-                  className="wait-plate__icon"
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
-                  transition={{ duration: 0.22 }}
-                >
-                  <Icon aria-hidden="true" />
-                </m.span>
-
-                <m.span
-                  key={`label-${stage}`}
-                  className="wait-plate__label"
-                  initial={{ opacity: 0, x: -22 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 22 }}
-                  transition={LABEL_IN}
-                >
-                  {label}
-                </m.span>
-              </AnimatePresence>
-            </m.div>
-          </MotionConfig>
-        </LazyMotion>
-
-        <p className="wait-plate__count">
-          <span>{stage}</span>
-          <span aria-hidden="true">/</span>
-          <span>{FIT_STAGE_IDS.length}</span>
-        </p>
+      {appearance !== 'static' && <WaitField key={appearance} stage={stage} />}
+      <div className="wait-plate__body" role="status" aria-atomic="true">
+        <span className="wait-plate__count">
+          Step {stage} of {FIT_STAGE_IDS.length}
+        </span>
+        <span className="wait-plate__label">
+          <Icon aria-hidden="true" />
+          {label}
+        </span>
       </div>
-
-      {/* Three discrete segments rather than a bar creeping to 100%. The work
-          really is staged, and a fake percentage would be the dishonest
-          version of the same reassurance. */}
-      <ol className="wait-plate__track" aria-hidden="true">
-        {FIT_STAGE_IDS.map((id) => (
-          <li
-            key={id}
-            data-state={id < stage ? 'done' : id === stage ? 'live' : 'todo'}
-          />
-        ))}
-      </ol>
-
-      <button type="button" className="wait-plate__cancel" onClick={onCancel}>
+      <button
+        type="button"
+        ref={cancelRef}
+        className="role-fit__button wait-plate__cancel"
+        onClick={onCancel}
+      >
         Cancel
       </button>
+      <ol className="wait-plate__track" aria-hidden="true">
+        {FIT_STAGE_IDS.map((id) => (
+          <li key={id} data-active={id <= stage} />
+        ))}
+      </ol>
     </div>
   );
 }
-
-/** Entrances get the spring; exits get out of the way. */
-const LABEL_IN = { type: 'spring', duration: 0.55, bounce: 0.22 } as const;
-const PILL_LAYOUT = { type: 'spring', duration: 0.5, bounce: 0.18 } as const;

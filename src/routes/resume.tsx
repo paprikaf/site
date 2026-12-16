@@ -1,226 +1,273 @@
-import { ArrowUpRight, Printer } from 'lucide-react';
 import { createFileRoute } from '@tanstack/react-router';
-import { experience, projects, publicLinks } from '@/data/portfolio';
+import { ArrowUpRight, Download, Printer } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { TechStack } from '@/components/TechStack';
+import {
+  experience,
+  privateInfrastructure,
+  projects,
+  publicLinks,
+  type Experience,
+  type TechItem,
+} from '@/data/portfolio';
 
-const resumeProjects = [
+const portfolio = Object.fromEntries(
+  projects.map((project) => [project.id, project])
+);
+
+type ResumeProject = {
+  title: string;
+  href?: string;
+  summary: ReactNode;
+  stack?: TechItem[];
+  details?: string[];
+};
+
+const work: ResumeProject[] = [
   {
-    id: 'territory-generation',
-    title: 'AI territory generation + enrichment',
-    ownership: 'Built from scratch',
+    title: portfolio.mcp.title,
+    href: portfolio.mcp.links[0].href,
     summary:
-      'Built an agent workflow that generates sales territories from prompts, configurable ICP criteria, or existing templates, then enriches companies and finds contacts matching target personas. Teams refine ICP criteria using HubSpot and product analytics, and run territory generation quarterly or when new reps join. Integrated Exa, Parallel AI, Clay, Similarweb, and Apollo for enrichment.',
+      'Built and launched the first production server that let AI clients inspect Builder content models and create or update CMS entries. A broader product team now maintains it.',
+    stack: portfolio.mcp.stack,
   },
   {
-    id: 'account-signals',
-    title: 'Account signals + outbound workflows',
-    ownership: 'Built from scratch',
+    title: 'Internal AI GTM Platform',
     summary:
-      'Connected HubSpot with product analytics including platform engagement and usage signals. Built rep dashboards showing assigned accounts and prioritized signals: a first login from a target account triggers contact enrichment, with champions, power users, and executives informing priority. Reps can initiate email or sequencing from a signal with one click.',
+      'Built Builder’s internal platform from scratch. Multi-model workflows generate territories and refine ideal customer profiles (ICPs) using HubSpot and product analytics. Exa, Parallel AI, Clay, Similarweb, and Apollo enrich accounts and contacts. A Slack agent triages inbound leads and sends follow-up through HubSpot sequences.',
+    stack: portfolio['operational-ai'].stack,
+    details: [
+      'All sales reps use the platform daily. SDRs and marketing also use it to research accounts, find leads, and prioritize outreach.',
+      'Teams generate territories quarterly or when new reps join. They start from prompts, ICP criteria, or templates. The agent enriches each company and finds contacts matching the target personas.',
+      'Rep dashboards combine assigned accounts with Builder engagement and usage signals. A target account’s first login triggers enrichment. Champions, power users, and executives inform priority, and reps can start an email or sequence in one click.',
+      'The Slack agent enriches and routes incoming leads for qualification, recycling, nurturing, bot filtering, or partnerships. I tuned its decisions and email wording through live testing and human review before automating follow-up.',
+      'I route tasks across models based on latency and evaluation results, and use AI coding assistants daily to build and refine the platform.',
+    ],
   },
   {
-    id: 'inbound-triage-agent',
-    title: 'Automated inbound triage agent',
-    ownership: 'Built from scratch',
+    title: portfolio.academy.title,
+    href: portfolio.academy.links[0].href,
     summary:
-      'Built an inbound agent that operates in Slack within the GTM platform, enriching incoming leads and triaging them for qualification, recycling, nurturing, bot filtering, or partnerships. After extensive tuning of its triage and wording, it automatically sends the appropriate emails through HubSpot sequences.',
+      'Built the learning platform from the start and owned its application engineering, learner progress tracking, and integrations. Enablement and content teammates joined later. A broader team maintains it today.',
+    stack: portfolio.academy.stack,
   },
-  ...projects.filter((project) => ['academy', 'mcp'].includes(project.id)),
+  {
+    title: portfolio['3p'].title,
+    href: portfolio['3p'].links[0].href,
+    summary:
+      'Shipped a bilingual packaging site with a 3D bottle and cap configurator on Cloudflare Workers. Built the factory’s private maintenance and manufacturing app on Convex.',
+    stack: portfolio['3p'].stack,
+  },
+  {
+    title: 'Production Infrastructure Migration (Private Client)',
+    summary:
+      'Migrated a production Next.js and PostgreSQL platform to an Ubuntu VM with Cloudflare Full (strict) TLS and R2 storage. Added persistent DOCKER-USER filtering, restricted CI deploys over SSH, and automated age-encrypted off-host backups.',
+    stack: privateInfrastructure.stack,
+  },
+  {
+    title: 'Crate & @cr8.audio/discogs-sdk',
+    href: portfolio.crate.links[0].href,
+    summary: (
+      <>
+        Building a record library for DJs to search their Discogs collection,
+        play tracks, and share playlists. Created and maintain the{' '}
+        <a href={portfolio['discogs-sdk'].links[0].href}>TypeScript SDK</a> for
+        Discogs OAuth 1.0a, with a Workers-compatible entry point and separate
+        Node.js callbacks.
+      </>
+    ),
+  },
+  {
+    title: 'Agent Native',
+    href: portfolio['agent-native'].links[0].href,
+    summary:
+      'Contributed six merged pull requests covering organization roles and member search, OAuth URL detection, approval flows, meeting capture and history, and Nomad documentation.',
+  },
+  {
+    title: 'This Site’s MCP Server',
+    href: publicLinks.repo + '/blob/main/docs/MCP_SERVER.md',
+    summary:
+      'Built a stateless TypeScript MCP server that lets AI clients search published work over Streamable HTTP. Its role-comparison tools validate claims and source excerpts on the server.',
+  },
 ];
 
-const resumeExperience = experience.map((role) =>
+const advisor: Experience = {
+  company: 'Technical Advisor',
+  title: 'Fixed-Scope Systems Engineering',
+  period: '2026',
+  summary:
+    'Delivered 3P’s packaging platform and a separate private client migration.',
+};
+
+const resumeExperience = experience.flatMap((role) =>
   role.company === 'Builder.io'
-    ? {
-        ...role,
-        summary:
-          'Built an internal AI GTM platform from scratch, used daily by all sales reps and also used by SDRs and marketing to research accounts, find leads, prioritize work, and take action. Earlier work included customer engineering, partner enablement, Builder Academy, and the first production Builder CMS MCP server.',
-      }
-    : role
+    ? [
+        {
+          ...role,
+          summary: 'Built production software in all three roles.',
+        },
+        advisor,
+      ]
+    : [role]
 );
+
+const ownership = [
+  {
+    title: 'Product & UX',
+    description:
+      'Turn ambiguous problems into a core workflow. Cut scope and test the first useful version.',
+  },
+  {
+    title: 'System architecture',
+    description:
+      'Set boundaries, data flows, and failure modes. Weigh speed, cost, and reliability against room to evolve.',
+  },
+  {
+    title: 'Frontend systems',
+    description:
+      'Build accessible interfaces and design systems that keep complex workflows clear as products and teams grow.',
+  },
+  {
+    title: 'Backend & cloud systems',
+    description:
+      'Design APIs, data models, and cloud services. Define secure boundaries and ownership, balancing reliability, cost, and scale.',
+  },
+  {
+    title: 'AI system design',
+    description:
+      'Design agent orchestration around authoritative context, evaluations, human review, and recovery. Use MCP when it fits the workflow.',
+  },
+  {
+    title: 'Delivery & operations',
+    description:
+      'Ship safely with CI/CD and infrastructure as code (IaC). Build in observability to diagnose failures and plan for recovery.',
+  },
+];
 
 function ResumeComponent() {
   return (
-    <div className="resume-page">
+    <article className="resume-page">
       <header className="resume-header">
-        <div>
-          <p className="eyebrow">RÉSUMÉ / 2026</p>
+        <div className="resume-heading">
           <h1>Ahmed Felfel</h1>
-          <p className="resume-header__title">GTM Engineer · AI Platforms</p>
-          <p className="resume-header__subline">
-            Currently GTM Engineer at Builder.io · Montréal, Canada
+          <p className="resume-title">
+            Software Engineer · AI Tooling, MCP &amp; Full-Stack Systems
+          </p>
+          <p className="resume-location">
+            GTM Engineer at Builder.io · Montréal, Canada
           </p>
         </div>
-        <div className="resume-print-actions">
-          <a className="resume-print" href="/resume.pdf" download>
-            <ArrowUpRight aria-hidden="true" /> Download PDF
+        <div className="resume-actions">
+          <a href="/resume.pdf" download>
+            <Download aria-hidden="true" /> Download PDF
           </a>
-          <button
-            className="resume-print"
-            type="button"
-            onClick={() => window.print()}
-          >
+          <button type="button" onClick={() => window.print()}>
             <Printer aria-hidden="true" /> Print / Save PDF
           </button>
-          <p>For a clean PDF, turn off browser headers and footers.</p>
         </div>
+        <nav className="resume-contacts" aria-label="Résumé contact links">
+          <a href={publicLinks.github}>github.com/paprikaf</a>
+          <a href={publicLinks.linkedin}>linkedin.com/in/ahmed-felfel-080895</a>
+          <a href="https://paprikaf.com">paprikaf.com</a>
+          <a href={publicLinks.email}>ahmed@galite.ai</a>
+        </nav>
       </header>
 
-      <nav className="resume-links" aria-label="Professional links">
-        <a href={publicLinks.email}>
-          ahmed@galite.ai <ArrowUpRight aria-hidden="true" />
-        </a>
-        <a href={publicLinks.calendar} target="_blank" rel="noreferrer">
-          Book a call <ArrowUpRight aria-hidden="true" />
-        </a>
-        <a href={publicLinks.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn <ArrowUpRight aria-hidden="true" />
-        </a>
-        <a href={publicLinks.github} target="_blank" rel="noreferrer">
-          GitHub <ArrowUpRight aria-hidden="true" />
-        </a>
-        <a href="https://academy.builder.io" target="_blank" rel="noreferrer">
-          Builder Academy <ArrowUpRight aria-hidden="true" />
-        </a>
-      </nav>
-
-      <section
-        className="resume-section resume-profile"
-        aria-labelledby="resume-profile-title"
-      >
-        <h2 id="resume-profile-title">Profile</h2>
-        <p>
-          GTM Engineer at Builder.io. Built an internal AI platform from scratch
-          for territory generation, account and contact enrichment, product
-          signals, outbound workflows, and automated inbound qualification. All
-          sales reps use it daily; SDRs and marketing also work from the
-          platform. Background in customer engineering, partner enablement, and
-          full-stack product development.
-        </p>
-      </section>
-
-      <section
-        className="resume-section"
-        aria-labelledby="resume-experience-title"
-      >
-        <h2 id="resume-experience-title">Experience</h2>
-        <div className="resume-experience">
-          {resumeExperience.map((role) => (
-            <article key={role.company}>
-              <header>
-                <div>
-                  <h3>{role.company}</h3>
-                  <p>{role.title}</p>
-                </div>
-                <time>{role.period}</time>
-              </header>
-              {role.roleProgression && (
-                <p className="resume-role-progression">
-                  Role progression: {role.roleProgression.join(' → ')}
-                </p>
-              )}
-              <p>{role.summary}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="resume-section" aria-labelledby="resume-work-title">
-        <h2 id="resume-work-title">Selected work</h2>
-        <div className="resume-projects">
-          {resumeProjects.map((project, index) => (
-            <article
-              className={
-                index === 3 ? 'resume-project--print-break' : undefined
-              }
-              key={project.id}
-            >
-              <header>
-                <h3>{project.title}</h3>
-                <span>{project.ownership}</span>
-              </header>
+      <div className="resume-body">
+        <section
+          className="resume-section resume-work"
+          aria-labelledby="resume-work-title"
+        >
+          <h2 id="resume-work-title">Selected Engineering Work</h2>
+          {work.map((project) => (
+            <article className="resume-project" key={project.title}>
+              <h3>
+                {project.href ? (
+                  <a href={project.href}>
+                    {project.title} <ArrowUpRight aria-hidden="true" />
+                  </a>
+                ) : (
+                  project.title
+                )}
+              </h3>
               <p>{project.summary}</p>
+              {project.stack && (
+                <>
+                  <TechStack
+                    items={project.stack}
+                    label={project.title + ' technologies'}
+                  />
+                  <p className="resume-print-stack">
+                    {project.stack.map((item) => item.name).join(' · ')}
+                  </p>
+                </>
+              )}
+              {project.details && (
+                <details className="resume-details">
+                  <summary>Territory, outreach &amp; triage workflows</summary>
+                  <ul>
+                    {project.details.map((detail) => (
+                      <li key={detail}>{detail}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </article>
           ))}
-        </div>
-      </section>
-
-      <div className="resume-columns">
-        <section
-          className="resume-section resume-section--ownership"
-          aria-labelledby="resume-expertise-title"
-        >
-          <h2 id="resume-expertise-title">What I can own</h2>
-          <dl className="resume-facts resume-facts--ownership">
-            <div>
-              <dt>Territories + ICP</dt>
-              <dd>
-                Build agent workflows for ICP configuration, territory
-                generation, company enrichment, and persona-based lead
-                discovery.
-              </dd>
-            </div>
-            <div>
-              <dt>CRM + product signals</dt>
-              <dd>
-                Connect HubSpot and product usage data to account research,
-                contact enrichment, and prioritized rep dashboards.
-              </dd>
-            </div>
-            <div>
-              <dt>Inbound + outbound</dt>
-              <dd>
-                Build lead triage agents, HubSpot sequencing, and email actions
-                that connect account signals to a rep’s next step.
-              </dd>
-            </div>
-            <div>
-              <dt>Enrichment stack</dt>
-              <dd>Exa, Parallel AI, Clay, Similarweb, and Apollo.</dd>
-            </div>
-            <div>
-              <dt>AI-assisted delivery</dt>
-              <dd>
-                Route multi-model agent workflows by task and latency, and use
-                AI coding assistants daily to build and iterate on internal
-                tools with live testing and human review.
-              </dd>
-            </div>
-            <div>
-              <dt>Product engineering</dt>
-              <dd>
-                Build products from the first useful version through production,
-                including interfaces, integrations, APIs, and data flows.
-              </dd>
-            </div>
-          </dl>
         </section>
 
-        <section
-          className="resume-section resume-section--print-only"
-          aria-labelledby="resume-education-title"
-        >
-          <h2 id="resume-education-title">Education + languages</h2>
-          <div className="resume-education">
+        <div className="resume-background">
+          <section
+            className="resume-section"
+            aria-labelledby="resume-experience-title"
+          >
+            <h2 id="resume-experience-title">Experience</h2>
+            {resumeExperience.map((role) => (
+              <article className="resume-role" key={role.company}>
+                <header>
+                  <h3>{role.company}</h3>
+                  <span className="resume-date">{role.period}</span>
+                </header>
+                <p className="resume-role-title">
+                  {role.roleProgression?.join(' → ') ?? role.title}
+                </p>
+                <p>{role.summary}</p>
+              </article>
+            ))}
+          </section>
+
+          <section
+            className="resume-section"
+            aria-labelledby="resume-expertise-title"
+          >
+            <h2 id="resume-expertise-title">What I can own</h2>
+            <dl className="resume-capabilities">
+              {ownership.map(({ title, description }) => (
+                <div key={title}>
+                  <dt>{title}</dt>
+                  <dd>{description}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section
+            className="resume-section"
+            aria-labelledby="resume-education-title"
+          >
+            <h2 id="resume-education-title">Education &amp; Languages</h2>
             <h3>Bachelor’s in Computer Science</h3>
-            <p>Collège LaSalle, Montréal · 2016—2019</p>
-          </div>
-          <dl className="resume-facts">
-            <div>
-              <dt>Fluent</dt>
-              <dd>English, French, Arabic</dd>
-            </div>
-            <div>
-              <dt>Conversational</dt>
-              <dd>Spanish</dd>
-            </div>
-          </dl>
-        </section>
+            <p>
+              Collège LaSalle, Montréal ·{' '}
+              <span className="resume-date">2016—2019</span>
+            </p>
+            <p className="resume-languages">
+              Fluent in English, French, and Arabic. Conversational in Spanish.
+            </p>
+          </section>
+        </div>
       </div>
-
-      <footer className="resume-footer">
-        <a href={publicLinks.email}>ahmed@galite.ai</a>
-        <a href={publicLinks.github}>github.com/paprikaf</a>
-      </footer>
-    </div>
+    </article>
   );
 }
 
