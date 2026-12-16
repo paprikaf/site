@@ -1,6 +1,6 @@
 {
-  "version": "2026-10-26.1",
-  "reviewedAt": "2026-10-26",
+  "version": "2026-12-16.1",
+  "reviewedAt": "2026-12-16",
   "claims": [
     {
       "id": "builder-academy-built",
@@ -339,16 +339,23 @@
       "projectId": "agent-native",
       "title": "Agent Native",
       "organization": "Open source",
-      "claim": "Ahmed has contributed to Builder’s Agent Native across approval flows, meeting capture and history, OAuth URL detection, and org role controls.",
+      "claim": "Ahmed has six merged contributions to Builder’s Agent Native covering organization role controls and member search, OAuth URL detection, approval UI, meeting capture and history, and Nomad documentation.",
       "ownership": "contributor",
       "capabilities": [
         "agent-tooling",
         "approval-flows",
+        "oauth",
         "open-source",
         "product-engineering"
       ],
       "status": "shipped",
       "sources": [
+        {
+          "id": "agent-native-pr-4506",
+          "label": "Agent Native PR #4506 · Nomad documentation",
+          "url": "https://github.com/BuilderIO/agent-native/pull/4506",
+          "provenance": "public-contribution-record"
+        },
         {
           "id": "agent-native-pr-4409",
           "label": "Agent Native PR #4409 · org role controls + member search",
@@ -382,10 +389,11 @@
       ],
       "caveats": [
         "Ahmed is a contributor, not the project's creator or maintainer.",
+        "PR #4409 updates organization role UI and member search, not backend authorization.",
         "Nomad is a separate project built on Agent Native; see the Nomad claim."
       ],
       "public": true,
-      "reviewedAt": "2026-09-15"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "nomad-building",
@@ -427,11 +435,13 @@
       "projectId": "crate",
       "title": "Crate",
       "organization": "Independent",
-      "claim": "Ahmed started and is building Crate, a record room for DJs: sign in with Discogs, then search your collection, play tracks through YouTube, and build playlists you can share by link or embed on another site. It is live at cr8.audio and is moving toward an MCP server so the same tools work from any AI client.",
+      "claim": "Ahmed started and is building Crate, a DJ record room on Convex and Cloudflare Workers: sign in with Discogs, search your collection, play tracks through YouTube, and share or embed playlists. Moving toward an MCP server for AI clients.",
       "ownership": "creator",
       "capabilities": [
         "zero-to-one",
         "product-engineering",
+        "convex",
+        "cloudflare-workers",
         "oauth",
         "integrations",
         "open-source"
@@ -457,7 +467,7 @@
         "Ahmed started the repository and is its main committer; another contributor has also committed, so do not imply sole authorship."
       ],
       "public": true,
-      "reviewedAt": "2026-09-29"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "discogs-sdk-authorship",
@@ -491,9 +501,16 @@
       "projectId": "discogs-sdk",
       "title": "@cr8.audio/discogs-sdk",
       "organization": "Open source",
-      "claim": "The SDK supports OAuth, search, collections, and identity workflows.",
+      "claim": "Version 3 supports OAuth 1.0a, search, collections, and identity, separates Node-only OAuth callbacks from the Cloudflare Workers-compatible package root, and includes rate-limit helpers and CI bundle checks.",
       "ownership": "creator-maintainer",
-      "capabilities": ["oauth", "api-design", "sdk-design", "typescript"],
+      "capabilities": [
+        "oauth",
+        "api-design",
+        "sdk-design",
+        "typescript",
+        "cloudflare-workers",
+        "nodejs"
+      ],
       "status": "maintained",
       "sources": [
         {
@@ -511,19 +528,22 @@
       ],
       "caveats": [],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "galite-building",
       "projectId": "galite",
       "title": "Galite",
       "organization": "Independent",
-      "claim": "Ahmed is building an early product for organizing meeting notes, decisions, and follow-ups.",
+      "claim": "Ahmed is building Galite, a desktop alpha (Tauri and Convex) that organizes selected work context and makes it available to authorized AI clients through OAuth MCP.",
       "ownership": "creator",
       "capabilities": [
         "zero-to-one",
         "product-engineering",
-        "meeting-workflows"
+        "mcp",
+        "oauth",
+        "tauri",
+        "rust"
       ],
       "status": "current",
       "sources": [
@@ -541,10 +561,190 @@
         }
       ],
       "caveats": [
-        "Galite is an early product, not a mature production system."
+        "Galite is an early alpha, not a mature production deployment."
       ],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "portfolio-mcp-server",
+      "projectId": "portfolio",
+      "title": "paprikaf.com MCP Server",
+      "organization": "Open source",
+      "claim": "Ahmed built a stateless TypeScript Streamable HTTP MCP server exposing published portfolio evidence through search, retrieval, and role-comparison tools with Origin allowlisting and streaming body caps.",
+      "ownership": "creator-maintainer",
+      "capabilities": [
+        "mcp",
+        "typescript",
+        "nodejs",
+        "api-design",
+        "open-source"
+      ],
+      "status": "maintained",
+      "sources": [
+        {
+          "id": "portfolio-mcp-docs",
+          "label": "paprikaf/site MCP server docs",
+          "url": "https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md",
+          "provenance": "public-authorship-record"
+        },
+        {
+          "id": "portfolio-repo",
+          "label": "paprikaf/site repository",
+          "url": "https://github.com/paprikaf/site",
+          "provenance": "public-authorship-record"
+        }
+      ],
+      "caveats": [
+        "Stateless read-only endpoint over published evidence; no OAuth or private data."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "portfolio-role-fit",
+      "projectId": "portfolio",
+      "title": "Evidence-Backed Role Comparison",
+      "organization": "Open source",
+      "claim": "Ahmed built an LLM-assisted role-comparison pipeline that restricts the model to approved claim IDs and verbatim source excerpts, then validates and composes responses deterministically on the server.",
+      "ownership": "creator-maintainer",
+      "capabilities": [
+        "applied-ai",
+        "evaluation-loops",
+        "typescript",
+        "security-boundaries",
+        "open-source"
+      ],
+      "status": "maintained",
+      "sources": [
+        {
+          "id": "portfolio-role-fit-docs",
+          "label": "ROLE_FIT_SYSTEM.md",
+          "url": "https://github.com/paprikaf/site/blob/main/ROLE_FIT_SYSTEM.md",
+          "provenance": "public-authorship-record"
+        }
+      ],
+      "caveats": [
+        "Deterministic server checks enforce citation integrity, while match relevance still relies on model judgment."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "portfolio-url-import",
+      "projectId": "portfolio",
+      "title": "Job-Posting URL Import & SSRF Guard",
+      "organization": "Open source",
+      "claim": "Ahmed implemented HTTPS job-posting import with Greenhouse API support, IPv4 and canonical IPv6 address filtering, manual redirect-hop revalidation, and bounded response reads.",
+      "ownership": "creator-maintainer",
+      "capabilities": [
+        "security-boundaries",
+        "ssrf-mitigation",
+        "networking",
+        "typescript",
+        "open-source"
+      ],
+      "status": "maintained",
+      "sources": [
+        {
+          "id": "portfolio-url-guard",
+          "label": "server/role-fit/url-guard.ts",
+          "url": "https://github.com/paprikaf/site/blob/main/server/role-fit/url-guard.ts",
+          "provenance": "public-authorship-record"
+        }
+      ],
+      "caveats": [
+        "DNS resolution precedes fetch, so connection-time IP pinning is a documented limitation."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "three-p-platform",
+      "projectId": "3p",
+      "title": "3P Packaging Platform",
+      "organization": "Technical advisory",
+      "claim": "Ahmed shipped 3P’s bilingual prerendered TanStack Start site with a 3D bottle and cap configurator on Cloudflare Workers (strict CSP) alongside a Convex-backed internal CMMS/MES factory app.",
+      "ownership": "built",
+      "capabilities": [
+        "product-engineering",
+        "cloudflare-workers",
+        "convex",
+        "typescript",
+        "zero-to-one"
+      ],
+      "status": "shipped",
+      "sources": [
+        {
+          "id": "three-p-site",
+          "label": "3P Packaging",
+          "url": "https://3p-packaging.tn",
+          "provenance": "public-artifact"
+        },
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/#work",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Fixed-scope advisory delivery; the internal factory app is private."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "independent-infrastructure",
+      "projectId": "infrastructure-advisory",
+      "title": "Hybrid Migration & Host Hardening",
+      "organization": "Technical advisory",
+      "claim": "Ahmed migrated a production Next.js and PostgreSQL platform to an Ubuntu VM behind Cloudflare Full (strict) TLS and R2, added persistent DOCKER-USER iptables filtering, restricted SSH deploys, and automated age-encrypted backups.",
+      "ownership": "built",
+      "capabilities": [
+        "networking",
+        "docker",
+        "cloudflare",
+        "security-boundaries",
+        "production-systems",
+        "devops"
+      ],
+      "status": "shipped",
+      "sources": [
+        {
+          "id": "ahmed-public-resume",
+          "label": "Ahmed's public résumé",
+          "url": "https://paprikaf.com/resume",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Self-reported fixed-scope advisory work; client identity and host details remain private."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "tailscale-personal-use",
+      "title": "Tailscale personal networking",
+      "organization": "Personal workflow",
+      "claim": "Ahmed uses Tailscale to connect his personal MacBook Pro and Mac Mini for remote development and agent workflows.",
+      "ownership": "role",
+      "capabilities": ["tailscale", "networking"],
+      "status": "current",
+      "sources": [
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Personal device usage, not production enterprise Tailscale deployment."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "builder-role-progression",

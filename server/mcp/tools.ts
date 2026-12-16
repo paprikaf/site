@@ -110,7 +110,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       'requirements Ahmed’s published work lines up with, which ones this ' +
       'evidence cannot answer, and three interview questions that would test ' +
       'the fit. Does not return a hiring recommendation or a numeric score. ' +
-      'This call is rate limited because it runs a model.',
+      'Sends the submitted role text to Anthropic and is rate limited.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -273,55 +273,44 @@ function runGetProfile(): ToolResult {
         a.capability.localeCompare(b.capability)
     );
 
+  const multiClaimCapabilities = capabilities.filter(
+    (entry) => entry.claimIds.length > 1
+  );
+  const topCapabilities = multiClaimCapabilities.slice(0, 16);
+  const remainingCount = capabilities.length - topCapabilities.length;
+
   const body = [
     '# Ahmed Felfel',
     '',
-    'GTM Engineer and product engineer in Montréal. Built Builder.io’s AI GTM ' +
-      'platform from scratch. Earlier roles included customer engineering and ' +
-      'partner enablement; other work covers learning products and developer tools.',
+    'Software engineer and GTM Engineer at Builder.io in Montréal. Launched ' +
+      'Builder.io’s first production CMS MCP server, built Builder Academy, ' +
+      'and built an internal AI platform used daily by sales. Earlier work ' +
+      'spans customer engineering, partner enablement, and full-stack systems.',
     '',
-    `Site: ${SITE_URL} · Résumé: ${SITE_URL}/resume · Contact: ahmed@galite.ai`,
+    `Site: ${SITE_URL} · Résumé: ${SITE_URL}/resume · GitHub: https://github.com/paprikaf`,
     `Evidence set ${meta.version}, last reviewed ${meta.reviewedAt}.`,
     '',
     '## Projects with public artifacts',
     '',
     ...artifacts.map((project) =>
       [
-        `- **${project.title}** (${project.projectId}) — ${project.organization}`,
-        `  ${project.ownership}, ${project.status} · ${project.capabilities
-          .slice(0, 6)
-          .join(', ')}${
-          project.capabilities.length > 6
-            ? ` · +${project.capabilities.length - 6} more via get_project`
-            : ''
+        `- **${project.title}** (${project.projectId}) — ${project.organization} · ${project.ownership}, ${project.status}`,
+        `  ${project.capabilities.slice(0, 4).join(', ')}${
+          project.links[0] ? ` · ${project.links[0].url}` : ''
         }`,
-        project.links.length === 0
-          ? '  no public link (internal system)'
-          : `  ${project.links
-              .slice(0, 2)
-              .map((link) => link.url)
-              .join(' · ')}${
-              project.links.length > 2
-                ? ` · +${project.links.length - 2} more via get_project`
-                : ''
-            }`,
       ].join('\n')
     ),
     '',
-    '## Also documented, from the résumé and portfolio',
+    '## Also documented',
     '',
-    practice
-      .map((project) => `${project.title} (${project.projectId})`)
-      .join(' · '),
+    `${practice.length} experience, skills, education, and language records (use search_work).`,
     '',
     '## Capabilities, by how much evidence backs them',
     '',
-    capabilities
-      .filter((entry) => entry.claimIds.length > 1)
+    topCapabilities
       .map((entry) => `${entry.capability} (${entry.claimIds.length})`)
       .join(' · '),
-    `Plus ${capabilities.filter((entry) => entry.claimIds.length === 1).length} ` +
-      'capabilities backed by a single claim. search_work finds those by name.',
+    `Plus ${remainingCount} more capabilities indexed by search_work.`,
     '',
     '## Next steps',
     '',

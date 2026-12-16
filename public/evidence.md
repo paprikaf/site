@@ -1,6 +1,6 @@
 # Ahmed Felfel — published portfolio record
 
-Last reviewed: 2026-10-26
+Last reviewed: 2026-12-16
 
 This file contains the claims used by the public portfolio. It deliberately
 excludes private meeting notes, internal metrics, customer information, and
@@ -68,19 +68,47 @@ Public source: https://paprikaf.com/resume#resume-work-title
 
 ### Agent Native — Contributor
 
-Contributions cover approval flows, meeting capture and history, OAuth URL
-detection, and org role controls. Ahmed is a contributor, not the creator or
-maintainer.
+Six merged contributions covering organization role UI and member search, OAuth
+URL detection, approval UI, meeting capture and history, and Nomad
+documentation. Ahmed is a contributor, not the creator or maintainer.
 
 Related: Nomad is built on Builder’s Agent Native (see Nomad below).
 
 Public contribution records:
 
+- https://github.com/BuilderIO/agent-native/pull/4506
 - https://github.com/BuilderIO/agent-native/pull/4409
 - https://github.com/BuilderIO/agent-native/pull/2887
 - https://github.com/BuilderIO/agent-native/pull/2823
 - https://github.com/BuilderIO/agent-native/pull/2647
 - https://github.com/BuilderIO/agent-native/pull/59
+
+### paprikaf.com MCP Server & Role-Fit Pipeline — Creator and maintainer
+
+Stateless TypeScript Streamable HTTP MCP server exposing published portfolio
+evidence (`get_profile`, `search_work`, `get_project`, `compare_role`, plus
+OpenAI `search`/`fetch`) with browser Origin allowlisting and streaming body
+caps, paired with an LLM role-comparison pipeline that validates source excerpts
+and approved claim IDs on the server and imports HTTPS job postings with
+IPv4/IPv6 SSRF mitigation and manual redirect-hop revalidation.
+
+Public sources:
+
+- https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md
+- https://github.com/paprikaf/site/blob/main/ROLE_FIT_SYSTEM.md
+- https://github.com/paprikaf/site/blob/main/server/role-fit/url-guard.ts
+
+### 3P Packaging Platform & Hybrid Infrastructure Advisory — Built
+
+Fixed-scope technical advisory work:
+
+- Shipped 3P’s bilingual prerendered TanStack Start site with a 3D bottle and
+  cap configurator on Cloudflare Workers (strict CSP) alongside a private
+  Convex-backed internal CMMS/MES factory app. Public site: https://3p-packaging.tn
+- Migrated a production Next.js and PostgreSQL platform to an Ubuntu VM behind
+  Cloudflare Full (strict) TLS and R2, added persistent `DOCKER-USER` iptables
+  filtering, restricted CI SSH deploys, and automated `age`-encrypted off-host
+  backups (client identity and host details remain private).
 
 ### Nomad — Building
 
@@ -109,17 +137,20 @@ Public sources:
 
 ### @cr8.audio/discogs-sdk — Creator and maintainer
 
-Published a TypeScript client for the Discogs API with OAuth, search,
-collection, and identity support.
+Published v3 TypeScript client for the Discogs API with OAuth 1.0a, search,
+collection, and identity support, separating Node-only OAuth callbacks from the
+Cloudflare Workers-compatible package root with rate-limit helpers and CI bundle
+checks.
 
 Public sources:
 
 - https://www.npmjs.com/package/@cr8.audio/discogs-sdk
 - https://github.com/Cr8-audio/discogs-sdk
 
-### Galite — Now building
+### Galite — Now building (alpha)
 
-Early product for organizing meeting notes, decisions, and follow-ups.
+Desktop alpha (Tauri + Convex) organizing selected work context for authorized
+AI clients via OAuth MCP.
 
 Public site: https://galite.ai/
 
