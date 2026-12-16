@@ -60,7 +60,7 @@ export const projects: Project[] = [
     organization: 'Builder.io',
     title: 'AI GTM platform',
     summary:
-      'I built Builder’s internal AI GTM platform from scratch. All sales reps use it daily, alongside SDRs and marketing, for ICP and territory generation, account and contact enrichment, prioritized product signals, and outbound actions. Dobby handles inbound enrichment, triage, and automated HubSpot sequences from Slack.',
+      'I built Builder’s internal AI GTM platform from scratch. All sales reps use it daily, alongside SDRs and marketing, for multi-model ICP and territory generation, account and contact enrichment, prioritized product signals, and outbound actions. An automated inbound agent handles lead enrichment, triage, and HubSpot sequences from Slack.',
     tags: ['HubSpot', 'Clay + enrichment', 'AI agents', 'Sales workflows'],
     links: [{ label: 'Read the GTM work', href: '/resume#resume-work-title' }],
   },

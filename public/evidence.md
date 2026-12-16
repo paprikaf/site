@@ -46,19 +46,21 @@ prioritize work, and act on findings.
 - An agent generates sales territories from prompts, configurable ICP criteria,
   or existing templates, enriches companies, and finds contacts matching target
   personas. Teams run it quarterly or when new reps join.
-- HubSpot and product analytics help teams refine ICP criteria with an agent.
-  Signals include platform engagement, credit consumption, and connected
-  codebases. A GitHub organization URL is one example of enterprise intent.
+- HubSpot and product analytics help teams refine ICP criteria with multi-model
+  agent workflows. Signals include Builder platform engagement and product usage
+  patterns.
 - Enrichment integrates Exa, Parallel AI, Clay, Similarweb, and Apollo.
 - Rep dashboards surface assigned accounts and prioritized signals. A first
   login from a target account triggers contact enrichment; champions, power
   users, and executives inform priority. Reps can initiate email or sequencing
   from a signal with one click.
-- Dobby is an inbound agent within the platform that operates in Slack,
+- An automated inbound triage agent within the platform operates in Slack,
   enriches incoming leads, and triages them for qualification, recycling,
   nurturing, bot filtering, or partnerships. After extensive tuning of its
   triage and wording, it automatically sends emails through HubSpot sequences.
-- Ahmed uses Claude Code and Cursor daily to build and iterate on GTM tools.
+- Ahmed routes agent workflows across multiple LLM models based on task, latency,
+  and evaluation results, and uses AI coding assistants daily to build and
+  iterate on internal tools.
 
 These are Ahmed's own published account. Adoption is self-reported; no lead
 counts, revenue impact, or time savings are claimed. Customer data and private
@@ -98,17 +100,24 @@ Public sources:
 - https://github.com/paprikaf/site/blob/main/ROLE_FIT_SYSTEM.md
 - https://github.com/paprikaf/site/blob/main/server/role-fit/url-guard.ts
 
-### 3P Packaging Platform & Hybrid Infrastructure Advisory — Built
+### 3P Packaging Platform — Built
 
 Fixed-scope technical advisory work:
 
-- Shipped 3P’s bilingual prerendered TanStack Start site with a 3D bottle and
-  cap configurator on Cloudflare Workers (strict CSP) alongside a private
-  Convex-backed internal CMMS/MES factory app. Public site: https://3p-packaging.tn
+- Shipped 3P’s bilingual prerendered TanStack Start site with a Three.js 3D
+  bottle and cap configurator on Cloudflare Workers (strict CSP) alongside a
+  private Convex-backed internal CMMS/MES factory app.
+  Public site: https://3p-packaging.tn
+
+### Hybrid Infrastructure Migration (Private Client) — Built
+
+Separate fixed-scope technical advisory engagement (client identity and host
+details remain private):
+
 - Migrated a production Next.js and PostgreSQL platform to an Ubuntu VM behind
   Cloudflare Full (strict) TLS and R2, added persistent `DOCKER-USER` iptables
   filtering, restricted CI SSH deploys, and automated `age`-encrypted off-host
-  backups (client identity and host details remain private).
+  backups.
 
 ### Nomad — Building
 

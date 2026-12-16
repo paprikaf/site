@@ -10,11 +10,12 @@ engineering. He built software in each role.
 ## Selected public work
 
 - Builder AI GTM platform: built from scratch, used daily by all sales reps and
-  also used by SDRs and marketing. Covers ICP and territory generation,
-  enrichment with Exa, Parallel AI, Clay, Similarweb, and Apollo, HubSpot and
-  product signals, rep dashboards, and outbound actions. Dobby handles inbound
-  enrichment, triage, and automatic HubSpot sequences from Slack. Adoption is
-  self-reported; no revenue, lead-volume, or time-saving metrics are claimed:
+  also used by SDRs and marketing. Covers multi-model ICP and territory
+  generation, enrichment with Exa, Parallel AI, Clay, Similarweb, and Apollo,
+  HubSpot and product signals, rep dashboards, and outbound actions. An
+  automated inbound agent handles lead enrichment, triage, and HubSpot sequences
+  from Slack. Adoption is self-reported; no revenue, lead-volume, or time-saving
+  metrics are claimed:
   https://paprikaf.com/resume#resume-work-title
 
 - Builder Academy: Ahmed built it from the start; enablement and content
@@ -29,13 +30,14 @@ engineering. He built software in each role.
   and member search (#4409), OAuth URL detection (#59), approval UI (#2647),
   meeting capture/history (#2823, #2887), and Nomad documentation (#4506):
   https://github.com/BuilderIO/agent-native/pulls?q=is%3Apr+author%3Apaprikaf+is%3Amerged
-- 3P Packaging Platform: bilingual prerendered TanStack Start site with 3D
-  bottle/cap configurator on Cloudflare Workers plus a private Convex-backed
+- 3P Packaging Platform: bilingual prerendered TanStack Start site with Three.js
+  3D bottle/cap configurator on Cloudflare Workers plus a private Convex-backed
   CMMS/MES factory app:
   https://3p-packaging.tn
-- Hybrid Infrastructure Migration (advisory): Ubuntu VM migration behind
-  Cloudflare Full (strict) TLS and R2, persistent DOCKER-USER iptables
-  filtering, restricted SSH deploys, and age-encrypted backups.
+- Hybrid Infrastructure Migration (separate private advisory): Next.js and
+  PostgreSQL Ubuntu VM migration behind Cloudflare Full (strict) TLS and R2,
+  persistent DOCKER-USER iptables filtering, restricted SSH deploys, and
+  age-encrypted backups.
 - Nomad: building for people who live across borders — travel history against visa and tax-day clocks (not legal or tax advice):
   https://github.com/paprikaf/nomad
 - Crate: building a record room for DJs on Convex and Cloudflare Workers —

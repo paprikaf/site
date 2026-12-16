@@ -15,14 +15,14 @@ const resumeProjects = [
     title: 'Account signals + outbound workflows',
     ownership: 'Built from scratch',
     summary:
-      'Connected HubSpot with product signals including platform engagement, credit consumption, and connected codebases. Built rep dashboards showing assigned accounts and prioritized signals: a first login from a target account triggers contact enrichment, with champions, power users, and executives informing priority. Reps can initiate email or sequencing from a signal with one click.',
+      'Connected HubSpot with product analytics including platform engagement and usage signals. Built rep dashboards showing assigned accounts and prioritized signals: a first login from a target account triggers contact enrichment, with champions, power users, and executives informing priority. Reps can initiate email or sequencing from a signal with one click.',
   },
   {
-    id: 'dobby',
-    title: 'Dobby — automated inbound agent',
+    id: 'inbound-triage-agent',
+    title: 'Automated inbound triage agent',
     ownership: 'Built from scratch',
     summary:
-      'Built an inbound agent that operates in Slack within the GTM platform. Dobby enriches incoming leads and triages them for qualification, recycling, nurturing, bot filtering, or partnerships. After extensive tuning of its triage and wording, it automatically sends the appropriate emails through HubSpot sequences.',
+      'Built an inbound agent that operates in Slack within the GTM platform, enriching incoming leads and triaging them for qualification, recycling, nurturing, bot filtering, or partnerships. After extensive tuning of its triage and wording, it automatically sends the appropriate emails through HubSpot sequences.',
   },
   ...projects.filter((project) => ['academy', 'mcp'].includes(project.id)),
 ];
@@ -179,8 +179,9 @@ function ResumeComponent() {
             <div>
               <dt>AI-assisted delivery</dt>
               <dd>
-                Use Claude Code and Cursor daily to build and iterate on
-                internal tools, with live testing and tuning of agent behavior.
+                Route multi-model agent workflows by task and latency, and use
+                AI coding assistants daily to build and iterate on internal
+                tools with live testing and human review.
               </dd>
             </div>
             <div>

@@ -159,7 +159,7 @@
       "projectId": "operational-ai",
       "title": "HubSpot + product analytics",
       "organization": "Builder.io",
-      "claim": "Ahmed connected HubSpot and product data so teams can refine ICP criteria with an agent. Signals include Builder platform engagement, credit consumption, and connected codebases; a GitHub organization URL is one example of an enterprise-intent signal.",
+      "claim": "Ahmed connected HubSpot and product data so teams can refine ICP criteria with multi-model agent workflows. Signals include Builder platform engagement and product usage patterns.",
       "ownership": "built",
       "capabilities": [
         "gtm",
@@ -247,11 +247,11 @@
       "reviewedAt": "2026-10-26"
     },
     {
-      "id": "builder-dobby-inbound-triage",
+      "id": "builder-inbound-triage-agent",
       "projectId": "operational-ai",
-      "title": "Dobby — automated inbound agent",
+      "title": "Automated inbound triage agent",
       "organization": "Builder.io",
-      "claim": "Ahmed built Dobby, an inbound agent within Builder's GTM platform that operates in Slack, enriches incoming leads, and triages them for qualification, recycling, nurturing, bot filtering, or partnerships.",
+      "claim": "Ahmed built an automated inbound triage agent within Builder's GTM platform that operates in Slack, enriches incoming leads, and triages them for qualification, recycling, nurturing, bot filtering, or partnerships.",
       "ownership": "built",
       "capabilities": [
         "gtm",
@@ -277,11 +277,11 @@
       "reviewedAt": "2026-10-26"
     },
     {
-      "id": "builder-dobby-hubspot-sequences",
+      "id": "builder-inbound-hubspot-sequences",
       "projectId": "operational-ai",
-      "title": "Dobby — automated HubSpot follow-up",
+      "title": "Automated HubSpot sequence follow-up",
       "organization": "Builder.io",
-      "claim": "After extensive tuning of its triage and wording, Dobby automatically sends the appropriate emails through HubSpot sequences.",
+      "claim": "After extensive tuning of its triage and wording, the inbound agent automatically sends the appropriate emails through HubSpot sequences.",
       "ownership": "built",
       "capabilities": [
         "gtm",
@@ -311,7 +311,7 @@
       "projectId": "operational-ai",
       "title": "AI-assisted GTM engineering",
       "organization": "Builder.io",
-      "claim": "Ahmed uses Claude Code and Cursor daily to build and iterate on internal GTM tools.",
+      "claim": "Ahmed builds multi-model agent workflows (selecting different models across tasks, latency, and evaluation needs) and uses AI coding assistants daily to build and iterate on internal GTM tools.",
       "ownership": "current-work",
       "capabilities": [
         "gtm",
@@ -664,7 +664,7 @@
       "projectId": "3p",
       "title": "3P Packaging Platform",
       "organization": "Technical advisory",
-      "claim": "Ahmed shipped 3P’s bilingual prerendered TanStack Start site with a 3D bottle and cap configurator on Cloudflare Workers (strict CSP) alongside a Convex-backed internal CMMS/MES factory app.",
+      "claim": "Ahmed shipped 3P’s bilingual prerendered TanStack Start site with a Three.js 3D bottle and cap configurator on Cloudflare Workers (strict CSP) alongside a private Convex-backed internal CMMS/MES factory app.",
       "ownership": "built",
       "capabilities": [
         "product-engineering",
