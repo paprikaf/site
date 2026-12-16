@@ -207,8 +207,9 @@ export const publicLinks = {
   calendar: 'https://calendar.agent-native.com/book/ahmed-2/chat-with-ahmed',
   github: 'https://github.com/paprikaf',
   linkedin: 'https://www.linkedin.com/in/ahmed-felfel-080895/',
-  // A playlist from my record collection, shared from Crate. The embed is
-  // live: renaming or reordering it in Crate updates it here.
-  recordsEmbed: 'https://cr8.audio/embed/44a77fe5-f03c-4409-a1d3-0c8ae0a1cbd1',
+  // "Paprika Selects", a playlist from my record collection, shared from
+  // Crate. The embed is live: renaming or reordering it in Crate updates it
+  // here.
+  recordsEmbed: 'https://cr8.audio/embed/Y07X7dzMOobz',
   repo: 'https://github.com/paprikaf/site',
 };
