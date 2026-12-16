@@ -1,4 +1,5 @@
 import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 
 /**
  * Guards for fetching a visitor-supplied URL server-side.
@@ -67,10 +68,7 @@ const BLOCKED_V4_RANGES: Array<[string, number]> = [
   ['240.0.0.0', 4], // reserved, includes broadcast
 ];
 
-function isBlockedIpv4(address: string): boolean {
-  const value = ipv4ToInt(address);
-  if (value === null) return true;
-
+function isBlockedIpv4Int(value: number): boolean {
   return BLOCKED_V4_RANGES.some(([base, bits]) => {
     const baseValue = ipv4ToInt(base);
     if (baseValue === null) return false;
@@ -79,19 +77,116 @@ function isBlockedIpv4(address: string): boolean {
   });
 }
 
+function isBlockedIpv4(address: string): boolean {
+  const value = ipv4ToInt(address);
+  if (value === null) return true;
+  return isBlockedIpv4Int(value);
+}
+
+/**
+ * Parse any IPv6 literal (compressed, full, or with an embedded dotted-quad
+ * IPv4 suffix) into 8 exact 16-bit hextets. Returns null on malformed input so
+ * callers fail closed.
+ */
+function parseIpv6Hextets(raw: string): number[] | null {
+  const normalized = raw.toLowerCase().split('%')[0];
+  if (!normalized) return null;
+
+  const halves = normalized.split('::');
+  if (halves.length > 2) return null;
+
+  const parseSide = (side: string, allowIpv4Tail: boolean): number[] | null => {
+    if (!side) return [];
+    const tokens = side.split(':');
+    const out: number[] = [];
+
+    for (let i = 0; i < tokens.length; i += 1) {
+      const token = tokens[i];
+      if (allowIpv4Tail && i === tokens.length - 1 && token.includes('.')) {
+        const v4 = ipv4ToInt(token);
+        if (v4 === null) return null;
+        out.push((v4 >>> 16) & 0xffff, v4 & 0xffff);
+      } else {
+        if (!/^[0-9a-f]{1,4}$/.test(token)) return null;
+        out.push(Number.parseInt(token, 16));
+      }
+    }
+
+    return out;
+  };
+
+  if (halves.length === 1) {
+    const groups = parseSide(halves[0], true);
+    return groups && groups.length === 8 ? groups : null;
+  }
+
+  const left = parseSide(halves[0], false);
+  const right = parseSide(halves[1], true);
+  if (!left || !right) return null;
+
+  const missing = 8 - (left.length + right.length);
+  if (missing < 1) return null;
+
+  return [...left, ...new Array<number>(missing).fill(0), ...right];
+}
+
 function isBlockedIpv6(address: string): boolean {
-  const normalized = address.toLowerCase().split('%')[0];
+  const h = parseIpv6Hextets(address);
+  if (!h) return true;
 
-  if (normalized === '::' || normalized === '::1') return true;
+  const allZeroPrefix =
+    h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0;
 
-  // IPv4-mapped (::ffff:10.0.0.1) inherits the IPv4 rules.
-  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(normalized);
-  if (mapped) return isBlockedIpv4(mapped[1]);
+  // Unspecified (::), loopback (::1), and deprecated IPv4-compatible (::/96).
+  if (allZeroPrefix && h[5] === 0) return true;
+
+  // IPv4-mapped (::ffff:0:0/96) inherits IPv4 rules in both hex and dotted forms
+  // (WHATWG URL canonicalizes `::ffff:10.0.0.1` to `::ffff:a00:1`).
+  if (allZeroPrefix && h[5] === 0xffff) {
+    const v4 = ((h[6] << 16) | h[7]) >>> 0;
+    return isBlockedIpv4Int(v4);
+  }
+
+  // IPv4-translated (::ffff:0:0:0/96)
+  if (
+    h[0] === 0 &&
+    h[1] === 0 &&
+    h[2] === 0 &&
+    h[3] === 0 &&
+    h[4] === 0xffff &&
+    h[5] === 0
+  ) {
+    return true;
+  }
+
+  // NAT64 well-known (64:ff9b::/96) and local-use (64:ff9b:1::/48)
+  if (
+    h[0] === 0x0064 &&
+    h[1] === 0xff9b &&
+    ((h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0) || h[2] === 0x0001)
+  ) {
+    return true;
+  }
+
+  // Discard-only (100::/64)
+  if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true;
+
+  // Teredo (2001:0000::/32), benchmarking (2001:2::/48), documentation (2001:db8::/32)
+  if (
+    h[0] === 0x2001 &&
+    (h[1] === 0x0000 || (h[1] === 0x0002 && h[2] === 0x0000) || h[1] === 0x0db8)
+  ) {
+    return true;
+  }
+
+  // 6to4 (2002::/16) embeds an arbitrary IPv4 address.
+  if (h[0] === 0x2002) return true;
 
   return (
-    /^f[cd][0-9a-f]{2}:/.test(normalized) || // unique local fc00::/7
-    /^fe[89ab][0-9a-f]:/.test(normalized) || // link-local fe80::/10
-    /^ff[0-9a-f]{2}:/.test(normalized) // multicast
+    (h[0] & 0xfe00) === 0xfc00 || // unique local fc00::/7
+    (h[0] & 0xffc0) === 0xfe80 || // link-local fe80::/10
+    (h[0] & 0xffc0) === 0xfec0 || // deprecated site-local fec0::/10
+    (h[0] & 0xff00) === 0xff00 // multicast ff00::/8
   );
 }
 
@@ -129,24 +224,26 @@ export async function assertPublicUrl(rawUrl: string): Promise<URL> {
   }
 
   const hostname = url.hostname.replace(/^\[|\]$/g, '');
+  const canonicalHost = hostname.replace(/\.+$/, '');
 
-  if (BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(hostname))) {
+  if (
+    !canonicalHost ||
+    BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(canonicalHost))
+  ) {
     throw new UrlGuardError('blocked-host', 'That host cannot be loaded.');
   }
 
-  // A literal IP in the URL skips DNS, so check it directly.
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
-    if (isBlockedIpv4(hostname)) {
+  // A literal IP in the URL skips DNS, so classify it directly via node:net.
+  const ipFamily = isIP(hostname);
+  if (ipFamily === 4 || ipFamily === 6) {
+    if (isBlockedAddress(hostname, ipFamily)) {
       throw new UrlGuardError('blocked-address', 'That host cannot be loaded.');
     }
     return url;
   }
 
   if (hostname.includes(':')) {
-    if (isBlockedIpv6(hostname)) {
-      throw new UrlGuardError('blocked-address', 'That host cannot be loaded.');
-    }
-    return url;
+    throw new UrlGuardError('blocked-address', 'That host cannot be loaded.');
   }
 
   let addresses: Array<{ address: string; family: number }>;

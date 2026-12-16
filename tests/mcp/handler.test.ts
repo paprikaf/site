@@ -176,6 +176,36 @@ describe('MCP transport', () => {
     expect(payload).toHaveLength(2);
     expect(payload.map((entry) => entry.id)).toEqual([1, 2]);
   });
+
+  it('aborts oversized streamed bodies without buffering the full payload', async () => {
+    let chunksPulled = 0;
+    const chunk = new Uint8Array(16 * 1024).fill(97);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunksPulled += 1;
+        if (chunksPulled > 20) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    });
+
+    const request = new Request('https://paprikaf.com/api/mcp', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+
+    const response = await handleMcpRequest(request);
+    expect(response.status).toBe(413);
+    // MAX_REQUEST_BODY_BYTES is 64 KiB, so pulling must stop right past 4–5 chunks.
+    expect(chunksPulled).toBeLessThan(8);
+  });
 });
 
 describe('MCP tools', () => {

@@ -288,6 +288,47 @@ function methodNotAllowed(protocolVersion: string, reason: string): Response {
   );
 }
 
+/**
+ * Read a request body incrementally so chunked transfers cannot bypass
+ * MAX_REQUEST_BODY_BYTES by omitting Content-Length.
+ */
+async function readBoundedText(
+  request: Request,
+  maxBytes: number
+): Promise<string | null> {
+  if (!request.body) return '';
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new TextDecoder().decode(combined);
+}
+
 export async function handleMcpRequest(request: Request): Promise<Response> {
   const headerVersion = requestedProtocolVersion(request);
 
@@ -345,9 +386,9 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     );
   }
 
-  const body = await request.text();
+  const body = await readBoundedText(request, MAX_REQUEST_BODY_BYTES);
 
-  if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_BODY_BYTES) {
+  if (body === null) {
     return jsonResponse(
       failure(null, JsonRpcErrorCode.InvalidRequest, 'Request body too large.'),
       413,
@@ -395,7 +436,15 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   for (const entry of requests) {
     try {
       responses.push(await dispatch(entry.message, request, request.signal));
-    } catch {
+    } catch (error) {
+      // Log only method and error class — never visitor payloads or arguments.
+      console.error(
+        JSON.stringify({
+          event: 'mcp_dispatch_error',
+          method: entry.message.method,
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+        })
+      );
       responses.push(
         failure(
           entry.message.id,
