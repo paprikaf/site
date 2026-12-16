@@ -130,13 +130,31 @@ describe('MCP transport', () => {
     }
   });
 
-  it('answers CORS preflight so browser-based clients can connect', async () => {
-    const response = await handleMcpRequest(
-      new Request('https://paprikaf.com/api/mcp', { method: 'OPTIONS' })
+  it('validates browser Origin headers on preflight and POST requests', async () => {
+    const allowed = await handleMcpRequest(
+      new Request('https://paprikaf.com/api/mcp', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://claude.ai' },
+      })
     );
 
-    expect(response.status).toBe(204);
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(allowed.status).toBe(204);
+    expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe(
+      'https://claude.ai'
+    );
+    expect(allowed.headers.get('Vary')).toBe('Origin');
+
+    const rejected = await handleMcpRequest(
+      new Request('https://paprikaf.com/api/mcp', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://evil.example',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(rpc('ping')),
+      })
+    );
+    expect(rejected.status).toBe(403);
   });
 
   it('acknowledges a notification with 202 and no body', async () => {
@@ -166,15 +184,32 @@ describe('MCP transport', () => {
     expect(payload.error.code).toBe(-32601);
   });
 
-  it('answers a batch with an array of responses', async () => {
-    const response = await handleMcpRequest(
-      post([rpc('ping', undefined, 1), rpc('tools/list', undefined, 2)])
+  it('rejects JSON-RPC batches on 2025-06-18 and bounds legacy batches', async () => {
+    const rejected = await handleMcpRequest(
+      post([rpc('ping', undefined, 1), rpc('tools/list', undefined, 2)], {
+        'MCP-Protocol-Version': '2025-06-18',
+      })
     );
+    expect(rejected.status).toBe(400);
 
-    const payload = (await response.json()) as Array<{ id: number }>;
+    const legacy = await handleMcpRequest(
+      post([rpc('ping', undefined, 1), rpc('tools/list', undefined, 2)], {
+        'MCP-Protocol-Version': '2025-03-26',
+      })
+    );
+    expect(legacy.status).toBe(200);
+    const payload = (await legacy.json()) as Array<{ id: number }>;
     expect(Array.isArray(payload)).toBe(true);
     expect(payload).toHaveLength(2);
     expect(payload.map((entry) => entry.id)).toEqual([1, 2]);
+
+    const oversizedBatch = Array.from({ length: 12 }, (_, i) =>
+      rpc('ping', undefined, i + 1)
+    );
+    const tooMany = await handleMcpRequest(
+      post(oversizedBatch, { 'MCP-Protocol-Version': '2025-03-26' })
+    );
+    expect(tooMany.status).toBe(400);
   });
 
   it('aborts oversized streamed bodies without buffering the full payload', async () => {
@@ -203,8 +238,8 @@ describe('MCP transport', () => {
 
     const response = await handleMcpRequest(request);
     expect(response.status).toBe(413);
-    // MAX_REQUEST_BODY_BYTES is 64 KiB, so pulling must stop right past 4–5 chunks.
-    expect(chunksPulled).toBeLessThan(8);
+    // MAX_REQUEST_BODY_BYTES is 50,176 bytes (~49 KiB), so pulling stops by chunk 4.
+    expect(chunksPulled).toBeLessThan(6);
   });
 });
 

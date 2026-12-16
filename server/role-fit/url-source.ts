@@ -112,14 +112,11 @@ async function guardedFetch(
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     const url = await assertPublicUrl(current);
 
-    const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
-    const composite = AbortSignal.any([signal, timeout]);
-
     let response: Response;
     try {
       response = await fetch(url, {
         redirect: 'manual',
-        signal: composite,
+        signal,
         headers: {
           'User-Agent': USER_AGENT,
           Accept:
@@ -136,6 +133,7 @@ async function guardedFetch(
 
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get('location');
+      await response.body?.cancel().catch(() => undefined);
       if (!location) {
         throw new RoleSourceError(
           'unreachable',
@@ -147,6 +145,7 @@ async function guardedFetch(
     }
 
     if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
       throw new RoleSourceError(
         'unreachable',
         response.status === 403 || response.status === 401
@@ -157,6 +156,7 @@ async function guardedFetch(
 
     const contentType = response.headers.get('content-type');
     if (!isTextualContentType(contentType)) {
+      await response.body?.cancel().catch(() => undefined);
       throw new RoleSourceError(
         'unsupported-content',
         'That link is not a web page.'
@@ -355,9 +355,14 @@ export async function fetchRoleFromUrl(
     throw error;
   }
 
+  const deadline = AbortSignal.any([
+    signal,
+    AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  ]);
+
   const greenhouse = parseGreenhouseUrl(url);
   if (greenhouse) {
-    const fromApi = await loadFromGreenhouse(greenhouse, signal);
+    const fromApi = await loadFromGreenhouse(greenhouse, deadline);
     if (
       fromApi &&
       sanitizeRoleText(fromApi.text).length >= MIN_ROLE_TEXT_LENGTH
@@ -368,7 +373,7 @@ export async function fetchRoleFromUrl(
 
   const { body, finalUrl, contentType } = await guardedFetch(
     url.toString(),
-    signal
+    deadline
   );
 
   const isJson = (contentType ?? '').includes('json');

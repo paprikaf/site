@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { readBoundedBody } from './body.js';
 
 export const MIN_ROLE_TEXT_LENGTH = 250;
 export const MAX_ROLE_TEXT_LENGTH = 12_000;
@@ -83,16 +84,8 @@ export async function readAndValidateFitRequest(
     throw new FitValidationError('Use an application/json request body.');
   }
 
-  const declaredLength = Number(request.headers.get('content-length'));
-  if (
-    Number.isFinite(declaredLength) &&
-    declaredLength > MAX_REQUEST_BODY_BYTES
-  ) {
-    throw new FitValidationError('The request body is too large.');
-  }
-
-  const body = await request.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_BODY_BYTES) {
+  const body = await readBoundedBody(request, MAX_REQUEST_BODY_BYTES);
+  if (body === null) {
     throw new FitValidationError('The request body is too large.');
   }
 
