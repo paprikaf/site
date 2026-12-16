@@ -1,6 +1,6 @@
 # Portfolio content system
 
-Last verified: 2026-08-27
+Last verified: 2026-12-16
 
 This is the public-safe editorial guide for Ahmed Felfel’s portfolio. Approved
 machine-readable claims also ship at [`public/evidence.md`](public/evidence.md).
@@ -9,36 +9,16 @@ Private repository findings and meeting context live under the git-ignored
 
 ## Positioning
 
-**Functional identity:** 0→1 Product Engineer
+Ahmed is a product engineer in Montréal and a GTM Engineer at Builder.io.
 
-**Current official title:** GTM Engineer at Builder.io
+## Builder.io roles
 
-**Core line:**
+Keep all three roles under one employer. Lead the résumé with the current
+role and use the dates below.
 
-> I build products from scratch. I am a GTM Engineer at Builder.io, where I
-> build learning software, developer tools, and internal AI systems.
-
-## How to present the Builder.io role changes
-
-Present the Builder.io tenure as one company and three stages:
-
-> Builder.io · 2023—present  
-> Customer Engineer → Partner Enablement Engineer → GTM Engineer
-
-The public explanation is factual:
-
-> I joined Builder.io as a Customer Engineer, moved into partner enablement, and
-> now work in GTM engineering. In each role, I ended up building software for
-> problems I saw firsthand.
-
-Do not invent a cleaner official title history. “0→1 Product Engineer” is the
-functional headline; the official titles remain visible underneath it.
-
-For the résumé, use one Builder.io entry rather than three disconnected jobs.
-Lead with the current role—GTM Engineer on RevOps—then show the title progression
-on one line. Internal evidence places the move into Partner Enablement in
-December 2024 and the formal move into GTM Engineering in March 2026. Do not add
-month-level dates publicly without checking the HR record.
+- Customer Engineer (Apr 2023—Dec 2024)
+- Partnerships Engineer (Dec 2024—Oct 2025)
+- GTM Engineer (Oct 2025—Now)
 
 ## Ownership language
 

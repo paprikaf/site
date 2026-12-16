@@ -282,10 +282,9 @@ function runGetProfile(): ToolResult {
   const body = [
     '# Ahmed Felfel',
     '',
-    'Software engineer and GTM Engineer at Builder.io in Montréal. Launched ' +
-      'Builder.io’s first production CMS MCP server, built Builder Academy, ' +
-      'and built an internal AI platform used daily by sales. Earlier work ' +
-      'spans customer engineering, partner enablement, and full-stack systems.',
+    'Product engineer in Montréal. Ahmed built Builder Academy and launched ' +
+      'Builder.io’s first production CMS MCP server. He now builds AI tools for sales.',
+    getClaim('builder-role-progression')?.claim,
     '',
     `Site: ${SITE_URL} · Résumé: ${SITE_URL}/resume · GitHub: https://github.com/paprikaf`,
     `Evidence set ${meta.version}, last reviewed ${meta.reviewedAt}.`,

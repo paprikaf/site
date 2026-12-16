@@ -20,7 +20,7 @@ function applyTheme(theme: Theme) {
   const meta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"]'
   );
-  if (meta) meta.content = theme === 'dark' ? '#0D0E10' : '#FAF9F6';
+  if (meta) meta.content = theme === 'dark' ? '#0B0B0C' : '#FFFFFF';
 }
 
 export function ThemeToggle() {
@@ -73,11 +73,10 @@ export function ThemeToggle() {
       aria-pressed={theme === 'dark'}
       title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
     >
-      {theme === 'dark' ? (
-        <Sun aria-hidden="true" />
-      ) : (
-        <Moon aria-hidden="true" />
-      )}
+      <span className="icon-swap" aria-hidden="true">
+        <Sun data-visible={theme === 'dark'} />
+        <Moon data-visible={theme === 'light'} />
+      </span>
     </button>
   );
 }

@@ -8,7 +8,12 @@ import {
   Copy,
 } from 'lucide-react';
 
-import { AGENT_WAYS, MCP_PATH, type AgentWayId } from './ways';
+import {
+  AGENT_WAYS,
+  DEFAULT_AGENT_WAY,
+  MCP_PATH,
+  type AgentWayId,
+} from './ways';
 
 type PingResult = { summary: string; json?: string };
 
@@ -44,7 +49,7 @@ async function requestTools(signal: AbortSignal): Promise<PingResult> {
       json: JSON.stringify(rpc, null, 2),
     };
   } catch {
-    return { summary: `${http} · Live MCP unavailable here.` };
+    return { summary: `${http} · MCP unavailable` };
   }
 }
 
@@ -75,8 +80,8 @@ function LivePing() {
       if (pending.current === controller) {
         setResult({
           summary: controller.signal.aborted
-            ? 'The request timed out. Try again.'
-            : 'Couldn’t reach the MCP endpoint. Try again.',
+            ? 'Request timed out. Try again.'
+            : 'Couldn’t reach the MCP server.',
         });
       }
     } finally {
@@ -97,7 +102,7 @@ function LivePing() {
         onClick={() => void ping()}
       >
         <Activity aria-hidden="true" />
-        {busy ? 'Pinging…' : 'Ping live'}
+        {busy ? 'Pinging…' : 'Ping'}
       </button>
       <span
         role="status"
@@ -105,14 +110,14 @@ function LivePing() {
           result && !result.json ? 'agent-access__feedback' : 'sr-only'
         }
       >
-        {busy ? 'Contacting the MCP endpoint.' : result?.summary}
+        {busy ? 'Pinging the MCP server.' : result?.summary}
       </span>
       {result?.json && (
         <details className="agent-access__response">
           <summary>
             <span>{result.summary}</span>
             <span className="agent-access__inspect">
-              Inspect JSON <ChevronRight aria-hidden="true" />
+              View JSON <ChevronRight aria-hidden="true" />
             </span>
           </summary>
           <pre tabIndex={0} aria-label="JSON response">
@@ -124,7 +129,7 @@ function LivePing() {
   );
 }
 
-function CopyAction({ text, onCopy }: { text: string; onCopy: () => void }) {
+function CopyAction({ text }: { text: string }) {
   const [feedback, setFeedback] = useState<'idle' | 'copied' | 'manual'>(
     'idle'
   );
@@ -146,10 +151,7 @@ function CopyAction({ text, onCopy }: { text: string; onCopy: () => void }) {
       if (button.current) setFeedback('manual');
       return;
     }
-    if (button.current) {
-      setFeedback('copied');
-      onCopy();
-    }
+    if (button.current) setFeedback('copied');
   }
 
   const copied = feedback === 'copied';
@@ -162,7 +164,10 @@ function CopyAction({ text, onCopy }: { text: string; onCopy: () => void }) {
         data-copied={copied}
         onClick={() => void copy()}
       >
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        <span className="icon-swap" aria-hidden="true">
+          <Copy data-visible={!copied} />
+          <Check data-visible={copied} />
+        </span>
         {copied ? 'Copied' : 'Copy'}
       </button>
       <span
@@ -176,15 +181,8 @@ function CopyAction({ text, onCopy }: { text: string; onCopy: () => void }) {
   );
 }
 
-export function AgentAccess({
-  way,
-  onWayChange,
-  onCopy,
-}: {
-  way: AgentWayId;
-  onWayChange: (next: AgentWayId) => void;
-  onCopy: () => void;
-}) {
+export function AgentAccess() {
+  const [way, setWay] = useState<AgentWayId>(DEFAULT_AGENT_WAY);
   const tabRefs = useRef(new Map<AgentWayId, HTMLButtonElement>());
 
   function handleKeyDown(
@@ -212,7 +210,7 @@ export function AgentAccess({
 
     event.preventDefault();
     const nextId = AGENT_WAYS[next].id;
-    onWayChange(nextId);
+    setWay(nextId);
     tabRefs.current.get(nextId)?.focus();
   }
 
@@ -240,7 +238,7 @@ export function AgentAccess({
               aria-selected={id === way}
               aria-controls={`agent-panel-${id}`}
               tabIndex={id === way ? 0 : -1}
-              onClick={() => onWayChange(id)}
+              onClick={() => setWay(id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >
               {label}
@@ -263,7 +261,7 @@ export function AgentAccess({
                 <code className="agent-access__command" tabIndex={0}>
                   {text}
                 </code>
-                <CopyAction text={text} onCopy={onCopy} />
+                <CopyAction text={text} />
                 {id === 'mcp' && <LivePing />}
               </div>
               {note && (
@@ -281,23 +279,5 @@ export function AgentAccess({
         </div>
       ))}
     </div>
-  );
-}
-
-/**
- * Light catching the sunglasses. It runs once on load and again whenever the
- * visitor switches or copies a line, so the portrait answers the row beside it.
- * The mask is two ellipses measured off the lenses in avatar.webp, in the 4:5
- * crop the portrait uses at every width.
- */
-export function PortraitGlint({ pulse }: { pulse: number }) {
-  return (
-    <span
-      key={pulse}
-      className={
-        pulse === 0 ? 'portrait-glint portrait-glint--intro' : 'portrait-glint'
-      }
-      aria-hidden="true"
-    />
   );
 }

@@ -1,40 +1,18 @@
 .role-fit {
-  --fit-inset: clamp(1rem, 3.5vw, 2.5rem);
-  margin-top: var(--section-space);
-  padding-top: clamp(2.5rem, 6vw, 5rem);
+  --fit-inset: clamp(0.85rem, 3vw, 1.25rem);
+  padding-block: var(--section-space);
   border-top: 1px solid var(--hairline);
-  color: var(--ink);
-  font-family: var(--font-body);
 }
-
 .role-fit__intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 1rem clamp(2rem, 6vw, 5rem);
-  margin-bottom: clamp(1.5rem, 4vw, 2.75rem);
+  margin-bottom: 1rem;
 }
-
-.role-fit__intro h2 {
-  font-size: var(--text-heading);
-  line-height: 1.06;
-  text-wrap: balance;
-}
-
-.role-fit__intro em {
-  font-family: var(--font-serif);
-  font-weight: 400;
-}
-
 .role-fit__intro > p {
-  max-width: 46ch;
+  margin-top: 0.5rem;
   color: var(--muted);
-  line-height: 1.55;
-  text-wrap: pretty;
 }
 
 .role-fit :is(button, summary) {
-  min-height: 44px;
+  min-height: 2.25rem;
 }
 
 .role-fit button:disabled {
@@ -56,7 +34,7 @@
 .role-fit__workbench,
 .role-fit__result {
   min-width: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius);
   background: var(--paper);
 }
@@ -79,74 +57,46 @@
 .role-fit__toolbar {
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-block: 0.75rem;
+  padding-block: 0.3rem;
   border-bottom: 1px solid var(--hairline);
 }
 
 .role-fit__tabs {
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 100%;
-  padding: 3px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--surface);
+  display: inline-flex;
+  gap: 1rem;
 }
-
 .role-fit__tabs button,
 .role-fit__button,
 .role-fit__brief-links a {
   display: inline-flex;
-  justify-content: center;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.85rem;
-  border: 1px solid transparent;
-  font-size: 0.875rem;
-  font-weight: 550;
-  line-height: 1.25;
-  text-align: center;
-  transition:
-    color 140ms var(--ease-out),
-    background-color 140ms var(--ease-out),
-    border-color 140ms var(--ease-out);
-}
-
-.role-fit__tabs button {
-  border-radius: calc(var(--radius) - 2px);
+  justify-content: center;
+  gap: 0.4rem;
   color: var(--muted);
+  font-size: 0.875rem;
+  text-underline-offset: 0.3rem;
 }
-
+.role-fit__tabs button[aria-selected='true'],
+.role-fit__sample,
+.role-fit__brief-links a,
+.role-fit__result-actions button {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+}
 .role-fit__tabs button[aria-selected='true'] {
-  border-color: var(--hairline);
-  background: var(--paper);
   color: var(--ink);
+  text-decoration-color: currentColor;
 }
-
-.role-fit__button,
-.role-fit__brief-links a {
-  border-color: var(--line);
-  border-radius: 999px;
-  background: var(--paper);
+:where(.role-fit button, .role-fit a):not(:disabled):hover {
   color: var(--ink);
+  text-decoration-color: currentColor;
 }
-
-.role-fit__button:not(:disabled):hover,
-.role-fit__brief-links a:hover {
-  border-color: var(--muted);
-  background: var(--surface);
-}
-
-.role-fit__tabs button:not(:disabled):hover {
-  color: var(--ink);
-}
-
 .role-fit__editor {
   padding-top: clamp(1rem, 3vw, 1.75rem);
 }
 
 .role-fit__editor [role='tabpanel'] {
-  min-block-size: 12.5rem;
+  min-block-size: 9rem;
 }
 
 .role-fit__editor label {
@@ -191,7 +141,7 @@
 }
 
 .role-fit__editor textarea {
-  height: 10.5rem;
+  height: 8rem;
   min-height: 8rem;
   resize: vertical;
 }
@@ -230,7 +180,7 @@
 
 .role-fit__dropzone {
   width: 100%;
-  min-height: 12.5rem;
+  min-height: 9rem;
   font-weight: 550;
 }
 
@@ -306,7 +256,7 @@
 .role-fit__form-footer {
   display: grid;
   align-items: stretch;
-  min-height: 6.5rem;
+  min-height: 4.5rem;
   padding-block: 0.75rem;
 }
 
@@ -315,8 +265,9 @@
 }
 
 .role-fit__button.role-fit__submit {
-  padding-inline: 1.1rem;
-  border-color: var(--ink);
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.35rem;
   background: var(--ink);
   color: var(--paper);
 }
@@ -328,6 +279,7 @@
 }
 
 .role-fit__submit:not(:disabled, [aria-disabled='true']):hover {
+  color: var(--paper);
   background: color-mix(in srgb, var(--ink) 85%, var(--paper));
 }
 
@@ -499,14 +451,14 @@
 
 .role-fit__desk-header h3 {
   max-width: 28ch;
-  font-size: clamp(1.65rem, 3.5vw, 2.75rem);
+  font-size: 1.375rem;
   text-wrap: balance;
 }
 
 .role-fit__summary {
   max-width: var(--measure);
   color: var(--ink);
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -545,14 +497,14 @@
 
 .role-fit__desk-section {
   display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.4fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
   padding-block: clamp(1.5rem, 3vw, 2.5rem);
   border-top: 1px solid var(--hairline);
 }
 
 .role-fit__desk-section h4 {
-  font: italic 400 clamp(1.6rem, 2.65vw, 2.25rem) / 1.07 var(--font-serif);
+  font: 600 1.15rem / 1.4 var(--font-body);
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -659,10 +611,6 @@ a.role-fit__source:hover .role-fit__source-label {
 }
 
 .role-fit__provenance {
-  padding: 0.14rem 0.5rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: var(--paper);
   color: var(--muted);
   font-size: var(--text-label);
   line-height: 1.4;
@@ -735,63 +683,14 @@ a.role-fit__source:hover .role-fit__source-label {
   min-height: 44px;
 }
 
-@media (max-width: 48rem) {
-  .role-fit__intro,
-  .role-fit__desk-section {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 38rem) {
-  .role-fit__tabs svg {
-    display: none;
-  }
-
-  .role-fit__tabs button {
-    padding-inline: 0.45rem;
-  }
-
-  .role-fit__form-footer {
-    min-height: 8rem;
-  }
-
-  .role-fit__submit-row {
-    align-content: center;
-    gap: 0.45rem 1rem;
-  }
-
   .role-fit__requirements li {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-@media (max-width: 30rem) {
-  .role-fit__toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-  }
-
-  .role-fit__tabs,
-  .role-fit__submit {
-    width: 100%;
-  }
-
   .role-fit__submit-row {
-    align-content: center;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .wait-plate {
-    gap: 0.45rem;
-  }
-
-  .wait-plate__label svg {
-    display: none;
+    gap: 0.5rem 1rem;
   }
 }
-
 @media (prefers-reduced-motion: no-preference) {
   .role-fit__spinner {
     animation: role-fit-spin 1s linear infinite;

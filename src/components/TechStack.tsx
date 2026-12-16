@@ -13,25 +13,25 @@ export function TechStack({
   label = 'Technology stack',
 }: TechStackProps) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const noteId = useId();
   const active = items.find((item) => item.name === selected);
 
   return (
     <div className="tech-stack">
-      <div className="tech-stack__chips" role="group" aria-label={label}>
+      <div className="tech-stack__items" role="group" aria-label={label}>
         {items.map((item) => (
           <button
             key={item.name}
-            className="tech-stack__chip"
+            className="tech-stack__item"
             type="button"
-            aria-pressed={active?.name === item.name}
+            aria-pressed={expanded && selected === item.name}
             aria-controls={noteId}
-            style={{ '--chip-color': item.color } as CSSProperties}
-            onClick={() =>
-              setSelected((current) =>
-                current === item.name ? null : item.name
-              )
-            }
+            style={{ '--tech-color': item.color } as CSSProperties}
+            onClick={() => {
+              setSelected(item.name);
+              setExpanded(selected !== item.name || !expanded);
+            }}
           >
             <TechIcon id={item.icon} />
             {item.name}
@@ -40,7 +40,8 @@ export function TechStack({
       </div>
       <div
         className="tech-stack__note"
-        data-open={Boolean(active)}
+        data-open={expanded}
+        aria-hidden={!expanded}
         id={noteId}
         role="status"
         aria-atomic="true"

@@ -4,9 +4,7 @@ import {
   Check,
   FileText,
   FileUp,
-  Link2,
   LoaderCircle,
-  PencilLine,
   X,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
@@ -44,22 +42,22 @@ import { WaitPlate } from './WaitPlate';
 import { SAMPLE_ROLE_LABEL, SAMPLE_ROLE_TEXT } from './sample-role';
 
 const INPUT_MODES = [
-  { id: 'paste', label: 'Paste role', Icon: PencilLine },
-  { id: 'url', label: 'From URL', Icon: Link2 },
-  { id: 'file', label: 'Upload file', Icon: FileUp },
+  { id: 'paste', label: 'Paste' },
+  { id: 'url', label: 'URL' },
+  { id: 'file', label: 'File' },
 ] as const;
 type InputMode = (typeof INPUT_MODES)[number]['id'];
 
 const MATCH_SECTIONS = [
   {
     relationship: 'direct',
-    title: 'Strong evidence',
-    empty: 'No direct matches in the public work reviewed.',
+    title: 'Direct matches',
+    empty: 'No direct matches found.',
   },
   {
     relationship: 'adjacent',
-    title: 'Adjacent',
-    empty: 'No adjacent matches in the public work reviewed.',
+    title: 'Related experience',
+    empty: 'No related work found.',
   },
 ] as const;
 
@@ -86,15 +84,12 @@ const PRIORITY_LABELS: Record<RoleRequirement['priority'], string> = {
 
 const API_ERROR_MESSAGES: Partial<Record<FitApiErrorCode, string>> = {
   'invalid-input':
-    'This does not look like a complete role description. Include the responsibilities and requirements, then try again.',
+    'Include the responsibilities and requirements, then try again.',
   'forbidden-origin':
     'This comparison can only be started from Ahmed’s portfolio.',
-  'rate-limited':
-    'You’ve reached the demo limit for now. Try again later or read Ahmed’s résumé.',
-  'generation-failed':
-    'The comparison did not finish. Try again or read Ahmed’s résumé.',
-  'provider-timeout':
-    'The comparison took too long to finish. Try again in a moment.',
+  'rate-limited': 'Too many requests. Try again later.',
+  'generation-failed': 'Please try again.',
+  'provider-timeout': 'The comparison timed out. Try again.',
 };
 
 type UrlState =
@@ -452,11 +447,11 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
         className="role-fit__desk-section"
         aria-labelledby="fit-unknowns-title"
       >
-        <h4 id="fit-unknowns-title">What this site can’t answer</h4>
+        <h4 id="fit-unknowns-title">Open questions</h4>
         <div className="role-fit__unknowns">
           {brief.unknowns.length === 0 && (
             <p className="role-fit__empty-result">
-              Every listed requirement has some related public evidence.
+              Each requirement has a match.
             </p>
           )}
           {brief.unknowns.map((unknown) => (
@@ -487,9 +482,8 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
         <div>
           <p className="role-fit__desk-label">About this brief</p>
           <p>
-            This comparison draws on public work. Ahmed’s own accounts of his
-            role are labeled alongside independent records. You can also{' '}
-            <a href="#ask-your-ai">ask your own AI the follow-ups</a>.
+            Sources distinguish Ahmed’s account from public records.{' '}
+            <a href="#ask-your-ai">Ask your AI a follow-up</a>.
           </p>
           <p className="role-fit__meta">
             {evidenceReviewedAt
@@ -625,7 +619,7 @@ export function RoleFit() {
     if (filesToRead.length === 0) {
       setFieldError(
         uniqueFiles.length === 0
-          ? 'That file is already in the role workspace.'
+          ? 'File already attached.'
           : `You can add up to ${MAX_FILES} files. Remove one before adding another.`
       );
       return;
@@ -782,8 +776,7 @@ export function RoleFit() {
       if (!isRoleSourcePayload(payload)) {
         setUrlState({
           status: 'error',
-          message:
-            'That link did not return a readable role. Paste the description instead.',
+          message: 'No job description found. Paste the text instead.',
         });
         return;
       }
@@ -813,8 +806,7 @@ export function RoleFit() {
 
       setUrlState({
         status: 'error',
-        message:
-          'The link could not be loaded. Check your connection, or paste the description instead.',
+        message: 'Couldn’t open the link. Check it or paste the text.',
       });
     } finally {
       if (urlControllerRef.current === controller) {
@@ -875,7 +867,7 @@ export function RoleFit() {
         const apiError = getApiError(errorPayload);
         const message =
           response.status === 429
-            ? 'The demo is busy right now. Try again in about 10 minutes, or read Ahmed’s résumé.'
+            ? 'Too many requests. Try again later.'
             : apiError
               ? (API_ERROR_MESSAGES[apiError.error.code] ??
                 apiError.error.message)
@@ -974,7 +966,7 @@ export function RoleFit() {
         status: 'error',
         message:
           error instanceof TypeError
-            ? 'The comparison could not reach the service. Check your connection and try again.'
+            ? 'Check your connection and try again.'
             : FIT_STOPPED_COPY,
       });
     } finally {
@@ -1022,7 +1014,7 @@ export function RoleFit() {
     setIsDragActive(false);
     setRequestState({ status: 'idle' });
     setFieldError(null);
-    setNotice('Ready for another role description.');
+    setNotice('Role cleared.');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -1114,8 +1106,10 @@ export function RoleFit() {
         : overCeiling
           ? `Remove ${(inputLength - MAX_ROLE_LENGTH).toLocaleString()} characters to compare.`
           : belowFloor
-            ? `${(MIN_ROLE_LENGTH - inputLength).toLocaleString()}${inputLength ? ' more' : ''} characters needed.`
-            : `About 15 seconds · ${SUBMIT_SHORTCUT}`;
+            ? inputLength
+              ? `Add ${MIN_ROLE_LENGTH - inputLength} more to compare.`
+              : `Minimum ${MIN_ROLE_LENGTH} characters`
+            : `Submit with ${SUBMIT_SHORTCUT}`;
 
   return (
     <section
@@ -1124,12 +1118,10 @@ export function RoleFit() {
       aria-labelledby="role-fit-title"
     >
       <header className="role-fit__intro">
-        <h2 id="role-fit-title">
-          Check fit against <em>a role.</em>
-        </h2>
+        <h2 id="role-fit-title">Role fit</h2>
         <p>
-          Each match is checked server-side against Ahmed’s public work, and the
-          brief flags what the evidence leaves open.
+          Compare a job description with my work to see matches, sources, and
+          gaps.
         </p>
       </header>
 
@@ -1157,7 +1149,7 @@ export function RoleFit() {
                 role="tablist"
                 aria-label="Role input method"
               >
-                {INPUT_MODES.map(({ id, label, Icon }, index) => (
+                {INPUT_MODES.map(({ id, label }, index) => (
                   <button
                     key={id}
                     id={`role-tab-${id}`}
@@ -1174,7 +1166,6 @@ export function RoleFit() {
                     onKeyDown={(event) => handleTabKey(event, index)}
                     disabled={isLoading}
                   >
-                    <Icon aria-hidden="true" />
                     {label}
                   </button>
                 ))}
@@ -1186,8 +1177,7 @@ export function RoleFit() {
                 onClick={handleUseSample}
                 disabled={isLoading || importing || filesAreReading}
               >
-                <FileText aria-hidden="true" />
-                Run sample role
+                Run sample
               </button>
             </div>
             <div className="role-fit__editor">
@@ -1205,10 +1195,7 @@ export function RoleFit() {
                     title="Combined character count, including attachments"
                   >
                     {inputLength.toLocaleString()} /{' '}
-                    {(belowFloor
-                      ? MIN_ROLE_LENGTH
-                      : MAX_ROLE_LENGTH
-                    ).toLocaleString()}
+                    {MAX_ROLE_LENGTH.toLocaleString()}
                   </span>
                 </div>
                 <textarea
@@ -1217,7 +1204,7 @@ export function RoleFit() {
                   name="role-description"
                   value={showingSample ? SAMPLE_ROLE_TEXT : roleText}
                   onChange={(event) => handleRoleTextChange(event.target.value)}
-                  placeholder="Paste the responsibilities and requirements from a public job posting…"
+                  placeholder="Paste the responsibilities and requirements…"
                   aria-describedby={
                     fieldError
                       ? 'role-fit-input-error'
@@ -1253,7 +1240,7 @@ export function RoleFit() {
                   disabled={isLoading || importing}
                 />
                 <p className="role-fit__hint" id="role-fit-url-help">
-                  Use a public posting that opens without signing in.
+                  Use a public link that opens without signing in.
                 </p>
                 {urlState.status === 'error' && (
                   <p className="role-fit__feedback" role="alert">
@@ -1325,7 +1312,7 @@ export function RoleFit() {
                         {roleFile.status === 'reading'
                           ? 'Reading locally…'
                           : roleFile.status === 'ready'
-                            ? `${formatFileSize(roleFile.file.size)} · ${roleFile.text.trim().length.toLocaleString()} characters ready`
+                            ? `${formatFileSize(roleFile.file.size)} · ${roleFile.text.trim().length.toLocaleString()} characters`
                             : roleFile.error}
                       </small>
                     </div>
@@ -1402,8 +1389,8 @@ export function RoleFit() {
             </div>
           </form>
           <p className="role-fit__privacy">
-            Files are read in your browser. Anthropic receives the role text for
-            this comparison. This site saves neither the role nor the brief.
+            Files stay in your browser. Anthropic receives the role text. This
+            site saves neither the text nor the comparison.
           </p>
 
           {requestState.status === 'error' && (

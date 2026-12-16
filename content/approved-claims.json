@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.1",
+  "version": "2026-12-16.2",
   "reviewedAt": "2026-12-16",
   "claims": [
     {
@@ -72,9 +72,17 @@
       "projectId": "mcp",
       "title": "Builder CMS MCP Server",
       "organization": "Builder.io",
-      "claim": "Ahmed built and launched the first production implementation of Builder's CMS MCP server.",
+      "claim": "Ahmed built and launched the first production version of Builder’s CMS MCP server. AI clients can inspect models and create or update content through the Builder API.",
       "ownership": "built",
-      "capabilities": ["mcp", "agent-tooling", "content-apis", "zero-to-one"],
+      "capabilities": [
+        "mcp",
+        "typescript",
+        "nodejs",
+        "builder-api",
+        "agent-tooling",
+        "content-apis",
+        "zero-to-one"
+      ],
       "status": "shipped",
       "sources": [
         {
@@ -92,20 +100,26 @@
       ],
       "caveats": ["A broader team owns the product now."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "builder-internal-ai-gtm",
       "projectId": "operational-ai",
-      "title": "AI GTM platform",
+      "title": "Internal AI GTM Platform",
       "organization": "Builder.io",
-      "claim": "Ahmed built Builder.io's internal AI GTM platform from scratch. All sales reps use it daily; SDRs and marketing also use it to research accounts, find leads, prioritize work, and act on findings.",
+      "claim": "Ahmed built Builder.io’s internal AI GTM platform. Sales and marketing teams use it to research accounts, plan territories, and follow up with leads.",
       "ownership": "current-work",
       "capabilities": [
         "applied-ai",
+        "multi-model-llms",
+        "typescript",
+        "hubspot",
+        "slack",
+        "exa",
+        "clay",
+        "apollo",
         "gtm",
         "zero-to-one",
-        "product-engineering",
         "sales-enablement",
         "live-testing"
       ],
@@ -122,7 +136,7 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "builder-gtm-territory-generation",
@@ -281,7 +295,7 @@
       "projectId": "operational-ai",
       "title": "Automated HubSpot sequence follow-up",
       "organization": "Builder.io",
-      "claim": "After extensive tuning of its triage and wording, the inbound agent automatically sends the appropriate emails through HubSpot sequences.",
+      "claim": "Ahmed compared the agent’s decisions with reps’ feedback in Slack before automating follow-up emails through HubSpot sequences.",
       "ownership": "built",
       "capabilities": [
         "gtm",
@@ -304,7 +318,7 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "builder-gtm-ai-assisted-delivery",
@@ -535,7 +549,7 @@
       "projectId": "galite",
       "title": "Galite",
       "organization": "Independent",
-      "claim": "Ahmed is building Galite, a desktop alpha (Tauri and Convex) that organizes selected work context and makes it available to authorized AI clients through OAuth MCP.",
+      "claim": "Ahmed is building Galite, a Mac app that turns notes and AI sessions into a work profile. Authorized AI tools can query the profile through MCP.",
       "ownership": "creator",
       "capabilities": [
         "zero-to-one",
@@ -664,13 +678,16 @@
       "projectId": "3p",
       "title": "3P Packaging Platform",
       "organization": "Technical advisory",
-      "claim": "Ahmed shipped 3P’s bilingual prerendered TanStack Start site with a Three.js 3D bottle and cap configurator on Cloudflare Workers (strict CSP) alongside a private Convex-backed internal CMMS/MES factory app.",
+      "claim": "Ahmed built 3P’s bilingual bottle and cap configurator with TanStack Start, React, TypeScript, and Three.js on Cloudflare Workers. He also built the factory’s maintenance and production app with Convex.",
       "ownership": "built",
       "capabilities": [
-        "product-engineering",
+        "tanstack-start",
+        "react",
+        "typescript",
+        "threejs",
         "cloudflare-workers",
         "convex",
-        "typescript",
+        "product-engineering",
         "zero-to-one"
       ],
       "status": "shipped",
@@ -697,14 +714,17 @@
     {
       "id": "independent-infrastructure",
       "projectId": "infrastructure-advisory",
-      "title": "Hybrid Migration & Host Hardening",
+      "title": "Numedia E-commerce & Infrastructure",
       "organization": "Technical advisory",
-      "claim": "Ahmed migrated a production Next.js and PostgreSQL platform to an Ubuntu VM behind Cloudflare Full (strict) TLS and R2, added persistent DOCKER-USER iptables filtering, restricted SSH deploys, and automated age-encrypted backups.",
+      "claim": "Ahmed migrated Numedia’s Next.js storefront and PostgreSQL database to Ubuntu Linux. He used Docker and Cloudflare and automated encrypted backups.",
       "ownership": "built",
       "capabilities": [
-        "networking",
+        "nextjs",
+        "postgresql",
         "docker",
         "cloudflare",
+        "ubuntu-linux",
+        "networking",
         "security-boundaries",
         "production-systems",
         "devops"
@@ -719,7 +739,7 @@
         }
       ],
       "caveats": [
-        "Self-reported fixed-scope advisory work; client identity and host details remain private."
+        "Technical advisory work. Host and access details are private."
       ],
       "public": true,
       "reviewedAt": "2026-12-16"
@@ -750,8 +770,8 @@
       "id": "builder-role-progression",
       "title": "Builder.io role progression",
       "organization": "Builder.io",
-      "claim": "Ahmed progressed from Customer Engineer to Partner Enablement Engineer to GTM Engineer at Builder.io and built software in each role.",
-      "ownership": "current-work",
+      "claim": "Ahmed built software in three roles at Builder.io: Customer Engineer (Apr 2023—Dec 2024), Partnerships Engineer (Dec 2024—Oct 2025), and GTM Engineer (Oct 2025—Now).",
+      "ownership": "role",
       "capabilities": [
         "customer-facing",
         "partnerships",
@@ -769,7 +789,7 @@
       ],
       "caveats": [],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "appnovation-full-stack",
@@ -1083,7 +1103,7 @@
       "id": "education-computer-science",
       "title": "Bachelor's in Computer Science",
       "organization": "Collège LaSalle, Montréal",
-      "claim": "Ahmed's public résumé lists a Bachelor's in Computer Science from Collège LaSalle, completed from 2016 to 2019.",
+      "claim": "Ahmed earned a Bachelor’s in Computer Science at Collège LaSalle, Montréal (2016 — 2019).",
       "ownership": "role",
       "capabilities": ["computer-science-education"],
       "status": "historical",
@@ -1097,7 +1117,7 @@
       ],
       "caveats": ["This is education information Ahmed has published."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "languages",

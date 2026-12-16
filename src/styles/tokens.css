@@ -7,14 +7,6 @@
 }
 
 @font-face {
-  font-family: 'Instrument Serif';
-  src: url('/fonts/instrument-serif.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'IBM Plex Mono';
   src: url('/fonts/ibm-plex-mono.woff2') format('woff2');
   font-style: normal;
@@ -24,29 +16,28 @@
 
 :root {
   color-scheme: light;
-  --paper: #faf9f6;
-  --surface: #f3f2ee;
-  --ink: #141517;
-  --muted: #5e6268;
-  --hairline: rgba(20, 21, 23, 0.09);
-  --accent: #c9381c;
+  --paper: #fff;
+  --surface: #f7f7f7;
+  --ink: #111;
+  --muted: #5c5f66;
+  --hairline: rgba(17, 17, 17, 0.09);
+  --accent: var(--ink);
   --line: color-mix(in srgb, var(--ink) 26%, transparent);
   --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--paper));
   --danger: var(--accent);
   --font-body:
     'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: var(--font-body);
-  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono:
     'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --text-label: 0.75rem;
   --text-meta: 0.8125rem;
-  --text-body: clamp(1rem, 0.975rem + 0.14vw, 1.0625rem);
-  --text-heading: clamp(2.25rem, 4.8vw, 4rem);
-  --text-display: clamp(3rem, 7vw, 6rem);
+  --text-body: 1rem;
+  --text-heading: 1.25rem;
+  --text-display: clamp(1.25rem, 3vw, 1.5rem);
   --measure: 65ch;
-  --page-width: 72rem;
-  --page-gutter: clamp(1.25rem, 5vw, 3rem);
+  --page-width: 46rem;
+  --page-gutter: clamp(1rem, 4vw, 2rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -54,13 +45,14 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
-  --section-space: clamp(4rem, 9vw, 8rem);
-  --radius: 0.5rem;
+  --section-space: clamp(2.5rem, 6vw, 3.75rem);
+  --radius: 0.625rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --focus-ring: 2px solid var(--accent);
-  --viewport-width: 100vw;
+  --press-down: 75ms;
+  --press-return: 340ms cubic-bezier(0.2, 2.6, 0.4, 1);
 
   /* The WebGPU wait field reads these properties through getComputedStyle. */
   --steel: var(--muted);
@@ -70,24 +62,22 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0d0e10;
-  --surface: #15171a;
-  --ink: #f2f1ec;
-  --muted: #969a9f;
+  --paper: #0b0b0c;
+  --surface: #131315;
+  --ink: #ededed;
+  --muted: #8e9299;
   --hairline: rgba(255, 255, 255, 0.09);
-  --accent: #e8563a;
 }
 
 /* Also follow the device when JavaScript is unavailable. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --paper: #0d0e10;
-    --surface: #15171a;
-    --ink: #f2f1ec;
-    --muted: #969a9f;
+    --paper: #0b0b0c;
+    --surface: #131315;
+    --ink: #ededed;
+    --muted: #8e9299;
     --hairline: rgba(255, 255, 255, 0.09);
-    --accent: #e8563a;
   }
 }
 
