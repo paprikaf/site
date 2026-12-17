@@ -35,8 +35,19 @@
 .role-fit__workbench,
 .role-fit__result {
   min-width: 0;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  padding: var(--mat-pad);
+  border-radius: var(--mat-radius);
+  background: var(--mat);
+  box-shadow: 0 1px 0 oklch(0 0 0 / 0.04);
+}
+
+.role-fit__sheet,
+.role-fit__result-sheet {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--shot-radius);
+  outline: 1px solid var(--img-outline);
+  outline-offset: -1px;
   background: var(--paper);
 }
 
@@ -63,8 +74,10 @@
 }
 
 .role-fit__tabs {
+  position: relative;
   display: inline-flex;
   gap: 1rem;
+  padding-bottom: 0.15rem;
 }
 .role-fit__tabs button,
 .role-fit__button,
@@ -77,7 +90,6 @@
   font-size: 0.875rem;
   text-underline-offset: 0.3rem;
 }
-.role-fit__tabs button[aria-selected='true'],
 .role-fit__sample,
 .role-fit__brief-links a,
 .role-fit__result-actions button {
@@ -86,7 +98,24 @@
 }
 .role-fit__tabs button[aria-selected='true'] {
   color: var(--ink);
+}
+.role-fit__tabs[data-ready='false'] button[aria-selected='true'] {
+  text-decoration: underline;
   text-decoration-color: currentColor;
+}
+.role-fit__indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: var(--tab-w, 0px);
+  transform: translate(var(--tab-x, 0px), var(--tab-y, 0px));
+  background: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+}
+.role-fit__indicator[data-visible='true'] {
+  opacity: 1;
 }
 :where(.role-fit button, .role-fit a):not(:disabled):hover {
   color: var(--ink);
@@ -300,7 +329,6 @@
 }
 
 .role-fit__privacy {
-  border-radius: 0 0 var(--radius) var(--radius);
   background: var(--surface);
   color: var(--muted);
   font-size: var(--text-meta);
@@ -662,7 +690,6 @@ a.role-fit__source:hover .role-fit__source-label {
   gap: 1rem;
   padding-block: 1.5rem;
   border-top: 1px solid var(--hairline);
-  border-radius: 0 0 var(--radius) var(--radius);
   background: var(--surface);
   color: var(--muted);
   font-size: 0.875rem;
@@ -698,6 +725,11 @@ a.role-fit__source:hover .role-fit__source-label {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .role-fit__indicator {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      width 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
   .role-fit__spinner {
     animation: role-fit-spin 1s linear infinite;
   }

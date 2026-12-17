@@ -46,6 +46,11 @@ export function devApiPlugin(): Plugin {
           const body = Buffer.concat(chunks);
 
           const host = req.headers.host ?? 'localhost';
+          const controller = new AbortController();
+          res.on('close', () => {
+            if (!res.writableEnded) controller.abort();
+          });
+
           const request = new Request(`http://${host}${req.url ?? '/'}`, {
             method: req.method,
             headers: Object.entries(req.headers).flatMap(([key, value]) =>
@@ -53,13 +58,30 @@ export function devApiPlugin(): Plugin {
                 ? [[key, value] as [string, string]]
                 : []
             ),
+            signal: controller.signal,
             ...(body.length > 0 ? { body } : {}),
           });
 
           const response = await handler(request);
           res.statusCode = response.status;
           response.headers.forEach((value, key) => res.setHeader(key, value));
-          res.end(Buffer.from(await response.arrayBuffer()));
+
+          if (!response.body) {
+            res.end();
+            return;
+          }
+
+          const reader = response.body.getReader();
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              res.write(Buffer.from(value));
+            }
+          } finally {
+            reader.releaseLock();
+            if (!res.writableEnded) res.end();
+          }
         } catch (error) {
           res.statusCode = 500;
           res.end(

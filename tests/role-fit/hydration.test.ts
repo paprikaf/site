@@ -83,10 +83,10 @@ describe('fit brief hydration', () => {
       "Of the 3 role requirements identified, 2 were mapped to Ahmed's published claims and links as direct overlap and 1 is not covered on this site. A missing public record is a question to investigate, not proof that the experience is absent."
     );
     expect(result.matches[0]?.rationale).toBe(
-      'This comparison mapped the published claims below as direct overlap.'
+      'Direct overlap from Product engineering at Appnovation (details and caveats below).'
     );
     expect(result.unknowns[0]?.explanation).toBe(
-      "Ahmed's published claims and links do not cover this requirement. That leaves a question to ask, not a conclusion about his experience."
+      'No published record on this site covers “Kubernetes in production is preferred.” That leaves a question to ask rather than a conclusion about Ahmed’s experience.'
     );
     expect(result.interviewQuestions).toHaveLength(3);
     expect(

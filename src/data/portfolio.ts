@@ -157,20 +157,20 @@ export const projects: Project[] = [
     organization: 'Builder.io',
     featured: true,
     summary:
-      'First production MCP server giving AI clients typed tools to inspect Builder content models and create or update CMS entries.',
+      'First production MCP server giving AI clients typed tools to query models and custom components, search assets, generate and duplicate entries or A/B variations, and manage targeting.',
     story: [
-      'Teams were copying Builder schemas and JSON into AI assistants by hand.',
-      'I built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js. It turns structured tool calls into validated Builder API operations. A broader Builder.io engineering team owns and maintains it today.',
+      'Teams were copying Builder schemas, component metadata, and JSON into AI assistants by hand.',
+      'I built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP. It exposes Builder Space schemas, registered custom components, design metadata, digital assets, and content authoring operations — including creating, duplicating, targeting, and generating A/B variations — through typed Builder API contracts. A broader Builder.io engineering team owns and continues expanding the server today.',
     ],
     highlights: [
-      'Clients can inspect field types and validation rules before constructing an entry.',
-      'Typed tool contracts check the inputs for content creation and updates.',
-      'I took the server from design through launch and public documentation, then handed it over to the team.',
+      'Exposes model schemas, page hierarchy, registered custom components, design tokens, and templates so AI clients generate layouts grounded in the Space’s real design system.',
+      'Covers asset search, two-step ID-first content search for large spaces, entry creation and duplication, A/B and targeting variations, scheduling, and reusable Symbols.',
+      'Took the server from initial design to production launch and public documentation before transitioning ongoing ownership and expansion to Builder’s core team.',
     ],
     stack: [
       tech(
         'MCP',
-        'Exposes schema inspection and CMS entry mutations to compatible AI clients.'
+        'Exposes schemas, asset search, custom component metadata, content authoring, and variations over Streamable HTTP.'
       ),
       tech(
         'TypeScript',
@@ -181,8 +181,12 @@ export const projects: Project[] = [
         'Hosts the MCP server runtime bridging tool calls to Builder’s HTTP APIs.'
       ),
       tech(
+        'OAuth',
+        'Uses OAuth 2.0 with dynamic client registration for Space-scoped client sessions.'
+      ),
+      tech(
         'Builder API',
-        'Inspects content model definitions and creates or updates CMS entries.'
+        'Reads model schemas, assets, custom components, and design tokens, and mutates content entries, variations, and Symbols.'
       ),
     ],
     links: [

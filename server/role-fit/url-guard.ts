@@ -159,12 +159,24 @@ function isBlockedIpv6(address: string): boolean {
     return true;
   }
 
-  // NAT64 well-known (64:ff9b::/96) and local-use (64:ff9b:1::/48)
+  // NAT64 well-known prefix (64:ff9b::/96, RFC 6052) embeds an IPv4 address in
+  // the low 32 bits (synthesized by DNS64 resolvers for IPv4-only public hosts).
+  // Inherit IPv4 CIDR rules so private/metadata/CGNAT targets stay blocked while
+  // DNS64-synthesized public IPv4 hosts remain reachable.
   if (
     h[0] === 0x0064 &&
     h[1] === 0xff9b &&
-    ((h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0) || h[2] === 0x0001)
+    h[2] === 0 &&
+    h[3] === 0 &&
+    h[4] === 0 &&
+    h[5] === 0
   ) {
+    const v4 = ((h[6] << 16) | h[7]) >>> 0;
+    return isBlockedIpv4Int(v4);
+  }
+
+  // NAT64 local-use prefix (64:ff9b:1::/48, RFC 8215) is always private/local.
+  if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0x0001) {
     return true;
   }
 

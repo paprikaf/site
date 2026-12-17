@@ -146,15 +146,20 @@ function composeSummary(
   return `${scope} This comparison is limited to public information and is not a hiring recommendation.`;
 }
 
-function composeMatchRationale(relationship: 'direct' | 'adjacent'): string {
+function composeMatchRationale(
+  relationship: 'direct' | 'adjacent',
+  claimTitles: string[]
+): string {
+  const titles = formatClaimTitles(claimTitles);
   if (relationship === 'direct') {
-    return 'This comparison mapped the published claims below as direct overlap.';
+    return `Direct overlap from ${titles} (details and caveats below).`;
   }
-  return 'This comparison found related published work, but it does not confirm this exact requirement.';
+  return `Related experience from ${titles}, though it does not directly confirm this exact requirement.`;
 }
 
-function composeUnknownExplanation(): string {
-  return "Ahmed's published claims and links do not cover this requirement. That leaves a question to ask, not a conclusion about his experience.";
+function composeUnknownExplanation(requirement: RoleRequirement): string {
+  const label = compact(requirement.label, 90);
+  return `No published record on this site covers “${label}.” That leaves a question to ask rather than a conclusion about Ahmed’s experience.`;
 }
 
 function compact(value: string, maxLength: number): string {
@@ -319,6 +324,9 @@ export function hydrateFitBrief(
     );
   }
 
+  const requirementsById = new Map(
+    requirements.map((requirement) => [requirement.id, requirement] as const)
+  );
   const requirementOrder = new Map(
     requirementIds.map(
       (requirementId, index) => [requirementId, index] as const
@@ -327,13 +335,17 @@ export function hydrateFitBrief(
   const matches: FitBrief['matches'] = modelBrief.matches
     .map((match) => {
       requireUniqueIds(match.claimIds, `Match ${match.requirementId} claims`);
+      const evidence = match.claimIds.map((claimId) =>
+        toFitEvidence(requireApprovedClaim(claimId))
+      );
       return {
         requirementId: match.requirementId,
         relationship: match.relationship,
-        rationale: composeMatchRationale(match.relationship),
-        evidence: match.claimIds.map((claimId) =>
-          toFitEvidence(requireApprovedClaim(claimId))
+        rationale: composeMatchRationale(
+          match.relationship,
+          evidence.map((item) => item.title)
         ),
+        evidence,
       };
     })
     .sort(
@@ -346,7 +358,9 @@ export function hydrateFitBrief(
     .map((unknown) => ({
       requirementId: unknown.requirementId,
       reason: unknown.reason,
-      explanation: composeUnknownExplanation(),
+      explanation: composeUnknownExplanation(
+        requirementsById.get(unknown.requirementId)!
+      ),
     }))
     .sort(
       (left, right) =>

@@ -38,8 +38,12 @@ Public source: https://academy.builder.io
 ### Builder CMS MCP Server
 
 Ahmed built and launched the first production version using TypeScript, Node.js,
-and the Builder API. AI clients use MCP to inspect models and create or update
-content. A broader team now owns the server.
+and the Builder API over Streamable HTTP with OAuth 2.0. Documented capabilities
+include inspecting model schemas and page hierarchy, searching digital assets,
+reading registered custom components, design tokens, and templates, creating or
+duplicating content entries and A/B or targeting variations, scheduling updates,
+and creating reusable Symbols. A broader Builder.io team owns and continues
+expanding the server today.
 
 Public source: https://www.builder.io/c/docs/mcp-builder-server
 

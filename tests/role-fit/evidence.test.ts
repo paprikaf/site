@@ -109,7 +109,14 @@ describe('approved public evidence', () => {
       'MCP',
       'TypeScript',
       'Node.js',
+      'OAuth',
       'Builder API',
+    ]);
+    expect(stack('academy')).toEqual([
+      'React',
+      'TypeScript',
+      'Convex',
+      'Builder.io',
     ]);
     expect(stack('operational-ai')).toEqual([
       'Multi-model LLMs',

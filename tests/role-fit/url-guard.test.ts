@@ -62,9 +62,16 @@ describe('address classification', () => {
     expect(isBlockedAddress('::ffff:808:808', 6)).toBe(false);
   });
 
-  it('blocks NAT64, 6to4, Teredo, IPv4-compatible, and malformed IPv6 ranges', () => {
+  it('applies IPv4 rules to RFC 6052 NAT64 and blocks RFC 8215 local-use NAT64', () => {
+    expect(isBlockedAddress('64:ff9b::a00:1', 6)).toBe(true); // 10.0.0.1
+    expect(isBlockedAddress('64:ff9b::a9fe:a9fe', 6)).toBe(true); // 169.254.169.254
+    expect(isBlockedAddress('64:ff9b::6440:1', 6)).toBe(true); // 100.64.0.1 CGNAT
+    expect(isBlockedAddress('64:ff9b:1::808:808', 6)).toBe(true); // RFC 8215 local-use
+    expect(isBlockedAddress('64:ff9b::3ae:ff75', 6)).toBe(false); // DNS64 public 3.174.255.117
+  });
+
+  it('blocks 6to4, Teredo, IPv4-compatible, and malformed IPv6 ranges', () => {
     for (const address of [
-      '64:ff9b::a00:1',
       '64:ff9b:1::1',
       '2002:7f00:1::',
       '2001:0::1',

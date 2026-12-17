@@ -20,9 +20,11 @@ Explore all 11 projects at https://paprikaf.com/work
   and Convex with Builder.io as the CMS, covering progress tracking and
   integrations. A broader team maintains it today.
   https://academy.builder.io
-- Builder CMS MCP Server — Ahmed launched the first production version.
-  AI clients use it to inspect content models and edit entries. A broader
-  Builder.io team maintains the server today.
+- Builder CMS MCP Server — Ahmed built and launched the first production
+  version over Streamable HTTP with OAuth 2.0. Documented capabilities span
+  model schemas, asset search, registered custom components and design metadata,
+  creating/duplicating entries and A/B or targeting variations, and Symbols. A
+  broader Builder.io team owns and continues expanding the server today.
   https://www.builder.io/c/docs/mcp-builder-server
 - Portfolio MCP server — This site lets AI clients search public work and
   compare a job description with approved claims.
