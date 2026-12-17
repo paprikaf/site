@@ -27,10 +27,10 @@ Explore all 11 projects at https://paprikaf.com/work
   for Customer Success to assess cross-sells. A broader team maintains Academy.
   https://academy.builder.io
 - Builder CMS MCP Server — Ahmed built and launched v1 in TypeScript and Node.js
-  over Streamable HTTP with OAuth 2.0 for Space schema inspection and CMS
-  authoring via the Builder API. Builder’s core team now owns and expands the
-  server. The wider documented capabilities include asset search, custom
-  components, A/B variations, targeting, and Symbols.
+  over Streamable HTTP with OAuth 2.0 and dynamic client registration for Space
+  schema inspection and CMS authoring via the Builder API. Builder’s core team
+  now owns and expands the server. The wider documented capabilities include
+  asset search, custom components, A/B variations, targeting, and Symbols.
   https://www.builder.io/c/docs/mcp-builder-server
 - Portfolio MCP server — This site lets AI clients search public work and
   compare a job description with approved claims. The HTTPS importer supports
@@ -46,8 +46,10 @@ Explore all 11 projects at https://paprikaf.com/work
   enable a strict CSP. A separate Convex app handles maintenance and production.
   https://3p-packaging.tn
 - Numedia E-commerce & Infrastructure — Ahmed migrated the Next.js 16 and
-  Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux. He set up
-  Docker, Cloudflare, and automated encrypted backups.
+  Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux with Docker.
+  He closed Docker’s UFW bypass with a Cloudflare-only DOCKER-USER allowlist,
+  configured Full (strict) origin TLS and a forced-command SSH deploy key, and
+  automated encrypted backups.
   https://paprikaf.com/work?project=numedia
 - Nomad — Ahmed is building an Agent Native travel log with a pure calendar
   engine for visa and tax days. Drizzle uses per-owner stayOwnerLocks to serialize

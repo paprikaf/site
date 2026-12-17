@@ -41,8 +41,9 @@ Public source: https://academy.builder.io
 ### Builder CMS MCP Server
 
 Ahmed built and launched the first production version in TypeScript and Node.js
-over Streamable HTTP with OAuth 2.0. AI clients could inspect Builder Space
-schemas and create or update CMS entries through the Builder API.
+over Streamable HTTP with OAuth 2.0 and dynamic client registration. AI clients
+could inspect Builder Space schemas and create or update CMS entries through
+the Builder API.
 
 Builder’s core team now owns and expands the server. Today’s documentation also
 covers asset search, registered custom components, design tokens, templates,
@@ -121,8 +122,10 @@ Public site: https://3p-packaging.tn
 ### Numedia E-commerce & Infrastructure
 
 In a separate engagement, Ahmed migrated Numedia’s Next.js 16 and Payload CMS 3 storefront and
-PostgreSQL database to Ubuntu Linux. He used Docker and Cloudflare and
-automated encrypted backups.
+PostgreSQL database to Ubuntu Linux with Docker. He closed Docker’s UFW bypass
+using a systemd-managed `DOCKER-USER` Cloudflare-only allowlist, configured
+Cloudflare Full (strict) origin TLS, put admin access behind SSH port-forwarding
+with a forced-command deploy key, and automated encrypted backups.
 
 Public source: https://paprikaf.com/work?project=numedia
 

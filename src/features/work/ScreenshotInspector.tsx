@@ -229,8 +229,8 @@ export function ScreenshotInspector({ project }: { project: Product }) {
                 'I moved the Next.js 16 storefront, embedded Payload CMS 3 admin and API, and PostgreSQL database to Ubuntu Linux.',
               ],
               [
-                'Deployment',
-                'Docker packages the runtime. Cloudflare terminates HTTPS and caches product images.',
+                'Network hardening',
+                'Closed Docker’s UFW bypass with a systemd-managed DOCKER-USER Cloudflare-only allowlist and Full (strict) origin TLS. Operators reach admin panels over SSH port-forwarding, and CI uses a forced-command deploy key.',
               ],
               [
                 'Recovery',

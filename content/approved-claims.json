@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-17.2",
+  "version": "2026-12-17.3",
   "reviewedAt": "2026-12-17",
   "claims": [
     {
@@ -81,7 +81,7 @@
       "projectId": "mcp",
       "title": "Builder CMS MCP Server",
       "organization": "Builder.io",
-      "claim": "Ahmed built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP with OAuth 2.0. It let AI clients inspect Space schemas and create or update CMS entries through the Builder API.",
+      "claim": "Ahmed built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP with OAuth 2.0 and dynamic client registration. It let AI clients inspect Space schemas and create or update CMS entries through the Builder API.",
       "ownership": "built",
       "capabilities": [
         "mcp",
@@ -908,7 +908,7 @@
       "projectId": "numedia",
       "title": "Numedia E-commerce & Infrastructure",
       "organization": "Technical advisory",
-      "claim": "Ahmed migrated Numedia’s Next.js 16 and Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux. He used Docker and Cloudflare and automated encrypted backups.",
+      "claim": "Ahmed migrated Numedia’s Next.js 16 and Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux with Docker, closed Docker’s UFW bypass via a Cloudflare-only DOCKER-USER allowlist, configured Full (strict) origin TLS and a forced-command SSH deploy key, and automated encrypted backups.",
       "ownership": "built",
       "capabilities": [
         "nextjs",
@@ -935,7 +935,7 @@
         "Technical advisory work. Host and access details are private."
       ],
       "public": true,
-      "reviewedAt": "2026-12-16"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "tailscale-personal-use",

@@ -421,14 +421,14 @@ export const projects: Project[] = [
       alt: 'Numedia’s French-language storefront displays computer accessories, appliances, and prices in Tunisian dinars.',
     },
     summary:
-      'Migrated a Tunisian Next.js + Payload CMS storefront and PostgreSQL database onto containerized Ubuntu Linux behind Cloudflare with automated encrypted backups.',
+      'Migrated a Tunisian Next.js + Payload CMS storefront and PostgreSQL database onto containerized Ubuntu Linux behind Cloudflare, closing Docker’s UFW bypass with DOCKER-USER rules, Full (strict) origin TLS, forced-command SSH deploys, and encrypted backups.',
     story: [
       'Numedia needed to move its French-language storefront to infrastructure the team could operate itself.',
-      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database to Ubuntu Linux. I containerized the runtime, set up HTTPS and media delivery through Cloudflare, and automated encrypted backups. Host and access details stay private.',
+      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database to Ubuntu Linux. I containerized the runtime, closed Docker’s UFW bypass with a systemd-managed DOCKER-USER Cloudflare-only allowlist and Full (strict) origin TLS, locked admin access behind SSH port-forwarding and forced-command deploy keys, and automated encrypted backups. Host and access details stay private.',
     ],
     highlights: [
       'The migration covered the Next.js 16 storefront, Payload CMS 3 admin and API, and PostgreSQL data.',
-      'Docker packages the application for repeatable deployments. Cloudflare caches product imagery.',
+      'Closed Docker’s UFW bypass with a systemd-managed DOCKER-USER Cloudflare-only allowlist, Full (strict) origin TLS, SSH port-forwarded admin access, and forced-command deploy keys.',
       'Scheduled, encrypted database backups cover catalog and order data.',
     ],
     stack: [
@@ -473,7 +473,7 @@ export const projects: Project[] = [
       'I launched the first production server so AI clients could inspect Builder Space schemas and create or update CMS entries through the Builder API.',
     story: [
       'Teams were copying schemas and JSON into AI assistants by hand.',
-      'I built and launched v1 in TypeScript and Node.js over Streamable HTTP with OAuth 2.0. The first tools let clients inspect a Space’s schema and author CMS content through the Builder API. Builder’s core team now owns and expands the server.',
+      'I built and launched v1 in TypeScript and Node.js over Streamable HTTP with OAuth 2.0 and dynamic client registration. The first tools let clients inspect a Space’s schema and author CMS content through the Builder API. Builder’s core team now owns and expands the server.',
     ],
     highlights: [
       'The initial tools used typed contracts to read schemas and create or update content entries.',
@@ -493,7 +493,10 @@ export const projects: Project[] = [
         'Node.js',
         'Hosts the MCP server runtime bridging tool calls to Builder’s HTTP APIs.'
       ),
-      tech('OAuth', 'Uses OAuth 2.0 for access to a Builder Space.'),
+      tech(
+        'OAuth',
+        'Uses OAuth 2.0 with dynamic client registration for access to a Builder Space.'
+      ),
       tech(
         'Builder API',
         'Reads model schemas, assets, custom components, and design tokens, and mutates content entries, variations, and Symbols.'
