@@ -328,7 +328,7 @@ const contributions = [
 function Contributions() {
   return (
     <Architecture
-      title="Six merged pull requests"
+      title="Selected contributions"
       steps={contributions.map(([number, title, scope]) => [
         `#${number}`,
         <>

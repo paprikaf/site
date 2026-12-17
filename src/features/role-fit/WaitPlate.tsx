@@ -1,10 +1,8 @@
-import { Layers, PenLine, ScanLine } from 'lucide-react';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { Check, LoaderCircle } from 'lucide-react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { FIT_STAGE_IDS, type FitStageId } from './stages';
+import { FIT_STAGE_COPY, FIT_STAGE_IDS, type FitStageId } from './stages';
 import { WaitField } from './WaitField';
-
-const STAGE_ICONS = { 1: ScanLine, 2: Layers, 3: PenLine };
 
 // WaitField reads its GPU palette at startup. Recreate it when the active
 // theme changes so a running comparison follows the rest of the page.
@@ -51,36 +49,62 @@ export function WaitPlate({
     readAppearance,
     () => 'static'
   );
-  const Icon = STAGE_ICONS[stage];
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
     cancelRef.current?.focus({ preventScroll: true });
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <div className="wait-plate" data-stage={stage}>
+    <div className="wait-plate" data-stage={stage} aria-busy="true">
       {appearance !== 'static' && <WaitField key={appearance} stage={stage} />}
-      <div className="wait-plate__body" role="status" aria-atomic="true">
-        <span className="wait-plate__count">
-          Step {stage} of {FIT_STAGE_IDS.length}
-        </span>
-        <span className="wait-plate__label">
-          <Icon aria-hidden="true" />
-          {label}
-        </span>
+      <div className="wait-plate__head">
+        <div className="wait-plate__body" role="status" aria-atomic="true">
+          <span className="wait-plate__label">
+            <LoaderCircle className="role-fit__spinner" aria-hidden="true" />
+            <span>{label}…</span>
+          </span>
+          <span className="wait-plate__count">
+            Step {stage} of {FIT_STAGE_IDS.length}
+            {elapsedSeconds > 0 ? ` · ${elapsedSeconds}s` : ''}
+          </span>
+        </div>
+        <button
+          type="button"
+          ref={cancelRef}
+          className="role-fit__button wait-plate__cancel"
+          onClick={onCancel}
+        >
+          Cancel
+        </button>
       </div>
-      <button
-        type="button"
-        ref={cancelRef}
-        className="role-fit__button wait-plate__cancel"
-        onClick={onCancel}
-      >
-        Cancel
-      </button>
+      <ol className="wait-plate__steps" aria-label="Comparison steps">
+        {FIT_STAGE_IDS.map((id) => {
+          const state =
+            id < stage ? 'done' : id === stage ? 'active' : 'pending';
+          return (
+            <li key={id} data-state={state}>
+              <span className="wait-plate__step-dot" aria-hidden="true">
+                {state === 'done' ? <Check size={12} strokeWidth={2.5} /> : id}
+              </span>
+              <span>{FIT_STAGE_COPY[id]}</span>
+            </li>
+          );
+        })}
+      </ol>
       <ol className="wait-plate__track" aria-hidden="true">
         {FIT_STAGE_IDS.map((id) => (
-          <li key={id} data-active={id <= stage} />
+          <li
+            key={id}
+            data-active={id <= stage}
+            data-current={id === stage || undefined}
+          />
         ))}
       </ol>
     </div>

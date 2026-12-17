@@ -262,9 +262,9 @@ export const projects: Project[] = [
     ownership: 'Contributor',
     organization: 'Open source',
     summary:
-      'Six merged open-source PRs to Builder’s Agent Native framework covering approval UI, meeting capture and history, OAuth terminal detection, org role controls, and docs.',
+      'Open-source contributions to Builder’s Agent Native framework covering approval UI, meeting capture and history, OAuth terminal detection, org role controls, and docs.',
     story: [
-      'I contributed six merged pull requests to Builder’s open-source Agent Native framework.',
+      'I contributed to Builder’s open-source Agent Native framework across the product and developer experience.',
       'While building Nomad, I worked on approval flows, meeting tools, and sign-in links. I also contributed organization role UI and template documentation. My role on the framework is contributor. The core team owns maintenance and authorization.',
     ],
     highlights: [

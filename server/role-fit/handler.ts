@@ -75,8 +75,15 @@ function defaultFailureLogger(diagnostic: FitFailureDiagnostic): void {
 function safeErrorClass(error: unknown, fallback: string): string {
   if (error instanceof Error) {
     const className = error.constructor.name;
-    if (/^[A-Za-z_$][A-Za-z0-9_$]{0,99}$/.test(className)) {
-      return className;
+    const statusCode =
+      'statusCode' in error &&
+      typeof (error as { statusCode?: unknown }).statusCode === 'number' &&
+      Number.isInteger((error as { statusCode: number }).statusCode)
+        ? `_${(error as { statusCode: number }).statusCode}`
+        : '';
+    const candidate = `${className}${statusCode}`;
+    if (/^[A-Za-z_$][A-Za-z0-9_$]{0,99}$/.test(candidate)) {
+      return candidate;
     }
   }
   return fallback;

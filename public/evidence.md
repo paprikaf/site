@@ -79,9 +79,10 @@ Public source: https://paprikaf.com/work?project=operational-ai
 
 ### Agent Native — Contributor
 
-Six merged contributions covering organization role UI and member search, OAuth
-URL detection, approval UI, meeting capture and history, and Nomad
-documentation. Ahmed is a contributor, not the creator or maintainer.
+Merged open-source contributions to Builder’s Agent Native framework covering
+organization role UI and member search, OAuth URL detection, approval UI,
+meeting capture and history, and Nomad documentation. Ahmed is a contributor,
+not the creator or maintainer.
 
 Related: Nomad is built on Builder’s Agent Native (see Nomad below).
 
