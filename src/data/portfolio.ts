@@ -461,7 +461,12 @@ export const projects: Project[] = [
         'Hosts the containerized storefront, PostgreSQL database, and encrypted backup jobs.'
       ),
     ],
-    links: [],
+    links: [
+      {
+        label: 'numedia.tn',
+        href: 'https://www.numedia.tn/',
+      },
+    ],
   },
   {
     id: 'mcp',

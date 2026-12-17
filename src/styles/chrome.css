@@ -31,19 +31,31 @@
   white-space: nowrap;
   font-size: 0.875rem;
 }
-.site-nav__links :is(a, button):is(:hover, :focus-visible, [aria-current]) {
+.site-nav a,
+.site-footer a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+.site-nav__links a[aria-current] {
   color: var(--ink);
-}
-.site-nav a:is(:hover, :focus-visible),
-.site-footer a:is(:hover, :focus-visible) {
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-}
-.site-nav__links a[aria-current]:not(:hover, :focus-visible) {
-  text-decoration: underline;
   text-decoration-color: var(--line);
 }
+:is(.site-nav, .site-footer) a:focus-visible {
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.site-nav, .site-footer) a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+  .theme-toggle:hover {
+    color: var(--ink);
+    background-color: var(--surface);
+  }
+}
 .theme-toggle {
+  --press-scale: 0.95;
+  border-radius: var(--shot-radius);
   display: inline-grid;
   width: 2rem;
   height: 2.25rem;
@@ -103,29 +115,5 @@
   .site-nav__links {
     width: 100%;
     justify-content: space-between;
-  }
-}
-
-/* Theme changes suppress surface transitions. Keep the icon swap independent. */
-@media (prefers-reduced-motion: no-preference) {
-  .theme-toggle[data-changed='true'] [data-visible='true'] {
-    animation: theme-glyph 180ms var(--ease-out);
-  }
-  .theme-toggle[data-changed='true'] [data-visible='false'] {
-    animation: theme-glyph-out 150ms ease-out;
-  }
-  @keyframes theme-glyph {
-    from {
-      transform: scale(0.25);
-      filter: blur(4px);
-      opacity: 0;
-    }
-  }
-  @keyframes theme-glyph-out {
-    from {
-      transform: scale(1);
-      filter: blur(0);
-      opacity: 1;
-    }
   }
 }

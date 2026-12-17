@@ -50,7 +50,7 @@ describe('work index', () => {
         .map((project) => project.id)
     ).toEqual(['3p', 'mcp', 'crate']);
     expect(projects.find((project) => project.id === 'numedia')?.links).toEqual(
-      []
+      [{ label: 'numedia.tn', href: 'https://www.numedia.tn/' }]
     );
     for (const project of projects) {
       expect(project.evidenceId).toBe(project.id);
