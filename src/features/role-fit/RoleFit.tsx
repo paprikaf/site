@@ -1409,7 +1409,7 @@ export function RoleFit() {
               </div>
             </form>
             <p className="role-fit__privacy">
-              Files stay in your browser. Anthropic receives the role text. This
+              Files stay in your browser. OpenAI receives the role text. This
               site saves neither the text nor the comparison.
             </p>
 

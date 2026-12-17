@@ -1,15 +1,43 @@
-import { anthropic } from '@ai-sdk/anthropic';
-import { generateText, Output } from 'ai';
+import { openai } from '@ai-sdk/openai';
+import { gateway, generateText, Output } from 'ai';
 
 import type { FitStageId } from '../../src/features/role-fit/stages.js';
 import type { FitBrief } from '../../src/features/role-fit/types.js';
 import { approvedEvidence } from './evidence.js';
-import { hydrateFitBrief } from './hydration.js';
-import { modelFitBriefSchema } from './model-contract.js';
+import { FitHydrationError, hydrateFitBrief } from './hydration.js';
+import { createModelFitBriefSchema } from './model-contract.js';
 
-const DEFAULT_FIT_MODEL = 'claude-sonnet-4-6';
+const DEFAULT_FIT_MODEL = 'gpt-5.4-mini';
 const FIT_TIMEOUT_MS = 20_000;
 const FIT_MAX_OUTPUT_TOKENS = 1_200;
+
+const approvedClaimIds = approvedEvidence.claims.map((claim) => claim.id) as [
+  string,
+  ...string[],
+];
+const constrainedFitBriefSchema = createModelFitBriefSchema(approvedClaimIds);
+
+export function hasFitModelCredentials(): boolean {
+  return Boolean(
+    process.env.OPENAI_API_KEY?.trim() || process.env.AI_GATEWAY_API_KEY?.trim()
+  );
+}
+
+function resolveFitModel(modelId: string) {
+  if (process.env.OPENAI_API_KEY?.trim()) {
+    const directModelId = modelId.startsWith('openai/')
+      ? modelId.slice('openai/'.length)
+      : modelId;
+    return openai(directModelId);
+  }
+  if (process.env.AI_GATEWAY_API_KEY?.trim()) {
+    const gatewayModelId = modelId.includes('/')
+      ? modelId
+      : `openai/${modelId}`;
+    return gateway(gatewayModelId);
+  }
+  throw new Error('The fit model is not configured.');
+}
 
 const fitSystemPrompt = `You create a concise, evidence-grounded role-fit brief for Ahmed Felfel.
 
@@ -51,7 +79,7 @@ export async function generateFitBrief(
   requestSignal: AbortSignal,
   onStage?: FitStageListener
 ): Promise<FitBrief> {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!hasFitModelCredentials()) {
     throw new Error('The fit model is not configured.');
   }
 
@@ -68,26 +96,52 @@ export async function generateFitBrief(
 
   // Real pipeline stage 2: match the role against approved public claims.
   onStage?.(2);
-  const result = await generateText({
-    model: anthropic(modelId),
-    system: fitSystemPrompt,
-    prompt,
-    output: Output.object({
-      schema: modelFitBriefSchema,
-      name: 'ahmed_role_fit_brief',
-      description:
-        'Role requirements and selection codes for Ahmed Felfel’s approved public claims.',
-    }),
-    maxRetries: 1,
-    maxOutputTokens: FIT_MAX_OUTPUT_TOKENS,
-    abortSignal: requestSignal,
-    timeout: { totalMs: FIT_TIMEOUT_MS },
-  });
+  const model = resolveFitModel(modelId);
+  const startedAt = Date.now();
+  let lastHydrationError: FitHydrationError | null = null;
 
-  // Real pipeline stage 3: hydrate gaps, rationale, and exactly three questions.
-  onStage?.(3);
-  return hydrateFitBrief(result.output, roleText, {
-    requestId,
-    generatedAt,
-  });
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const remainingMs = FIT_TIMEOUT_MS - (Date.now() - startedAt);
+    if (remainingMs <= 1_500) {
+      break;
+    }
+
+    const attemptPrompt = lastHydrationError
+      ? `${prompt}\n\nPrevious structured output was rejected by the server validator: ${lastHydrationError.message}\nFix that exact issue: quote sourceExcerpt verbatim from submittedRoleDescription, use only listed approvedClaims IDs, and place every requirement ID in either matches or unknowns (never both, never omitted).`
+      : prompt;
+
+    const result = await generateText({
+      model,
+      system: fitSystemPrompt,
+      prompt: attemptPrompt,
+      output: Output.object({
+        schema: constrainedFitBriefSchema,
+        name: 'ahmed_role_fit_brief',
+        description:
+          'Role requirements and selection codes for Ahmed Felfel’s approved public claims.',
+      }),
+      maxRetries: 1,
+      maxOutputTokens: FIT_MAX_OUTPUT_TOKENS,
+      abortSignal: requestSignal,
+      timeout: { totalMs: remainingMs },
+    });
+
+    // Real pipeline stage 3: hydrate gaps, rationale, and exactly three questions.
+    onStage?.(3);
+    try {
+      return hydrateFitBrief(result.output, roleText, {
+        requestId,
+        generatedAt,
+      });
+    } catch (error) {
+      if (error instanceof FitHydrationError && attempt === 0) {
+        lastHydrationError = error;
+        onStage?.(2);
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw lastHydrationError ?? new Error('The comparison did not finish.');
 }
