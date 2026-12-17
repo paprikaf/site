@@ -80,17 +80,19 @@ function IndexComponent() {
       <section className="about" id="about" aria-labelledby="portfolio-title">
         <h1 id="portfolio-title">I’m Ahmed, a product engineer in Montréal.</h1>
         <p>
-          At Builder.io, I build our internal AI GTM platform — multi-model
-          research, territory planning, and inbound triage systems that reps
-          review before we automate customer outreach. Earlier on the team, I
-          shipped the first production version of Builder’s CMS MCP server and
-          built Builder Academy from scratch.
+          At Builder.io, I build our internal AI GTM stack — multi-model account
+          research, territory planning, and inbound/outbound automation built
+          around Slack and HubSpot. Alongside GTM, I take on 0→1 special
+          projects across the company: I shipped the first production version of
+          Builder’s CMS MCP server and built Builder Academy from scratch.
         </p>
         <p>
-          Outside work, I built a bilingual 3D configurator and a Convex factory
-          app for 3P Packaging. I wrote the Discogs SDK behind Crate, the record
-          room I use to plan DJ sets. I’m also building Galite, an alpha macOS
-          app for sharing evidence of your work over MCP.
+          Independently, I build developer tools and open-source software:
+          @cr8.audio/discogs-sdk and Crate, the record room and MCP server I use
+          to plan DJ sets, plus Galite, an alpha macOS app for sharing work
+          evidence over MCP. I also take on occasional technical advisory
+          engagements, including 3P Packaging’s 3D configurator and factory
+          platform.
         </p>
         <nav className="about-links" id="contact" aria-label="Contact Ahmed">
           <Link to="/work">All work</Link>

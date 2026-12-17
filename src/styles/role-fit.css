@@ -89,11 +89,51 @@
   font-size: 0.875rem;
   text-underline-offset: 0.3rem;
 }
-.role-fit__sample,
 .role-fit__brief-links a,
 .role-fit__result-actions button {
   text-decoration: underline;
   text-decoration-color: var(--line);
+}
+.role-fit__sample,
+.role-fit__retry,
+.wait-plate__cancel {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--shot-radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    transform 110ms var(--ease-out);
+}
+.role-fit__sample:not(:disabled):hover,
+.role-fit__retry:not(:disabled):hover,
+.wait-plate__cancel:not(:disabled):hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+.role-fit__sample:not(:disabled):active,
+.role-fit__retry:not(:disabled):active,
+.wait-plate__cancel:not(:disabled):active,
+.role-fit__submit:not(:disabled, [aria-disabled='true']):active {
+  transform: scale(0.97);
+}
+.role-fit__sample:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.role-fit__toolbar {
+  padding-block: 0.45rem 0;
+}
+.role-fit__sample {
+  margin-bottom: 0.35rem;
 }
 .role-fit__tabs button[aria-selected='true'] {
   color: var(--ink);
@@ -299,17 +339,28 @@
 }
 
 .role-fit__button.role-fit__submit {
-  padding: 0.45rem 0.85rem;
+  padding: 0.5rem 0.95rem;
   border: 1px solid var(--ink);
   border-radius: var(--shot-radius);
   background: var(--ink);
   color: var(--paper);
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    transform 110ms var(--ease-out);
 }
 
 .role-fit__button.role-fit__submit:is([aria-disabled='true'], :disabled) {
   border-color: var(--hairline);
   background: var(--surface);
   color: var(--muted);
+  cursor: not-allowed;
+}
+
+.role-fit__button.role-fit__submit[aria-busy='true'] {
+  cursor: progress;
 }
 
 .role-fit__submit:not(:disabled, [aria-disabled='true']):hover {
@@ -342,6 +393,13 @@
   font-size: 0.9rem;
 }
 
+.role-fit__error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 .role-fit__error a {
   display: inline-flex;
   align-items: center;
@@ -359,14 +417,11 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: center;
-  align-items: center;
-  gap: 0.35rem 0.75rem;
+  gap: 0.7rem;
   overflow: hidden;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--shot-radius);
   background: var(--surface);
 }
 
@@ -378,12 +433,20 @@
   --wait-tone: var(--checkpoint);
 }
 
+.wait-plate__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
 .wait-plate__field {
   position: absolute;
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  opacity: 0.36;
+  opacity: 0.3;
 }
 
 .wait-plate__canvas {
@@ -410,40 +473,110 @@
 .wait-plate__body {
   display: grid;
   align-content: center;
-  gap: 0.15rem;
+  gap: 0.1rem;
   min-width: 0;
 }
 
 .wait-plate__label {
-  display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
   font-size: 0.9375rem;
-  font-weight: 550;
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .wait-plate__label svg {
-  align-self: center;
-  color: var(--wait-tone);
+  flex: none;
+  color: var(--ink);
+}
+
+.wait-plate__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wait-plate__steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: 1.35;
+}
+
+.wait-plate__steps li[data-state='active'],
+.wait-plate__steps li[data-state='done'] {
+  color: var(--ink);
+}
+
+.wait-plate__steps li[data-state='active'] {
+  font-weight: 550;
+}
+
+.wait-plate__step-dot {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.06rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wait-plate__steps li[data-state='done'] .wait-plate__step-dot,
+.wait-plate__steps li[data-state='active'] .wait-plate__step-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .wait-plate__track {
   display: grid;
-  grid-column: 1 / -1;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
 .wait-plate__track li {
-  height: 2px;
-  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
+  height: 3px;
+  border-radius: 999px;
   background: var(--hairline);
 }
 
 .wait-plate__track li[data-active='true'] {
-  background: var(--wait-tone);
+  background: var(--ink);
+}
+
+.wait-plate__track li[data-current='true'] {
+  background: color-mix(in srgb, var(--ink) 28%, var(--hairline));
+}
+
+.wait-plate__track li[data-current='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--ink) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
 }
 
 .role-fit__result:focus-visible {
@@ -721,6 +854,9 @@ a.role-fit__source:hover .role-fit__source-label {
   .role-fit__submit-row {
     gap: 0.5rem 1rem;
   }
+  .wait-plate__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .role-fit__indicator {
@@ -729,10 +865,19 @@ a.role-fit__source:hover .role-fit__source-label {
       width 220ms cubic-bezier(0.2, 0, 0, 1);
   }
   .role-fit__spinner {
-    animation: role-fit-spin 1s linear infinite;
+    animation: role-fit-spin 0.85s linear infinite;
   }
   .wait-plate__field--css {
     animation: role-fit-sweep 6s ease-in-out infinite alternate;
+  }
+  .wait-plate__track li[data-current='true']::after {
+    animation: wait-plate-shimmer 1.35s ease-in-out infinite;
+  }
+}
+
+@keyframes wait-plate-shimmer {
+  to {
+    transform: translateX(100%);
   }
 }
 

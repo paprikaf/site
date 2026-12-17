@@ -422,7 +422,7 @@
       "projectId": "agent-native",
       "title": "Agent Native",
       "organization": "Open source",
-      "claim": "Ahmed has six merged contributions to Builder’s Agent Native covering organization role controls and member search, OAuth URL detection, approval UI, meeting capture and history, and Nomad documentation.",
+      "claim": "Ahmed has contributed to Builder’s open-source Agent Native framework across organization role controls and member search, OAuth URL detection, approval UI, meeting capture and history, and Nomad documentation.",
       "ownership": "contributor",
       "capabilities": [
         "agent-tooling",

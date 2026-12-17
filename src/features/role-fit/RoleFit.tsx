@@ -88,8 +88,9 @@ const API_ERROR_MESSAGES: Partial<Record<FitApiErrorCode, string>> = {
     'Include the responsibilities and requirements, then try again.',
   'forbidden-origin':
     'This comparison can only be started from Ahmed’s portfolio.',
-  'rate-limited': 'Too many requests. Try again later.',
-  'generation-failed': 'Unable to complete the comparison. Try again.',
+  'rate-limited': 'Too many requests right now. Try again in a few minutes.',
+  'generation-failed':
+    'The comparison service could not complete right now. Try again shortly.',
   'provider-timeout': 'The comparison timed out. Try again.',
 };
 
@@ -875,7 +876,12 @@ export function RoleFit() {
             return;
           }
 
-          streamError = FIT_STOPPED_COPY;
+          streamError =
+            API_ERROR_MESSAGES[event.error.code] ??
+            (event.error.message !== FIT_STOPPED_COPY
+              ? event.error.message
+              : API_ERROR_MESSAGES['generation-failed']) ??
+            FIT_STOPPED_COPY;
         },
         controller.signal
       );
@@ -1157,8 +1163,19 @@ export function RoleFit() {
                   title={SAMPLE_ROLE_LABEL}
                   onClick={handleUseSample}
                   disabled={isLoading || importing || filesAreReading}
+                  aria-busy={isLoading && runningSample ? true : undefined}
                 >
-                  Run sample
+                  {isLoading && runningSample ? (
+                    <>
+                      <LoaderCircle
+                        className="role-fit__spinner"
+                        aria-hidden="true"
+                      />
+                      Running sample…
+                    </>
+                  ) : (
+                    'Run sample'
+                  )}
                 </button>
               </div>
               <div className="role-fit__editor">
@@ -1365,15 +1382,24 @@ export function RoleFit() {
                           ? true
                           : undefined
                       }
+                      aria-busy={importing || filesAreReading || undefined}
                     >
+                      {importing || filesAreReading ? (
+                        <LoaderCircle
+                          className="role-fit__spinner"
+                          aria-hidden="true"
+                        />
+                      ) : null}
                       {inputMode === 'url' || importingFromPaste
                         ? importing
-                          ? 'Importing…'
+                          ? 'Importing posting…'
                           : 'Import posting'
                         : filesAreReading
                           ? 'Reading files…'
                           : 'Compare role'}
-                      <ArrowRight aria-hidden="true" />
+                      {!importing && !filesAreReading ? (
+                        <ArrowRight aria-hidden="true" />
+                      ) : null}
                     </button>
                     <p className="role-fit__gate" id="role-fit-gate">
                       {gateHint}
@@ -1393,9 +1419,22 @@ export function RoleFit() {
                   <strong>Comparison incomplete</strong>
                   <p>{requestState.message}</p>
                 </div>
-                <Link to="/resume">
-                  Read Ahmed’s résumé <ArrowUpRight aria-hidden="true" />
-                </Link>
+                <div className="role-fit__error-actions">
+                  <button
+                    type="button"
+                    className="role-fit__button role-fit__retry"
+                    onClick={() =>
+                      void compareRole(
+                        runningSample ? SAMPLE_ROLE_TEXT : roleInput.trim()
+                      )
+                    }
+                  >
+                    Try again
+                  </button>
+                  <Link to="/resume">
+                    Read Ahmed’s résumé <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             )}
           </div>
