@@ -2,20 +2,22 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronRight,
   FileText,
   FileUp,
   LoaderCircle,
   X,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   ChangeEvent,
-  CSSProperties,
   DragEvent,
   FormEvent,
   KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
+import { useTabIndicator } from '@/lib/useTabIndicator';
+import { detectPastedUrl } from './pasted-url';
 import {
   ACCEPTED_FILE_TYPES,
   MAX_FILE_BYTES,
@@ -242,21 +244,6 @@ function hostLabel(value: string): string | null {
   }
 }
 
-function detectPastedUrl(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed || /\s/.test(trimmed) || !/^https:\/\//i.test(trimmed)) {
-    return null;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' && parsed.hostname.includes('.')
-      ? parsed.href
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 function formatGeneratedAt(value: string): string | null {
   const date = new Date(value);
 
@@ -353,7 +340,10 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
       </header>
 
       <details className="role-fit__priorities">
-        <summary>Role requirements ({brief.role.requirements.length})</summary>
+        <summary>
+          <ChevronRight aria-hidden="true" />
+          Role requirements ({brief.role.requirements.length})
+        </summary>
         <ul className="role-fit__requirements">
           {brief.role.requirements.map((requirement) => (
             <li key={requirement.id}>
@@ -443,7 +433,7 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
           <p className="role-fit__desk-label">About this brief</p>
           <p>
             Sources distinguish Ahmed’s account from public records.{' '}
-            <a href="#ask-your-ai">Ask your AI a follow-up</a>.
+            <a href="#ask-your-ai">Connect your AI in “For agents”</a>.
           </p>
           <p className="role-fit__meta">
             {evidenceReviewedAt
@@ -483,13 +473,6 @@ export function RoleFit() {
   const fileReadSequenceRef = useRef(0);
   const fileReadersRef = useRef(new Map<string, AbortController>());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const tabListRef = useRef<HTMLDivElement | null>(null);
-  const tabRefs = useRef(new Map<InputMode, HTMLButtonElement>());
-  const [tabIndicator, setTabIndicator] = useState<{
-    x: number;
-    y: number;
-    w: number;
-  } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const readyFiles = useMemo(
@@ -521,6 +504,7 @@ export function RoleFit() {
     return () => {
       abortControllerRef.current?.abort();
       urlControllerRef.current?.abort();
+      urlControllerRef.current = null;
       fileReaders.forEach((controller) => controller.abort());
       fileReaders.clear();
     };
@@ -991,10 +975,10 @@ export function RoleFit() {
   };
 
   const handleRoleTextChange = (value: string) => {
+    urlControllerRef.current?.abort();
+    urlControllerRef.current = null;
+    if (urlState.status !== 'idle') setUrlState({ status: 'idle' });
     setRoleText(value);
-    if (urlState.status === 'error') {
-      setUrlState({ status: 'idle' });
-    }
     clearTransientState();
   };
 
@@ -1011,24 +995,10 @@ export function RoleFit() {
   const overCeiling = inputLength > MAX_ROLE_LENGTH;
   const submitBlocked = filesAreReading || belowFloor || overCeiling;
 
-  useLayoutEffect(() => {
-    if (requestState.status === 'success') return;
-    const list = tabListRef.current;
-    const sync = () => {
-      const current = tabRefs.current.get(visibleMode);
-      if (!current) return;
-      setTabIndicator({
-        x: current.offsetLeft,
-        y: current.offsetTop + current.offsetHeight,
-        w: current.offsetWidth,
-      });
-    };
-    sync();
-    if (!list || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(sync);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [visibleMode, requestState.status]);
+  const { tabListRef, tabRefs, indicator } = useTabIndicator<InputMode>(
+    visibleMode,
+    requestState.status !== 'success'
+  );
 
   const selectMode = (mode: InputMode) => {
     if (mode === inputMode) return;
@@ -1152,16 +1122,8 @@ export function RoleFit() {
                   className="role-fit__tabs"
                   role="tablist"
                   aria-label="Role input method"
-                  data-ready={tabIndicator !== null}
-                  style={
-                    tabIndicator
-                      ? ({
-                          '--tab-x': `${tabIndicator.x}px`,
-                          '--tab-y': `${tabIndicator.y}px`,
-                          '--tab-w': `${tabIndicator.w}px`,
-                        } as CSSProperties)
-                      : undefined
-                  }
+                  data-ready={Boolean(indicator)}
+                  style={indicator}
                 >
                   {INPUT_MODES.map(({ id, label }, index) => (
                     <button
@@ -1186,7 +1148,7 @@ export function RoleFit() {
                   <span
                     className="role-fit__indicator"
                     aria-hidden="true"
-                    data-visible={tabIndicator !== null}
+                    data-visible={Boolean(indicator)}
                   />
                 </div>
                 <button
@@ -1294,7 +1256,7 @@ export function RoleFit() {
                       </span>
                     </span>
                     <small>
-                      PDF, DOCX, TXT or Markdown
+                      PDF, DOCX, TXT, or Markdown
                       <br />
                       Up to {MAX_FILES} files · {MAX_FILE_SIZE_LABEL} each
                     </small>
@@ -1454,7 +1416,7 @@ export function RoleFit() {
               >
                 {runningSample &&
                 (roleText !== SAMPLE_ROLE_TEXT || roleFiles.length > 0)
-                  ? 'Back to your role'
+                  ? 'Return to your role'
                   : 'Edit role'}
               </button>
               <button

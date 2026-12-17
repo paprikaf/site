@@ -20,11 +20,11 @@ const operations = [
       ],
     ] as [string, string][],
     example:
-      'Show me the schema for the "product" model, then add a required dimensions field.',
+      'Show me the schema for the ‘product’ model, then add a required dimensions field.',
   },
   {
     label: 'Content & variations',
-    title: 'Content CRUD, duplication & A/B variations',
+    title: 'Content CRUD, duplication, and A/B variations',
     prompt:
       'Query entries with targeted field filters, run fast two-step ID search across large spaces, create or duplicate draft variations, and update targeting or scheduling rules.',
     steps: [
@@ -42,7 +42,7 @@ const operations = [
   },
   {
     label: 'Assets & components',
-    title: 'Assets, custom components & design metadata',
+    title: 'Assets, custom components, and design metadata',
     prompt:
       'Search the space asset library and read registered custom components, design tokens, and templates so generated layouts stay anchored to the real design system.',
     steps: [
@@ -74,17 +74,16 @@ const operations = [
       ],
     ] as [string, string][],
     example:
-      'Turn this Summer promo banner into a reusable Symbol called "Promo Banner."',
+      'Turn this Summer promo banner into a reusable Symbol called ‘Promo Banner’.',
   },
   {
     label: 'HTTP & OAuth',
-    title: 'Streamable HTTP & OAuth 2.0 DCR',
-    prompt:
-      'Connect MCP clients over Streamable HTTP using standard OAuth 2.0 with dynamic client registration and Space-scoped user verification.',
+    title: 'Streamable HTTP & OAuth 2.0',
+    prompt: 'Connect MCP clients over Streamable HTTP with OAuth 2.0.',
     steps: [
       [
         'Auth & Space',
-        'OAuth 2.0 with dynamic client registration lets clients sign in through Builder, pick the target Space, and verify active session context before writing.',
+        'Sign in through Builder, choose a Space, and verify the active session before writing.',
       ],
       [
         'Transport',
@@ -132,11 +131,6 @@ function BuilderOperations() {
                     Documented prompt · “{example}”
                   </p>
                 )}
-                <p className="artifact-note">
-                  Documented surface on builder.io/c/docs/mcp-builder-server. I
-                  built and launched v1; the Builder.io engineering team owns
-                  and continues expanding the server today.
-                </p>
               </div>
             </div>
           ),
@@ -146,53 +140,89 @@ function BuilderOperations() {
   );
 }
 
-const workflows = [
-  {
-    label: 'Territory planning',
-    input:
-      'A prompt, an ideal customer profile or a saved template starts quarterly planning or onboarding.',
-    routing:
-      'Research models combine HubSpot records and product activity with external company and contact data.',
-    review:
-      'Reps review enriched accounts and contacts matching their target personas.',
-  },
-  {
-    label: 'Outbound signals',
-    input:
-      'A first product login at an assigned target account triggers contact enrichment.',
-    routing:
-      'The platform combines usage signals with research on champions, power users and executives to prioritize accounts.',
-    review:
-      'Reps review signals on their dashboard and decide whether to start an email or sequence.',
-  },
-  {
-    label: 'Inbound triage',
-    input:
-      'An incoming lead enters the Slack queue with company and contact enrichment.',
-    routing:
-      'The agent proposes a path — qualify, recycle, nurture, bot or partner — and drafts a reply.',
-    review:
-      'Reps corrected decisions and wording in Slack. I evaluated those corrections before turning on HubSpot follow-up sequences.',
-  },
-];
+const workflows: { label: string; title: string; steps: [string, string][] }[] =
+  [
+    {
+      label: 'Territory planning',
+      title: 'Building a territory',
+      steps: [
+        [
+          'Starting point',
+          'Reps start with a prompt, an ideal customer profile, or a saved template during quarterly planning or onboarding.',
+        ],
+        [
+          'Research',
+          'Research models combine HubSpot records and product activity with external company and contact data.',
+        ],
+        [
+          'Rep review',
+          'Reps review enriched accounts and contacts matching their target personas.',
+        ],
+      ],
+    },
+    {
+      label: 'Outbound signals',
+      title: 'From first login to outreach',
+      steps: [
+        [
+          'Trigger',
+          'A first product login at an assigned target account triggers contact enrichment.',
+        ],
+        [
+          'Priority',
+          'The platform combines usage signals with research on champions, power users, and executives to prioritize accounts.',
+        ],
+        [
+          'Rep review',
+          'Reps review signals on their dashboard and decide whether to start an email or sequence.',
+        ],
+      ],
+    },
+    {
+      label: 'Inbound triage',
+      title: 'Testing decisions before automating follow-ups',
+      steps: [
+        [
+          'Rep workflow',
+          'Reps weren’t using the standalone web app. I moved triage into Slack and HubSpot, keeping the CRM as the single source of truth.',
+        ],
+        [
+          'Routing',
+          'The agent enriches the lead, suggests qualification, recycling, nurturing, bot filtering, or partner routing, and drafts a reply.',
+        ],
+        [
+          'Test mode',
+          'For several weeks in each vertical, I used Slack feedback controls to compare the agent’s decisions with reps’ manual decisions. I tuned the rules and wording before enabling automated HubSpot follow-up sequences.',
+        ],
+      ],
+    },
+    {
+      label: 'RevOps config',
+      title: 'Giving RevOps control over follow-ups',
+      steps: [
+        [
+          'Messaging',
+          'RevOps edits product messaging in a self-serve dashboard.',
+        ],
+        [
+          'Scheduling',
+          'The team can update each rep’s calendar link in the same place.',
+        ],
+        [
+          'Code boundary',
+          'I separated these business rules from the orchestration code and data adapters so routine changes don’t require an engineer.',
+        ],
+      ],
+    },
+  ];
 
 function GtmWorkflow() {
   return (
     <Inspector
       label="GTM workflows"
-      tabs={workflows.map(({ label, input, routing, review }) => ({
+      tabs={workflows.map(({ label, title, steps }) => ({
         label,
-        content: (
-          <Architecture
-            title="Workflow architecture"
-            steps={[
-              ['Input signals', input],
-              ['Multi-model routing', routing],
-              ['Rep review', review],
-            ]}
-            note="I choose models by task, latency and evaluation results. This account describes internal work at Builder.io."
-          />
-        ),
+        content: <Architecture title={title} steps={steps} />,
       }))}
     />
   );
@@ -274,23 +304,19 @@ const contributions = [
   [
     59,
     'OAuth URL detection',
-    'Detect OAuth sign-in links printed in terminal output so people can open them directly.',
+    'Make sign-in links in terminal output clickable.',
   ],
   [
     2647,
     'Approval flow',
-    'Show people the proposed action and give them controls to review it.',
+    'Let people review a proposed action before approving it.',
   ],
-  [2823, 'Meeting capture', 'Add the interface for capturing meetings.'],
-  [
-    2887,
-    'Meeting history',
-    'Make previously captured meetings browsable in a history view.',
-  ],
+  [2823, 'Meeting capture', 'Add controls to capture a meeting.'],
+  [2887, 'Meeting history', 'Let people browse previously captured meetings.'],
   [
     4409,
     'Organization roles and member search',
-    'Add frontend role controls and member search. Backend authorization was outside this contribution.',
+    'Frontend only. Backend authorization stayed with the core team.',
   ],
   [
     4506,
@@ -301,28 +327,20 @@ const contributions = [
 
 function Contributions() {
   return (
-    <Inspector
-      label="Merged Agent Native pull requests"
-      tabs={contributions.map(([number, title, scope]) => ({
-        label: '#' + number,
-        content: (
-          <div className="mat">
-            <div className="artifact-sheet">
-              <p className="artifact-note">
-                Merged contribution · BuilderIO/agent-native
-              </p>
-              <h3>{title}</h3>
-              <p>{scope}</p>
-              <a
-                className="text-link"
-                href={`https://github.com/BuilderIO/agent-native/pull/${number}`}
-              >
-                Pull request #{number} <ArrowUpRight aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        ),
-      }))}
+    <Architecture
+      title="Six merged pull requests"
+      steps={contributions.map(([number, title, scope]) => [
+        `#${number}`,
+        <>
+          <a
+            className="text-link"
+            href={`https://github.com/BuilderIO/agent-native/pull/${number}`}
+          >
+            {title} <ArrowUpRight aria-hidden="true" />
+          </a>
+          <p>{scope}</p>
+        </>,
+      ])}
     />
   );
 }

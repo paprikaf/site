@@ -80,7 +80,7 @@ describe('fit brief hydration', () => {
       provenance: 'ahmed-published-claim',
     });
     expect(result.summary).toBe(
-      "Of the 3 role requirements identified, 2 were mapped to Ahmed's published claims and links as direct overlap and 1 is not covered on this site. A missing public record is a question to investigate, not proof that the experience is absent."
+      'Of the 3 role requirements identified, 2 were mapped to Ahmed’s published claims and links as direct overlap and 1 is not covered on this site. A missing public record is a question to investigate, not proof that the experience is absent.'
     );
     expect(result.matches[0]?.rationale).toBe(
       'Direct overlap from Product engineering at Appnovation (details and caveats below).'

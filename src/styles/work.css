@@ -88,12 +88,10 @@
 .work-index__row:focus-visible {
   outline-offset: -2px;
 }
-.work-index__row[data-dimmed='true'] {
-  opacity: 0.3;
-}
+.work-index:has([data-dimmed='true'])
+  .work-index__row:not([data-dimmed='true']),
 .work-index__row:is(:hover, :focus-visible, [aria-current='true']) {
   color: var(--ink);
-  opacity: 1;
 }
 .work-index__row[aria-current='true'] .work-index__name {
   font-weight: 600;
@@ -169,17 +167,15 @@
   margin-block: 0.25rem 0.85rem;
 }
 .work-crossfade {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.work-layer {
+  grid-area: 1 / 1;
   min-width: 0;
 }
 .work-layer[inert] {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
-  overflow: hidden;
-}
-.work-layer {
-  min-width: 0;
 }
 .shot-trigger {
   cursor: zoom-in;
@@ -197,20 +193,9 @@
   border-radius: var(--shot-radius);
   color: var(--ink);
 }
-.shot-frame[data-crop='true'] .shot {
-  /* 800 × 500 detail starting at (800, 210) in the original 1600 × 1000 capture. */
-  position: absolute;
-  width: 200%;
-  max-width: none;
-  left: -100%;
-  top: -42%;
-}
 [data-project-id='nomad'] .shot-frame {
   max-width: 42rem;
   margin: auto;
-}
-[data-project-id='nomad'] .shot-trigger {
-  max-width: calc(42rem + var(--mat-pad) * 2);
 }
 html:has(.shot-viewer[open]) {
   overflow: hidden;
@@ -411,11 +396,6 @@ html:has(.shot-viewer[open]) {
   margin-top: 0.5rem;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .work-index__row {
-    transition:
-      opacity 150ms ease-out,
-      scale var(--press-return);
-  }
   @supports (transition-behavior: allow-discrete) {
     .shot-viewer {
       opacity: 0;
@@ -452,6 +432,22 @@ html:has(.shot-viewer[open]) {
   }
 }
 @media (max-width: 959px) {
+  .artifact-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
+    scroll-padding-inline: var(--page-gutter);
+  }
+  .artifact-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .artifact-tabs button {
+    flex: none;
+    white-space: nowrap;
+    outline-offset: -2px;
+  }
   .work-heading {
     grid-template-columns: minmax(0, 1fr);
     margin-bottom: 0.5rem;

@@ -22,7 +22,6 @@
   --shot-radius: 4px;
   --mat-pad: clamp(0.625rem, 1.8vw, 1rem);
   --mat-radius: calc(var(--shot-radius) + var(--mat-pad));
-  --tint: 6%;
   --surface: #f7f7f7;
   --ink: #111;
   --muted: #5c5f66;
@@ -61,7 +60,6 @@
   --focus-ring: 2px solid var(--accent);
   --press-down: 75ms;
   --press-return: 200ms cubic-bezier(0.2, 0, 0, 1);
-  --icon-return: 340ms cubic-bezier(0.2, 2.6, 0.4, 1);
 
   /* The WebGPU wait field reads these properties through getComputedStyle. */
   --steel: var(--muted);
@@ -74,7 +72,6 @@
   --paper: #0b0b0c;
   --mat: #1a1917;
   --img-outline: oklch(1 0 0 / 0.1);
-  --tint: 8%;
   --surface: #131315;
   --ink: #ededed;
   --muted: #8e9299;
@@ -88,7 +85,6 @@
     --paper: #0b0b0c;
     --mat: #1a1917;
     --img-outline: oklch(1 0 0 / 0.1);
-    --tint: 8%;
     --surface: #131315;
     --ink: #ededed;
     --muted: #8e9299;

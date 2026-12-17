@@ -69,7 +69,7 @@
 .role-fit__toolbar {
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-block: 0.3rem;
+  padding-block: 0.3rem 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -77,7 +77,6 @@
   position: relative;
   display: inline-flex;
   gap: 1rem;
-  padding-bottom: 0.15rem;
 }
 .role-fit__tabs button,
 .role-fit__button,
@@ -106,7 +105,7 @@
 .role-fit__indicator {
   position: absolute;
   left: 0;
-  top: 0;
+  top: -1px;
   height: 2px;
   width: var(--tab-w, 0px);
   transform: translate(var(--tab-x, 0px), var(--tab-y, 0px));
@@ -167,7 +166,7 @@
   margin-top: 0.6rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);
   caret-color: var(--accent);
@@ -302,7 +301,7 @@
 .role-fit__button.role-fit__submit {
   padding: 0.45rem 0.85rem;
   border: 1px solid var(--ink);
-  border-radius: 0.35rem;
+  border-radius: var(--shot-radius);
   background: var(--ink);
   color: var(--paper);
 }
@@ -329,7 +328,6 @@
 }
 
 .role-fit__privacy {
-  background: var(--surface);
   color: var(--muted);
   font-size: var(--text-meta);
   line-height: 1.55;

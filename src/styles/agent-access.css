@@ -1,5 +1,4 @@
 .agent-disclosure {
-  border-top: 1px solid var(--hairline);
   padding-block: 1rem;
   color: var(--muted);
   font-size: 0.875rem;
@@ -12,13 +11,6 @@
 }
 .agent-disclosure > button:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: var(--ink);
-}
-.agent-disclosure > button svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-.agent-disclosure > button[aria-expanded='true'] svg {
-  rotate: 90deg;
 }
 #agent-console {
   display: grid;
@@ -34,12 +26,6 @@
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .agent-disclosure > button svg,
-  .agent-access__inspect svg {
-    transition:
-      rotate 180ms var(--ease-out),
-      scale var(--icon-return);
-  }
   #agent-console {
     transition:
       grid-template-rows 200ms var(--ease-out),
@@ -148,13 +134,8 @@
   margin-top: 0.35rem;
 }
 .agent-access__response summary {
-  display: flex;
-  align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-.agent-access__response summary::-webkit-details-marker {
-  display: none;
 }
 .agent-access__response[open] .agent-access__inspect svg {
   rotate: 90deg;

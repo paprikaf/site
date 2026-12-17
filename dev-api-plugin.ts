@@ -1,4 +1,6 @@
+import { once } from 'node:events';
 import type { Plugin } from 'vite';
+import { MAX_REQUEST_BODY_BYTES } from './server/role-fit/validation';
 
 /**
  * Serve the `api/` Vercel Functions during `vite dev`.
@@ -28,6 +30,11 @@ export function devApiPlugin(): Plugin {
           return;
         }
 
+        const controller = new AbortController();
+        res.once('close', () => {
+          if (!res.writableEnded) controller.abort();
+        });
+
         try {
           const module = (await server.ssrLoadModule(modulePath)) as Record<
             string,
@@ -41,15 +48,28 @@ export function devApiPlugin(): Plugin {
             return;
           }
 
+          const tooLarge = () => {
+            res.writeHead(413, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Request body too large.' }));
+          };
+          if (Number(req.headers['content-length']) > MAX_REQUEST_BODY_BYTES) {
+            tooLarge();
+            return;
+          }
           const chunks: Buffer[] = [];
-          for await (const chunk of req) chunks.push(chunk as Buffer);
-          const body = Buffer.concat(chunks);
-
+          let bytes = 0;
+          // Allow the 413 to reach the client even on an early iterator exit.
+          for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+            bytes += chunk.byteLength;
+            if (bytes > MAX_REQUEST_BODY_BYTES) {
+              tooLarge();
+              req.resume();
+              return;
+            }
+            chunks.push(chunk);
+          }
+          const body = Buffer.concat(chunks, bytes);
           const host = req.headers.host ?? 'localhost';
-          const controller = new AbortController();
-          res.on('close', () => {
-            if (!res.writableEnded) controller.abort();
-          });
 
           const request = new Request(`http://${host}${req.url ?? '/'}`, {
             method: req.method,
@@ -63,6 +83,10 @@ export function devApiPlugin(): Plugin {
           });
 
           const response = await handler(request);
+          if (res.destroyed) {
+            await response.body?.cancel();
+            return;
+          }
           res.statusCode = response.status;
           response.headers.forEach((value, key) => res.setHeader(key, value));
 
@@ -72,18 +96,28 @@ export function devApiPlugin(): Plugin {
           }
 
           const reader = response.body.getReader();
+          const { signal } = controller;
+          const cancel = () => void reader.cancel().catch(() => undefined);
+          signal.addEventListener('abort', cancel, { once: true });
           try {
-            while (true) {
+            while (!signal.aborted) {
               const { done, value } = await reader.read();
-              if (done) break;
-              res.write(Buffer.from(value));
+              if (done || signal.aborted) break;
+              if (!res.write(value)) await once(res, 'drain', { signal });
             }
+            if (!res.destroyed && !res.writableEnded) res.end();
           } finally {
+            signal.removeEventListener('abort', cancel);
             reader.releaseLock();
-            if (!res.writableEnded) res.end();
           }
         } catch (error) {
+          if (res.destroyed || res.writableEnded) return;
+          if (res.headersSent) {
+            res.destroy();
+            return;
+          }
           res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
           res.end(
             JSON.stringify({
               error: {

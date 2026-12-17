@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowUpRight, Download, Printer } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Download, Printer } from 'lucide-react';
 
 import { ExperienceList } from '@/components/ExperienceList';
 import { TechStack } from '@/components/TechStack';
@@ -16,7 +16,7 @@ const resumeExperience: Experience[] = [
   builder,
   {
     company: 'Technical advisory',
-    roles: [{ title: 'Independent systems engineering', period: '2026' }],
+    roles: [{ title: 'Independent systems engineering', period: '2025–2026' }],
     summary:
       'Built the 3P Packaging web configurator and Convex factory app, and migrated Numedia’s Next.js + Payload CMS storefront and PostgreSQL database to Ubuntu Linux.',
   },
@@ -57,7 +57,10 @@ function ResumeComponent() {
         <h2 id="resume-experience-title">Experience</h2>
         <ExperienceList entries={resumeExperience} />
         <details className="resume-disclosure" id="resume-expertise-title">
-          <summary>Engineering practices</summary>
+          <summary>
+            <ChevronRight aria-hidden="true" />
+            Engineering practices
+          </summary>
           <dl>
             {engineeringPractices.map(({ title, description }) => (
               <div key={title}>
@@ -98,7 +101,10 @@ function ResumeComponent() {
               />
               {project.id === 'operational-ai' && (
                 <details className="resume-disclosure">
-                  <summary>Territories, outreach, and triage</summary>
+                  <summary>
+                    <ChevronRight aria-hidden="true" />
+                    Territories, outreach, and triage
+                  </summary>
                   <ul>
                     <li>
                       Reps generate territories from a prompt, a customer
@@ -111,9 +117,20 @@ function ResumeComponent() {
                       their dashboard.
                     </li>
                     <li>
-                      Reps reviewed the agent’s decisions in Slack. Their
-                      feedback changed which leads qualified and how the
-                      follow-ups read.
+                      Reps weren’t using the standalone web app. I moved triage
+                      into Slack and HubSpot and kept the CRM as the single
+                      source of truth.
+                    </li>
+                    <li>
+                      For each vertical, I ran the agent in test mode for
+                      several weeks. Slack feedback controls let me compare its
+                      decisions with reps’ manual decisions before I enabled
+                      automated HubSpot follow-up sequences.
+                    </li>
+                    <li>
+                      RevOps can update product messaging and rep calendar links
+                      in a dashboard without changing the orchestration code or
+                      data adapters.
                     </li>
                   </ul>
                 </details>

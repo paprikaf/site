@@ -25,6 +25,9 @@ export class UrlGuardError extends Error {
   }
 }
 
+const BLOCKED_HOST_MESSAGE =
+  'That host cannot be loaded. Paste the description instead.';
+
 /** Hostnames that never resolve anywhere useful and often resolve somewhere dangerous. */
 const BLOCKED_HOST_PATTERNS = [
   /^localhost$/i,
@@ -180,8 +183,10 @@ function isBlockedIpv6(address: string): boolean {
     return true;
   }
 
-  // Discard-only (100::/64)
-  if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true;
+  // Discard-only (100::/64) and dummy IPv6 prefix (100:0:0:1::/64).
+  if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] <= 1) return true;
+  if (h[0] === 0x3fff && (h[1] & 0xf000) === 0) return true; // Documentation /20
+  if (h[0] === 0x5f00) return true; // SRv6 SIDs /16
 
   // Teredo (2001:0000::/32), benchmarking (2001:2::/48), documentation (2001:db8::/32)
   if (
@@ -242,20 +247,20 @@ export async function assertPublicUrl(rawUrl: string): Promise<URL> {
     !canonicalHost ||
     BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(canonicalHost))
   ) {
-    throw new UrlGuardError('blocked-host', 'That host cannot be loaded.');
+    throw new UrlGuardError('blocked-host', BLOCKED_HOST_MESSAGE);
   }
 
   // A literal IP in the URL skips DNS, so classify it directly via node:net.
   const ipFamily = isIP(hostname);
   if (ipFamily === 4 || ipFamily === 6) {
     if (isBlockedAddress(hostname, ipFamily)) {
-      throw new UrlGuardError('blocked-address', 'That host cannot be loaded.');
+      throw new UrlGuardError('blocked-address', BLOCKED_HOST_MESSAGE);
     }
     return url;
   }
 
   if (hostname.includes(':')) {
-    throw new UrlGuardError('blocked-address', 'That host cannot be loaded.');
+    throw new UrlGuardError('blocked-address', BLOCKED_HOST_MESSAGE);
   }
 
   let addresses: Array<{ address: string; family: number }>;
@@ -265,20 +270,20 @@ export async function assertPublicUrl(rawUrl: string): Promise<URL> {
   } catch {
     throw new UrlGuardError(
       'blocked-host',
-      'That link’s domain could not be resolved.'
+      'That link’s domain could not be resolved. Paste the description instead.'
     );
   }
 
   if (addresses.length === 0) {
     throw new UrlGuardError(
       'blocked-host',
-      'That link’s domain could not be resolved.'
+      'That link’s domain could not be resolved. Paste the description instead.'
     );
   }
 
   for (const entry of addresses) {
     if (isBlockedAddress(entry.address, entry.family)) {
-      throw new UrlGuardError('blocked-address', 'That host cannot be loaded.');
+      throw new UrlGuardError('blocked-address', BLOCKED_HOST_MESSAGE);
     }
   }
 

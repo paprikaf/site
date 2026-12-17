@@ -29,7 +29,8 @@ export class FitValidationError extends Error {
 const dangerousBlockPattern =
   /<(script|style|iframe|object|embed|svg|math)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
 const htmlCommentPattern = /<!--[\s\S]*?-->/g;
-const htmlTagPattern = /<[^>]+>/g;
+export const htmlTagPattern =
+  /<\/?[a-z][\w:-]*(?:\s[^<>]*)?\/?>|<!doctype\s[^<>]*>/gi;
 const controlCharacterPattern =
   // These C0/C1 characters have no legitimate role-description meaning.
   // eslint-disable-next-line no-control-regex

@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PROVENANCE_LABELS } from '@/features/role-fit/evidence';
@@ -52,7 +53,10 @@ function EvidenceRequest({ projectId }: { projectId: string }) {
       )}
       {result?.json && (
         <details>
-          <summary>Raw JSON</summary>
+          <summary>
+            <ChevronRight aria-hidden="true" />
+            Raw JSON
+          </summary>
           <pre tabIndex={0}>
             <code>{result.json}</code>
           </pre>

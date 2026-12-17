@@ -3,7 +3,6 @@ import { ArrowUpRight } from 'lucide-react';
 
 import { TechStack } from '@/components/TechStack';
 import { projects, type Project } from '@/data/portfolio';
-import { Crossfade } from './Inspector';
 import { ScreenshotInspector } from './ScreenshotInspector';
 import { SystemInspector } from './SystemInspector';
 import { selectProject } from './search';
@@ -20,7 +19,8 @@ export function ProjectStage({ project }: { project: Project }) {
         <div>
           <h2 id="project-title">{project.title}</h2>
           <p className="project-meta">
-            {project.ownership} · {project.organization}
+            <span>{project.ownership}</span>
+            <span>{project.organization}</span>
           </p>
         </div>
         {project.links.length > 0 && (
@@ -36,13 +36,11 @@ export function ProjectStage({ project }: { project: Project }) {
           </div>
         )}
       </header>
-      <Crossfade id={project.id}>
-        {project.kind === 'product' ? (
-          <ScreenshotInspector project={project} />
-        ) : (
-          <SystemInspector project={project} />
-        )}
-      </Crossfade>
+      {project.kind === 'product' ? (
+        <ScreenshotInspector key={project.id} project={project} />
+      ) : (
+        <SystemInspector key={project.id} project={project} />
+      )}
       {related && (
         <Link
           className="work-related"

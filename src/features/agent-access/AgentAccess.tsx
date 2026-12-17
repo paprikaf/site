@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   Activity,
@@ -14,8 +8,8 @@ import {
   Copy,
 } from 'lucide-react';
 
+import { useTabIndicator } from '@/lib/useTabIndicator';
 import { AGENT_WAYS, DEFAULT_AGENT_WAY, type AgentWayId } from './ways';
-
 import { useMcpRequest } from './useMcpRequest';
 
 function LivePing() {
@@ -29,7 +23,7 @@ function LivePing() {
         onClick={() => void run()}
       >
         <Activity aria-hidden="true" />
-        {busy ? 'Pinging…' : 'Ping live'}
+        {busy ? 'Pinging…' : 'Ping MCP server'}
       </button>
       <span
         role="status"
@@ -109,7 +103,38 @@ function CopyAction({ text }: { text: string }) {
 }
 
 export function AgentAccess() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(
+    () => window.location.hash === '#ask-your-ai'
+  );
+
+  useEffect(() => {
+    function followHash() {
+      if (window.location.hash === '#ask-your-ai') setOpen(true);
+    }
+    // Repeated visits to the same fragment don't dispatch hashchange.
+    function followLink(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a[href="#ask-your-ai"]')
+      )
+        setOpen(true);
+    }
+    window.addEventListener('hashchange', followHash);
+    document.addEventListener('click', followLink);
+    return () => {
+      window.removeEventListener('hashchange', followHash);
+      document.removeEventListener('click', followLink);
+    };
+  }, []);
+
   return (
     <div className="agent-disclosure" id="ask-your-ai">
       <button
@@ -132,31 +157,10 @@ export function AgentAccess() {
 
 function AgentConsole({ active }: { active: boolean }) {
   const [way, setWay] = useState<AgentWayId>(DEFAULT_AGENT_WAY);
-  const tabListRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef(new Map<AgentWayId, HTMLButtonElement>());
-  const [indicator, setIndicator] = useState<{
-    x: number;
-    y: number;
-    w: number;
-  } | null>(null);
-
-  useLayoutEffect(() => {
-    const list = tabListRef.current;
-    const sync = () => {
-      const current = tabRefs.current.get(way);
-      if (!current) return;
-      setIndicator({
-        x: current.offsetLeft,
-        y: current.offsetTop + current.offsetHeight,
-        w: current.offsetWidth,
-      });
-    };
-    sync();
-    if (!list || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(sync);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [way, active]);
+  const { tabListRef, tabRefs, indicator } = useTabIndicator<AgentWayId>(
+    way,
+    active
+  );
 
   function handleKeyDown(
     event: ReactKeyboardEvent<HTMLButtonElement>,
@@ -195,16 +199,8 @@ function AgentConsole({ active }: { active: boolean }) {
           className="agent-access__tabs"
           role="tablist"
           aria-labelledby="agent-label"
-          data-ready={indicator !== null}
-          style={
-            indicator
-              ? ({
-                  '--tab-x': `${indicator.x}px`,
-                  '--tab-y': `${indicator.y}px`,
-                  '--tab-w': `${indicator.w}px`,
-                } as CSSProperties)
-              : undefined
-          }
+          data-ready={Boolean(indicator)}
+          style={indicator}
         >
           {AGENT_WAYS.map(({ id, label }, index) => (
             <button
@@ -228,7 +224,7 @@ function AgentConsole({ active }: { active: boolean }) {
           <span
             className="agent-access__indicator"
             aria-hidden="true"
-            data-visible={indicator !== null}
+            data-visible={Boolean(indicator)}
           />
         </div>
       </div>

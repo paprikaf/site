@@ -51,6 +51,20 @@ describe('address classification', () => {
     expect(isBlockedAddress('2606:4700::1111', 6)).toBe(false);
   });
 
+  it('blocks documentation, dummy, and SRv6 IPv6 prefixes at their boundaries', () => {
+    for (const address of [
+      '3fff::',
+      '3fff:fff:ffff::1',
+      '100:0:0:1::1',
+      '5f00:ffff::1',
+    ]) {
+      expect(isBlockedAddress(address, 6), address).toBe(true);
+    }
+    for (const address of ['3fff:1000::1', '100:0:0:2::1', '5f01::1']) {
+      expect(isBlockedAddress(address, 6), address).toBe(false);
+    }
+  });
+
   it('applies the IPv4 rules to IPv4-mapped IPv6 in both dotted and hex forms', () => {
     expect(isBlockedAddress('::ffff:127.0.0.1', 6)).toBe(true);
     expect(isBlockedAddress('::ffff:169.254.169.254', 6)).toBe(true);

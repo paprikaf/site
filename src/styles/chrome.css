@@ -69,7 +69,8 @@
   margin-left: auto;
   gap: 0.8rem;
 }
-.site-footer > span + span::before {
+.site-footer > span + span::before,
+.project-meta > span + span::before {
   content: '·' / '';
   display: inline-block;
   margin-inline: 0.55em;

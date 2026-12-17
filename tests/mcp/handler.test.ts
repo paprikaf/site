@@ -4,6 +4,7 @@ import {
   handleMcpRequest,
   SERVER_INSTRUCTIONS,
 } from '../../server/mcp/handler';
+import * as mcpTools from '../../server/mcp/tools';
 import { LATEST_PROTOCOL_VERSION } from '../../server/mcp/protocol';
 import approvedClaims from '../../content/approved-claims.json';
 import { projects } from '../../src/data/portfolio';
@@ -58,13 +59,6 @@ async function callTool(
 
 function textOf(result: ToolCallResult): string {
   return result.content.map((entry) => entry.text).join('\n');
-}
-
-let cachedProfile: ToolCallResult | undefined;
-
-function runGetProfileSync(): ToolCallResult {
-  if (!cachedProfile) throw new Error('call get_profile before the size guard');
-  return cachedProfile;
 }
 
 describe('MCP transport', () => {
@@ -157,6 +151,120 @@ describe('MCP transport', () => {
       })
     );
     expect(rejected.status).toBe(403);
+  });
+
+  it('allows only the exact configured deployment and branch origins and HTTP loopback', async () => {
+    vi.stubEnv('VERCEL_URL', 'build-abc.vercel.app');
+    vi.stubEnv('VERCEL_BRANCH_URL', 'branch-xyz.vercel.app');
+    try {
+      for (const Origin of [
+        'https://build-abc.vercel.app',
+        'https://branch-xyz.vercel.app',
+        'http://[::1]:5173',
+      ]) {
+        const response = await handleMcpRequest(post(rpc('ping'), { Origin }));
+        expect(response.status).toBe(200);
+        expect(response.headers.get('Access-Control-Allow-Origin')).toBe(
+          Origin
+        );
+      }
+      for (const Origin of [
+        'https://other.vercel.app',
+        'http://build-abc.vercel.app',
+        'https://build-abc.vercel.app.evil.example',
+        'http://localhost:5173/path',
+      ]) {
+        const response = await handleMcpRequest(post(rpc('ping'), { Origin }));
+        expect(response.status).toBe(403);
+        expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('rejects invalid envelopes and answers each invalid legacy member', async () => {
+    const response = await handleMcpRequest(post({}));
+    const invalid = { jsonrpc: '2.0', id: null, error: { code: -32600 } };
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject(invalid);
+    const legacy = await handleMcpRequest(
+      post([
+        null,
+        rpc('ping'),
+        {},
+        { jsonrpc: '2.0', method: 'notifications/initialized' },
+        { ...rpc('ping'), id: null },
+        { ...rpc('ping'), params: 1 },
+        { jsonrpc: '2.0', id: 2, error: {} },
+        { ...rpc('ping'), result: {} },
+      ])
+    );
+    expect(await legacy.json()).toMatchObject([
+      invalid,
+      { id: 1, result: {} },
+      invalid,
+      invalid,
+      invalid,
+      invalid,
+      invalid,
+    ]);
+  });
+
+  it('acknowledges valid responses without answering them', async () => {
+    const response = await handleMcpRequest(
+      post([
+        { jsonrpc: '2.0', id: 1, result: {} },
+        { jsonrpc: '2.0', id: 2, error: { code: -32600, message: 'Invalid' } },
+      ])
+    );
+    expect(response.status).toBe(202);
+    expect(await response.text()).toBe('');
+  });
+
+  it('permits one metered call per legacy batch and keeps free lookups available', async () => {
+    const compare = { name: 'compare_role', arguments: { roleText: 'short' } };
+    const response = await handleMcpRequest(
+      post([
+        rpc('tools/call', compare, 1),
+        rpc('tools/call', compare, 2),
+        rpc('tools/call', { name: 'get_profile' }, 3),
+      ])
+    );
+    expect(await response.json()).toMatchObject([
+      { id: 1, result: { isError: true } },
+      { id: 2, error: { code: -32600 } },
+      { id: 3, result: { content: expect.any(Array) } },
+    ]);
+  });
+
+  it('ends a stalled tool and skips remaining work at the shared batch deadline', async () => {
+    const deadline = new AbortController();
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(deadline.signal);
+    const tool = vi.spyOn(mcpTools, 'callTool').mockImplementationOnce(() => {
+      queueMicrotask(() => deadline.abort());
+      return new Promise(() => {});
+    });
+    try {
+      const response = await handleMcpRequest(
+        post([
+          rpc('tools/call', { name: 'compare_role' }, 1),
+          rpc('tools/call', { name: 'get_profile' }, 2),
+        ])
+      );
+      expect(await response.json()).toMatchObject([
+        { id: 1, error: { code: -32603 } },
+        { id: 2, error: { code: -32603 } },
+      ]);
+      expect(timeout).toHaveBeenCalledOnce();
+      expect(tool).toHaveBeenCalledOnce();
+      expect(tool.mock.calls[0][2].aborted).toBe(true);
+    } finally {
+      tool.mockRestore();
+      timeout.mockRestore();
+    }
   });
 
   it('acknowledges a notification with 202 and no body', async () => {
@@ -275,8 +383,7 @@ describe('MCP tools', () => {
   });
 
   it('get_profile lists projects, capabilities, and next steps', async () => {
-    cachedProfile = await callTool('get_profile');
-    const body = textOf(cachedProfile);
+    const body = textOf(await callTool('get_profile'));
 
     expect(body).toContain('Ahmed Felfel');
     expect(body).toContain('(academy)');
@@ -284,10 +391,10 @@ describe('MCP tools', () => {
     expect(body).toContain('search_work');
   });
 
-  it('keeps the get_profile entry point small enough to be cheap to call', () => {
+  it('keeps the get_profile entry point small enough to be cheap to call', async () => {
     // get_profile is the first call an agent makes. If it grows into a dump of
     // every claim it spends the agent's context before it knows the question.
-    const body = textOf(runGetProfileSync());
+    const body = textOf(await callTool('get_profile'));
     expect(body.length).toBeLessThan(4_000);
   });
 
@@ -372,11 +479,14 @@ describe('MCP tools', () => {
     expect(textOf(result)).toContain('academy');
   });
 
-  it('reports an unknown tool without failing the JSON-RPC call', async () => {
-    const result = await callTool('drop_database');
-
-    expect(result.isError).toBe(true);
-    expect(textOf(result)).toContain('Unknown tool');
+  it('returns invalid params for an unknown tool', async () => {
+    const response = await handleMcpRequest(
+      post(rpc('tools/call', { name: 'unknown' }))
+    );
+    expect(await response.json()).toMatchObject({
+      id: 1,
+      error: { code: -32602 },
+    });
   });
 });
 
@@ -451,7 +561,7 @@ describe('MCP resources', () => {
     );
 
     const payload = (await response.json()) as { error: { code: number } };
-    expect(payload.error.code).toBe(-32602);
+    expect(payload.error.code).toBe(-32002);
   });
 });
 

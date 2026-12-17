@@ -131,11 +131,13 @@ export function ProjectNavigation({ search }: { search: WorkSearch }) {
         document.querySelector('dialog[open]')
       )
         return;
-      const target = event.target;
       if (
-        target instanceof Element &&
-        target.closest(
-          'input, textarea, select, iframe, dialog, [contenteditable], [role="textbox"], [role="tablist"], [role="slider"], [role="combobox"], [role="listbox"]'
+        [event.target, document.activeElement].some(
+          (target) =>
+            target instanceof Element &&
+            target.closest(
+              'input, textarea, select, iframe, dialog, pre, code, [contenteditable], [role="textbox"], [role="tablist"], [role="slider"], [role="combobox"], [role="listbox"]'
+            )
         )
       )
         return;

@@ -104,7 +104,7 @@ export function useMcpRequest(projectId?: string) {
         setResult({
           summary: controller.signal.aborted
             ? 'Request timed out. Try again.'
-            : 'Couldn’t reach the MCP server.',
+            : 'Unable to reach the MCP server. Try again.',
         });
       }
     } finally {

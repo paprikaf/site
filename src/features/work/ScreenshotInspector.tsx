@@ -87,7 +87,7 @@ function Playlist() {
       <iframe
         className="record-player"
         src={publicLinks.recordsEmbed}
-        title="Ahmed’s playlist on Crate"
+        title="Paprika Selects on Crate"
         allow="autoplay; encrypted-media; picture-in-picture"
       />
     </div>
@@ -104,7 +104,7 @@ export function ScreenshotInspector({ project }: { project: Product }) {
         content: <Screenshot project={project} detail />,
       },
       {
-        label: 'Factory CMMS/MES',
+        label: 'Maintenance & production app',
         content: (
           <Architecture
             title="One repository, two Workers"
@@ -122,7 +122,7 @@ export function ScreenshotInspector({ project }: { project: Product }) {
                 'Private plant',
                 <>
                   A separate Worker serves the factory app. Convex Auth protects
-                  the equipment hierarchy, maintenance records, mould runs and
+                  the equipment hierarchy, maintenance records, mould runs, and
                   stock.
                 </>,
               ],
@@ -135,6 +135,53 @@ export function ScreenshotInspector({ project }: { project: Product }) {
     crate: [
       { label: 'Landing view', content: capture },
       { label: 'Live playlist', content: <Playlist /> },
+      {
+        label: 'Auth, sync & MCP',
+        content: (
+          <Architecture
+            title="From Discogs to a DJ set"
+            steps={[
+              [
+                'Discogs sign-in',
+                <>
+                  A custom <code>ConvexCredentials</code> provider binds each
+                  OAuth 1.0a request token to a browser nonce. Token secrets
+                  stay on the server.
+                </>,
+              ],
+              [
+                'Collection sync',
+                'A shared five-state import card estimates time remaining from the current pace.',
+              ],
+              [
+                'Playback',
+                'On first play, the server caches the Discogs video or YouTube match across listeners, avoiding repeat API calls. MusicBrainz covered too few tracks in my sample, so I reused Discogs video durations.',
+              ],
+              [
+                'MCP server',
+                <>
+                  A Cloudflare Worker forwards stateless JSON-RPC 2.0 calls over
+                  Streamable HTTP from <code>https://cr8.audio/api/mcp</code> to
+                  a Convex HTTP action. Eight annotated read/write tools and the{' '}
+                  <code>curate_set</code> prompt let me build sets like “Paprika
+                  Selects.”
+                </>,
+              ],
+              [
+                'Access & limits',
+                <>
+                  Crate stores SHA-256 hashes of per-user personal access tokens
+                  with <code>read</code> and <code>write</code> scopes. Calls
+                  are isolated by owner, with a 64 KB body cap and 120 requests
+                  per minute per token. Excess requests return 429 with{' '}
+                  <code>Retry-After</code>.
+                </>,
+              ],
+            ]}
+            note="I’m the main contributor. Another contributor has also committed to the repository."
+          />
+        ),
+      },
     ],
     academy: [
       { label: 'Course catalog', content: capture },
@@ -146,11 +193,15 @@ export function ScreenshotInspector({ project }: { project: Product }) {
             steps={[
               [
                 'Workflow shift',
-                'Moved onboarding from repetitive live walkthroughs to self-serve lessons with focused checkpoint calls — roughly cutting client onboarding meetings in half and freeing team bandwidth.',
+                'Self-serve lessons and focused checkpoints roughly cut live onboarding calls in half, freeing Customer Engineers for deeper work.',
               ],
               [
                 'Application',
                 'I built the React and TypeScript course catalog, lesson navigation, and Convex-backed progress tracking so learners could return to a course.',
+              ],
+              [
+                'CRM signals',
+                'A HubSpot CRM dashboard tracks onboarding progress and flags learners exploring new product courses so Customer Success can follow up on potential cross-sells.',
               ],
               [
                 'Curriculum',
@@ -202,10 +253,14 @@ export function ScreenshotInspector({ project }: { project: Product }) {
               [
                 'Local intake',
                 <>
-                  The Rust reader uses <code>cap-std</code> handles for selected
-                  directories and known agent stores. It rejects symlinks and
-                  sensitive paths.
+                  Intake runs automatically and stays private. The Rust reader
+                  uses <code>cap-std</code> handles for selected directories and
+                  known agent stores. It rejects symlinks and sensitive paths.
                 </>,
+              ],
+              [
+                'Data integrity',
+                'Galite captures the owner’s words verbatim, blocks invented numbers, drops pasted third-party text, and asks the owner to resolve conflicts. A pure function flags junk facts without deleting them. The owner must choose Remove.',
               ],
               [
                 'Sign-in',
@@ -213,7 +268,7 @@ export function ScreenshotInspector({ project }: { project: Product }) {
               ],
               [
                 'Sharing',
-                'People review their profile before sharing it. Convex creates a stateless MCP server per request, exposing only tools authorized by the token’s scopes.',
+                'Owners choose what to share and what to clean up. Convex creates a stateless MCP server per request, exposing only tools authorized by the token’s scopes.',
               ],
             ]}
           />
@@ -232,7 +287,7 @@ export function ScreenshotInspector({ project }: { project: Product }) {
                 'Day counts',
                 <>
                   <code>shared/compliance.ts</code> uses inclusive calendar
-                  dates for rolling Schengen 90/180 counts, 183-day thresholds
+                  dates for rolling Schengen 90/180 counts, 183-day thresholds,
                   and visa expiry. It performs no I/O.
                 </>,
               ],
@@ -246,7 +301,7 @@ export function ScreenshotInspector({ project }: { project: Product }) {
               ],
               [
                 'A2A import',
-                'Signed read-only requests ask Agent Native Mail to find travel records. The owner confirms each pending stay before it counts.',
+                'Signed, read-only requests ask Agent Native Mail to find travel records without giving Nomad Gmail credentials. The owner confirms each pending stay before it counts.',
               ],
             ]}
             note="Informational estimates only. Consult a qualified professional for legal or tax advice."

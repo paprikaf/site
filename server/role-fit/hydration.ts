@@ -115,8 +115,8 @@ function composeSummary(
     clauses.push(
       countClause(
         directCount,
-        "was mapped to Ahmed's published claims and links as direct overlap",
-        "were mapped to Ahmed's published claims and links as direct overlap"
+        'was mapped to Ahmed’s published claims and links as direct overlap',
+        'were mapped to Ahmed’s published claims and links as direct overlap'
       )
     );
   }

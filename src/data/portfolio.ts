@@ -115,7 +115,7 @@ export const projects: Project[] = [
     ],
     highlights: [
       'A build step moves inline hydration scripts into content-hashed files so the public site can enforce a strict Content Security Policy.',
-      'Zod checks every bottle and cap measurement before the build. Unverified dimensions in public copy fail CI.',
+      'Build-time Zod spec checks verify bottle and cap measurements. Unverified dimensions in public copy fail CI.',
       'The plant app tracks machines, moulds, spare parts, and maintenance. Each mould run keeps a snapshot of its material recipe.',
     ],
     stack: [
@@ -160,15 +160,15 @@ export const projects: Project[] = [
       alt: 'The Galite desktop app site shows how notes and AI sessions connect to a work profile.',
     },
     summary:
-      'Early-alpha macOS desktop and web app that turns local notes and AI sessions into an evidence-backed career profile exposed via OAuth-scoped MCP.',
+      'An early-alpha macOS app that automatically collects work evidence in private. Owners decide what to share over MCP and what to remove.',
     story: [
-      'I’m building Galite so people can share evidence of their work with AI assistants while keeping control of their local files.',
-      'The early-alpha macOS app imports selected notes and AI session logs into a career profile. People review the facts they want to share, then authorize clients to query that context through an OAuth-protected MCP server.',
+      'I’m building Galite so people can give AI assistants a record of their work without handing over their files.',
+      'The app imports selected notes and AI sessions into a private profile automatically. Owners choose what to share. A pure function flags junk facts without changing the record. Only the owner’s explicit Remove action deletes a flagged fact.',
     ],
     highlights: [
-      'Rust uses cap-std directory handles, rejects symlinks and sensitive paths, and limits reads to 16 MiB per file and 64 MiB per inventory.',
-      'The desktop client validates OAuth state and PKCE on a temporary loopback listener. If Keychain is unavailable, credential storage stops.',
-      'Convex builds a stateless MCP server for each request and registers only the tools permitted by the caller’s scopes.',
+      'Galite captures the owner’s words verbatim, rejects invented numbers, drops pasted third-party text, and asks the owner to resolve conflicting statements.',
+      'The Rust reader uses cap-std directory handles and rejects symlinks and sensitive paths. Reads are capped at 16 MiB per file and 64 MiB per inventory.',
+      'Sign-in checks OAuth state and PKCE on a temporary loopback listener and stops if Keychain is unavailable. Convex exposes only the MCP tools the token allows.',
     ],
     stack: [
       tech(
@@ -223,7 +223,7 @@ export const projects: Project[] = [
     ],
     highlights: [
       'The engine uses inclusive dates and saved time zones to check Schengen 90/180 windows, calendar-year thresholds, and visa expiry.',
-      'Per-owner lock rows serialize updates so concurrent edits cannot create duplicate confirmed open stays.',
+      'Drizzle serializes updates with per-owner stayOwnerLocks rows so concurrent edits cannot create duplicate confirmed open stays.',
       'Signed requests delegate read-only travel searches to Agent Native Mail. Imported stays await confirmation, and Nomad never holds Gmail credentials.',
     ],
     stack: [
@@ -303,15 +303,15 @@ export const projects: Project[] = [
     ownership: 'Current work',
     organization: 'Builder.io',
     summary:
-      'Multi-model internal platform for Builder.io’s sales and marketing teams covering account research, territory planning, and Slack-reviewed inbound triage.',
+      'A multi-model platform for account research, territory planning, and inbound triage in Slack and HubSpot.',
     story: [
-      'Sales reps had to piece together CRM records, product usage, and external research before they could decide who to contact.',
-      'I built Builder.io’s internal AI GTM platform to bring those signals into territory planning, account dashboards, and inbound triage. Reps reviewed the agent’s decisions and draft replies in Slack. Their corrections shaped the qualification rules and wording before I automated follow-ups in HubSpot. This is my account of internal work.',
+      'Sales reps weren’t using the standalone web app I’d built for inbound triage.',
+      'I moved the work into Slack and HubSpot, keeping the CRM as the single source of truth. For each vertical, I ran the agent in test mode for several weeks. I used Slack feedback controls to compare its decisions with reps’ manual decisions and refine the replies before enabling automated HubSpot follow-up sequences.',
     ],
     highlights: [
-      'The triage agent distinguishes qualified leads, recycling, nurturing, bots, and partnership inquiries.',
-      'Research, synthesis, and classification use different models based on complexity, latency budgets, and evaluation results.',
-      'Teams generate territories from prompts, customer profiles, or templates. A target account’s first login triggers a contact lookup.',
+      'RevOps can change product messaging and rep calendar links in a self-serve dashboard. These business rules live separately from orchestration code and data adapters.',
+      'I choose models for research, synthesis, and classification based on the task, latency, and evaluation results.',
+      'Reps build territories from prompts, customer profiles, or templates. A target account’s first login triggers a contact lookup.',
     ],
     stack: [
       tech(
@@ -362,7 +362,7 @@ export const projects: Project[] = [
     ],
     highlights: [
       'One schema-constrained model call classifies requirements. The server rejects unknown or duplicate IDs, missing excerpts, and uncovered requirements.',
-      'The HTTPS importer checks IPv4 and IPv6 destinations on each redirect and limits response size and time. DNS resolution still precedes the connection.',
+      'The HTTPS importer supports the Greenhouse API and checks each redirect. It unwraps embedded IPv4 addresses in RFC 6052 DNS64/NAT64 results and blocks the RFC 8215 local-use prefix. DNS resolution still precedes the connection.',
       'The Streamable HTTP server exposes project lookups, role comparison, and ChatGPT search and fetch tools with origin checks and bounded request bodies.',
     ],
     stack: [
@@ -470,15 +470,15 @@ export const projects: Project[] = [
     organization: 'Builder.io',
     featured: true,
     summary:
-      'First production MCP server giving AI clients typed tools to query models and custom components, search assets, generate and duplicate entries or A/B variations, and manage targeting.',
+      'I launched the first production server so AI clients could inspect Builder Space schemas and create or update CMS entries through the Builder API.',
     story: [
-      'Teams were copying Builder schemas, component metadata, and JSON into AI assistants by hand.',
-      'I built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP. It exposes Builder Space schemas, registered custom components, design metadata, digital assets, and content authoring operations — including creating, duplicating, targeting, and generating A/B variations — through typed Builder API contracts. A broader Builder.io engineering team owns and continues expanding the server today.',
+      'Teams were copying schemas and JSON into AI assistants by hand.',
+      'I built and launched v1 in TypeScript and Node.js over Streamable HTTP with OAuth 2.0. The first tools let clients inspect a Space’s schema and author CMS content through the Builder API. Builder’s core team now owns and expands the server.',
     ],
     highlights: [
-      'Exposes model schemas, page hierarchy, registered custom components, design tokens, and templates so AI clients generate layouts grounded in the Space’s real design system.',
-      'Covers asset search, two-step ID-first content search for large spaces, entry creation and duplication, A/B and targeting variations, scheduling, and reusable Symbols.',
-      'Took the server from initial design to production launch and public documentation before transitioning ongoing ownership and expansion to Builder’s core team.',
+      'The initial tools used typed contracts to read schemas and create or update content entries.',
+      'The current documentation also covers asset search, registered custom components, design tokens, and templates.',
+      'Today’s tools support duplicating entries, A/B variations, targeting, scheduling, and reusable Symbols.',
     ],
     stack: [
       tech(
@@ -493,10 +493,7 @@ export const projects: Project[] = [
         'Node.js',
         'Hosts the MCP server runtime bridging tool calls to Builder’s HTTP APIs.'
       ),
-      tech(
-        'OAuth',
-        'Uses OAuth 2.0 with dynamic client registration for Space-scoped client sessions.'
-      ),
+      tech('OAuth', 'Uses OAuth 2.0 for access to a Builder Space.'),
       tech(
         'Builder API',
         'Reads model schemas, assets, custom components, and design tokens, and mutates content entries, variations, and Symbols.'
@@ -523,15 +520,15 @@ export const projects: Project[] = [
       alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
     },
     summary:
-      'Self-serve course platform built from zero on React, TypeScript, Convex, and Builder CMS so customers and partners learn asynchronously and meet on checkpoints.',
+      'Self-serve courses for customers and partners, with a HubSpot CRM dashboard for onboarding progress and cross-sell opportunities.',
     story: [
-      'Customer Engineers were repeating the same platform walkthroughs on live onboarding calls with every new customer and partner.',
-      'I built Builder Academy from scratch on React, TypeScript, and Convex, using Builder.io as the CMS, so teams could learn asynchronously and meet with Customer Engineers on focused checkpoints instead — roughly cutting onboarding calls in half and giving the team bandwidth back for deeper work. Enablement and content teammates joined later, and a broader team maintains the platform today.',
+      'Customer Engineers were repeating the same walkthrough on every onboarding call.',
+      'I built Builder Academy from scratch with React, TypeScript, Convex, and Builder.io as the CMS. Self-serve lessons and focused checkpoints roughly cut live onboarding calls in half. A HubSpot CRM dashboard shows Customer Success how onboarding is going and flags interest in other products.',
     ],
     highlights: [
-      'Shifted customer and partner onboarding from repetitive walkthrough calls to self-serve lessons with targeted checkpoint reviews, freeing up Customer Engineering bandwidth.',
-      'Convex backs learner state and saved progress so customers and partners pick up courses where they left off, while Builder.io serves as the CMS for non-engineering curriculum updates.',
-      'Documented the application and content models cleanly for the team that took over maintenance and expansion.',
+      'Convex saves learner progress so people can pick up a course where they left off.',
+      'The HubSpot CRM dashboard tracks onboarding progress and flags learners exploring new product courses for Customer Success to follow up on potential cross-sells.',
+      'Enablement and content teammates joined later and could publish lessons without a deployment. I documented the application and content models for the team that now maintains them.',
     ],
     stack: [
       tech(
@@ -571,15 +568,15 @@ export const projects: Project[] = [
       alt: 'Crate’s record room landing page, with a vinyl record and the option to connect a Discogs collection.',
     },
     summary:
-      'DJ record room on TanStack Start, Convex, and Cloudflare Workers that syncs Discogs collections, resolves playable tracks, and embeds live playlists.',
+      'A record room for DJs to sync Discogs collections, play tracks, and build shareable sets through Crate’s MCP server.',
     story: [
       'I wanted to listen through my Discogs collection and put a DJ set in order.',
-      'I started Crate so DJs can sign in with Discogs, search their records, play tracks through YouTube, and share a playlist. The player on this site follows changes I make in Crate. I’m the main contributor, and another developer has contributed too. MCP support is planned.',
+      'I built Crate to search records, play tracks through YouTube, and share playlists. I curated “Paprika Selects” through Crate’s MCP server. I’m the main contributor. Another contributor has also committed to the repository.',
     ],
     highlights: [
-      'A custom ConvexCredentials provider binds each Discogs request token to a browser nonce. Access token secrets stay on the server.',
-      'Convex verifies YouTube matches in batches of up to 20 searches with quota backoff. Listeners reuse those matches.',
-      'Workers and Convex actions use my Discogs SDK. Playlists support private, unlisted, and public visibility with replaceable share links.',
+      'A custom ConvexCredentials provider binds each Discogs OAuth 1.0a request token to a browser nonce. A shared five-state progress card estimates time remaining from the live import rate.',
+      'On first play, the server caches the Discogs video or YouTube match across listeners to skip repeat API calls. I sampled MusicBrainz and found too few matches, so I reused Discogs video durations.',
+      'A Cloudflare Worker forwards stateless Streamable HTTP JSON-RPC 2.0 requests to a Convex HTTP action. Eight annotated read/write tools and the curate_set prompt operate within each owner’s collection.',
     ],
     stack: [
       tech(
@@ -600,7 +597,11 @@ export const projects: Project[] = [
       ),
       tech(
         'Cloudflare Workers',
-        'Hosts the Vite-bundled application at the edge.'
+        'Forwards /api/mcp to Convex. The endpoint caps bodies at 64 KB and allows 120 requests per minute per token. Excess requests return 429 with Retry-After.'
+      ),
+      tech(
+        'MCP',
+        'The server at https://cr8.audio/api/mcp enforces owner isolation and stores SHA-256 hashes of per-user personal access tokens with read and write scopes.'
       ),
       tech(
         'Discogs',
@@ -610,6 +611,10 @@ export const projects: Project[] = [
     links: [
       { label: 'cr8.audio', href: 'https://cr8.audio' },
       { label: 'Crate source', href: 'https://github.com/Cr8-audio/app' },
+      {
+        label: 'MCP server',
+        href: 'https://github.com/Cr8-audio/app/pull/181',
+      },
     ],
   },
   {
@@ -750,8 +755,7 @@ export const publicLinks = {
   calendar: 'https://calendar.agent-native.com/book/ahmed-2/chat-with-ahmed',
   github: 'https://github.com/paprikaf',
   linkedin: 'https://www.linkedin.com/in/ahmed-felfel-080895/',
-  // A playlist from my record collection, shared from Crate. The embed is
-  // live: renaming or reordering it in Crate updates it here.
-  recordsEmbed: 'https://cr8.audio/embed/44a77fe5-f03c-4409-a1d3-0c8ae0a1cbd1',
+  // Paprika Selects, curated from my record collection through Crate’s MCP server.
+  recordsEmbed: 'https://cr8.audio/embed/Y07X7dzMOobz',
   repo: 'https://github.com/paprikaf/site',
 };

@@ -1,6 +1,6 @@
 # Ahmed Felfel — published portfolio record
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-17
 
 This file contains the claims used by the public portfolio. It deliberately
 excludes private meeting notes, internal metrics, customer information, and
@@ -29,24 +29,24 @@ Earlier roles
 
 ### Builder Academy
 
-Ahmed built the self-serve course platform from scratch on React, TypeScript,
-and Convex, using Builder.io as the CMS, covering learner progress tracking and
-integrations. Moving customers and partners to asynchronous lessons with
-checkpoint reviews roughly cut live onboarding calls in half (self-reported)
-and freed up Customer Engineering bandwidth. Enablement and content teammates
-contributed later. A broader team maintains it.
+Ahmed built the self-serve course platform from scratch with React, TypeScript,
+Convex, and Builder.io as the CMS. He reports that self-serve lessons and
+focused checkpoints roughly cut live onboarding calls in half. A HubSpot CRM
+dashboard tracks onboarding progress and flags learners exploring new product
+courses so Customer Success can follow up on potential cross-sells.
+Enablement and content teammates contributed later. A broader team maintains it.
 
 Public source: https://academy.builder.io
 
 ### Builder CMS MCP Server
 
-Ahmed built and launched the first production version using TypeScript, Node.js,
-and the Builder API over Streamable HTTP with OAuth 2.0. Documented capabilities
-include inspecting model schemas and page hierarchy, searching digital assets,
-reading registered custom components, design tokens, and templates, creating or
-duplicating content entries and A/B or targeting variations, scheduling updates,
-and creating reusable Symbols. A broader Builder.io team owns and continues
-expanding the server today.
+Ahmed built and launched the first production version in TypeScript and Node.js
+over Streamable HTTP with OAuth 2.0. AI clients could inspect Builder Space
+schemas and create or update CMS entries through the Builder API.
+
+Builder’s core team now owns and expands the server. Today’s documentation also
+covers asset search, registered custom components, design tokens, templates,
+duplication, A/B variations, targeting, scheduling, and reusable Symbols.
 
 Public source: https://www.builder.io/c/docs/mcp-builder-server
 
@@ -61,8 +61,14 @@ uses it to research accounts, plan territories, and follow up with leads.
   Exa, Parallel AI, Clay, Similarweb, and Apollo.
 - A target account’s first login triggers a contact lookup. Reps can review
   active users and start an email sequence from the dashboard.
-- Reps reviewed the inbound agent’s decisions in Slack. Ahmed used that feedback
-  to tune lead triage and wording before automating follow-ups through HubSpot.
+- Reps weren’t using the standalone web app. Ahmed moved inbound triage to
+  Slack and HubSpot, keeping the CRM as the single source of truth.
+- He ran the agent in test mode for several weeks per vertical. Slack feedback
+  controls let him compare the agent’s decisions with reps’ manual decisions.
+  He adjusted qualification rules and replies before enabling automated
+  HubSpot follow-up sequences.
+- Ahmed built a self-serve dashboard so RevOps can update product messaging and
+  rep calendar links independently of orchestration code and data adapters.
 - Ahmed uses TypeScript and chooses models by task, latency, and test results.
 
 Ahmed reports this work himself. He makes no claims about revenue, lead
@@ -91,8 +97,10 @@ Public contribution records:
 
 Ahmed built a stateless TypeScript MCP server for searching his published work.
 The role comparison checks quoted requirements against the job description and
-claim IDs against the approved record. The import tool checks each URL and
-redirect before fetching a public HTTPS job posting.
+claim IDs against the approved record. The HTTPS importer supports the
+Greenhouse API and checks addresses at each redirect. It unwraps IPv4
+addresses embedded in RFC 6052 DNS64/NAT64 IPv6 results and blocks the
+RFC 8215 local-use prefix. DNS validation precedes the connection.
 
 Public sources:
 
@@ -103,8 +111,10 @@ Public sources:
 ### 3P Packaging Platform
 
 Ahmed built a bilingual bottle and cap configurator with TanStack Start, React,
-TypeScript, and Three.js on Cloudflare Workers. He also built the factory’s
-maintenance and production app with Convex.
+TypeScript, and Three.js on Cloudflare Workers. Build-time Zod spec checks
+verify bottle and cap dimensions. Content-hashed hydration scripts allow a
+strict Content Security Policy (CSP). Ahmed built a separate Convex app for
+factory maintenance and production.
 
 Public site: https://3p-packaging.tn
 
@@ -118,9 +128,13 @@ Public source: https://paprikaf.com/work?project=numedia
 
 ### Nomad
 
-Ahmed is building a travel log that maps stays and estimates days toward visa
-and tax residency limits. The Agent Native app and its agent use the same
-trip history. The estimates are for information only.
+Ahmed is building a travel log on Agent Native. A pure calendar engine
+estimates visa and tax days, including Schengen 90/180 and 183-day thresholds.
+The map and agent share one ledger. Drizzle uses per-owner `stayOwnerLocks`
+to serialize concurrent edits. Signed, read-only requests let Agent Native Mail
+find travel records without giving Nomad Gmail credentials. The owner confirms
+each import. Estimates are informational only. Consult a qualified professional
+for legal or tax advice.
 
 Public sources:
 
@@ -129,21 +143,39 @@ Public sources:
 
 ### Crate — Building
 
-Ahmed started Crate, a record library for DJs. Users sign in with Discogs,
-search their collection, play tracks through YouTube, and share or embed
-playlists. Another developer has also contributed. MCP support is planned.
+Ahmed started Crate, a record library for DJs who sync Discogs collections,
+play tracks through YouTube, and share or embed playlists. He is the main
+contributor. Another contributor has also committed to the repository.
+
+- A custom `ConvexCredentials` provider binds the Discogs OAuth 1.0a request
+  token to a browser nonce. A shared five-state import card estimates time
+  remaining from the current pace.
+- On first play, the server caches Discogs video or YouTube matches across
+  listeners, avoiding repeat API calls. Ahmed sampled MusicBrainz, found low
+  coverage, and reused Discogs video durations.
+- Crate shipped a stateless MCP server at https://cr8.audio/api/mcp. A
+  Cloudflare Worker forwards Streamable HTTP JSON-RPC 2.0 requests to a
+  Convex HTTP action. Eight annotated read/write tools and the `curate_set`
+  prompt operate within each owner’s collection.
+- Crate stores per-user personal access tokens as SHA-256 hashes with `read`
+  and `write` scopes. Requests have a 64 KB body cap and a limit of 120 per
+  minute per token. Excess requests return 429 with `Retry-After`.
+- Ahmed curated “Paprika Selects” from his record collection through the
+  MCP server. The homepage plays the live embed.
 
 Public sources:
 
 - https://cr8.audio
 - https://github.com/Cr8-audio/app
+- https://github.com/Cr8-audio/app/pull/181
+- https://cr8.audio/embed/Y07X7dzMOobz
 
 ### @cr8.audio/discogs-sdk — Creator and maintainer
 
-Published v3 TypeScript client for the Discogs API with OAuth 1.0a, search,
-collection, and identity support, separating Node-only OAuth callbacks from the
-Cloudflare Workers-compatible package root with rate-limit helpers and CI bundle
-checks.
+Ahmed maintains the zero-dependency v3 TypeScript client for the Discogs API.
+It supports OAuth 1.0a, search, collections, and identity. Node-only callbacks
+sit outside the Cloudflare Workers-compatible root. The SDK includes rate-limit
+helpers, CI bundle checks, and npm provenance publishing.
 
 Public sources:
 
@@ -152,19 +184,31 @@ Public sources:
 
 ### Galite — Now building (alpha)
 
-Ahmed is building a Mac app that turns notes and AI sessions into a work
-profile. Authorized AI clients can query it through MCP.
+Ahmed is building a Mac app that automatically imports selected notes and AI
+sessions into a private work profile. Owners control cleanup and sharing through
+OAuth-scoped MCP. Galite captures owner turns verbatim, blocks invented numbers,
+drops pasted third-party text, and turns conflicts into questions for the owner.
+A pure function flags junk facts without changing the record. Only an explicit
+Remove action deletes a flagged fact.
 
 Public site: https://galite.ai/
 
 ## Engineering practices
 
-- Tests a first version against a specific user task.
-- Maps data flows and plans for failures between services.
-- Builds accessible components and shared design systems.
-- Designs APIs and data models with explicit access rules.
-- Tests AI agents against reviewed decisions and selects when to use MCP.
-- Automates deployments and sets up logging and recovery procedures.
+- **Product scope** — Test focused first versions against real user tasks and
+  cut features that obscure the core path.
+- **System architecture** — Define service boundaries, data flows, and failure
+  modes around latency, cost, and security constraints.
+- **Frontend systems** — Build accessible React interfaces and shared design
+  system components that stay legible as workflows grow.
+- **Backend & auth** — Model relational and reactive schemas with ownership
+  rules, input bounds, and explicit authorization boundaries.
+- **AI & MCP engineering** — Route models by task and latency, constrain outputs
+  with schemas, require human review, and use MCP for structured tool access.
+- **Operations & delivery** — Automate builds, contract tests, encrypted backups,
+  and recovery procedures so releases stay reversible and failures diagnosable.
+
+Public sources: https://paprikaf.com/#expertise and https://paprikaf.com/resume
 
 ## Background
 

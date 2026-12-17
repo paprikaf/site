@@ -6,7 +6,7 @@ Build tools that let product teams connect their existing software to AI assista
 
 What you’ll do
 - Ship TypeScript APIs and a React interface for configuring and testing integrations.
-- Build tools for AI agents, with clear contracts, useful errors and evaluation cases grounded in real user tasks.
+- Build tools for AI agents, with clear contracts, useful errors, and evaluation cases grounded in real user tasks.
 - Trace failed requests across third-party APIs and make retries and recovery predictable.
 
 What you’ll bring

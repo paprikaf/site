@@ -44,6 +44,15 @@
 .resume-project + .resume-project {
   margin-top: 1.3rem;
 }
+.resume-page .tech-stack__item svg {
+  display: none;
+}
+.resume-project h3 a {
+  text-decoration-color: transparent;
+}
+.resume-project h3 a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
 .resume-project h3 svg {
   display: inline;
   color: var(--muted);

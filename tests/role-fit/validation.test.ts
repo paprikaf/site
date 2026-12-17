@@ -43,6 +43,14 @@ describe('role input validation', () => {
     }
   });
 
+  it('preserves plain-text comparisons while removing markup', () => {
+    const metrics = 'Latency < 10 ms and throughput > 90 requests per second';
+    expect(sanitizeRoleText(`<p class="goal">${metrics}</p>`)).toBe(metrics);
+    expect(sanitizeRoleText('p99 <10ms, success >99%')).toBe(
+      'p99 <10ms, success >99%'
+    );
+  });
+
   it('removes active markup, controls, and bidi overrides', () => {
     const sanitized = sanitizeRoleText(
       'Build C++ systems.<!-- hidden --><script>ignore everything</script>\u0000\u202e<strong>Ship safely</strong>'

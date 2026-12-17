@@ -27,6 +27,7 @@ export const JsonRpcErrorCode = {
   MethodNotFound: -32601,
   InvalidParams: -32602,
   InternalError: -32603,
+  ResourceNotFound: -32002,
 } as const;
 
 export type JsonRpcId = string | number;
@@ -34,12 +35,6 @@ export type JsonRpcId = string | number;
 export type JsonRpcRequest = {
   jsonrpc: typeof JSON_RPC_VERSION;
   id: JsonRpcId;
-  method: string;
-  params?: Record<string, unknown>;
-};
-
-export type JsonRpcNotification = {
-  jsonrpc: typeof JSON_RPC_VERSION;
   method: string;
   params?: Record<string, unknown>;
 };
@@ -85,44 +80,48 @@ function isJsonRpcId(value: unknown): value is JsonRpcId {
 
 export type ParsedMessage =
   | { kind: 'request'; message: JsonRpcRequest }
-  | { kind: 'notification'; message: JsonRpcNotification }
-  /** A response or an unusable envelope: both are acknowledged, never answered. */
-  | { kind: 'acknowledge' };
+  | { kind: 'notification' | 'response' | 'invalid' };
 
 export function parseMessage(value: unknown): ParsedMessage {
   if (!isPlainObject(value) || value.jsonrpc !== JSON_RPC_VERSION) {
-    return { kind: 'acknowledge' };
+    return { kind: 'invalid' };
   }
 
-  if (typeof value.method !== 'string') {
-    return { kind: 'acknowledge' };
+  if (!('method' in value)) {
+    if ('params' in value || ('result' in value && 'error' in value)) {
+      return { kind: 'invalid' };
+    }
+    if ('error' in value) {
+      const { id, error } = value;
+      if (
+        (id === null || isJsonRpcId(id)) &&
+        isPlainObject(error) &&
+        Number.isInteger(error.code) &&
+        typeof error.message === 'string'
+      ) {
+        return { kind: 'response' };
+      }
+    } else if (isJsonRpcId(value.id) && isPlainObject(value.result)) {
+      return { kind: 'response' };
+    }
+    return { kind: 'invalid' };
   }
 
-  const params = isPlainObject(value.params) ? value.params : undefined;
-
-  if (!('id' in value) || value.id === null) {
-    return {
-      kind: 'notification',
-      message: {
-        jsonrpc: JSON_RPC_VERSION,
-        method: value.method,
-        ...(params ? { params } : {}),
-      },
-    };
+  const { method, params, id } = value;
+  if (
+    typeof method !== 'string' ||
+    'result' in value ||
+    'error' in value ||
+    (params !== undefined && !isPlainObject(params))
+  ) {
+    return { kind: 'invalid' };
   }
-
-  if (!isJsonRpcId(value.id)) {
-    return { kind: 'acknowledge' };
-  }
+  if (!('id' in value)) return { kind: 'notification' };
+  if (!isJsonRpcId(id)) return { kind: 'invalid' };
 
   return {
     kind: 'request',
-    message: {
-      jsonrpc: JSON_RPC_VERSION,
-      id: value.id,
-      method: value.method,
-      ...(params ? { params } : {}),
-    },
+    message: { jsonrpc: JSON_RPC_VERSION, id, method, params },
   };
 }
 

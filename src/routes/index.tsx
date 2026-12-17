@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { ChevronRight } from 'lucide-react';
 
 import { ExperienceList } from '@/components/ExperienceList';
-import { TechIcon } from '@/components/TechIcons';
 import { expertise, projects, publicLinks } from '@/data/portfolio';
 import { AgentAccess } from '@/features/agent-access/AgentAccess';
 import { RoleFit } from '@/features/role-fit/RoleFit';
@@ -37,7 +37,7 @@ function SelectedWork() {
             data-project-id={id}
           >
             <div className="mat featured-mat" aria-hidden="true">
-              <div className="shot-frame">
+              <div className="shot-frame" data-crop={id === 'crate'}>
                 {image ? (
                   <img
                     className="shot"
@@ -49,17 +49,18 @@ function SelectedWork() {
                     decoding="async"
                   />
                 ) : (
-                  <div className="protocol-tile">
-                    <TechIcon id="mcp" />
-                    <code>tools/call</code>
-                  </div>
+                  <code className="protocol-tile">{`"builder-cms": {
+  "url": "…/mcp/publish",
+  "transport": "http"
+}`}</code>
                 )}
               </div>
             </div>
             <div className="featured-copy">
               <h3>{id === '3p' ? shortTitle : title}</h3>
               <p className="project-meta">
-                {ownership} · {organization}
+                <span>{ownership}</span>
+                <span>{organization}</span>
               </p>
               <p className="featured-summary">{summary}</p>
             </div>
@@ -108,7 +109,10 @@ function IndexComponent() {
         <h2 id="experience-title">Experience</h2>
         <ExperienceList />
         <details className="expertise" id="expertise">
-          <summary>How I work</summary>
+          <summary>
+            <ChevronRight aria-hidden="true" />
+            How I work
+          </summary>
           <dl>
             {expertise.map(({ title, description }) => (
               <div key={title}>
@@ -126,19 +130,21 @@ function IndexComponent() {
       >
         <h2 id="records-title">Listening</h2>
         <p className="listening-intro">
-          A live playlist from my vinyl collection on{' '}
-          <a href="https://cr8.audio">Crate</a>.{' '}
+          I curated “Paprika Selects” from my record collection through{' '}
           <Link to="/work" search={{ project: 'crate' }}>
-            Inspect Crate →
+            Crate’s MCP server
           </Link>
+          .
         </p>
-        <iframe
-          className="record-player"
-          src={publicLinks.recordsEmbed}
-          title="Ahmed’s playlist on Crate"
-          loading="lazy"
-          allow="autoplay; encrypted-media; picture-in-picture"
-        />
+        <div className="mat">
+          <iframe
+            className="record-player"
+            src={publicLinks.recordsEmbed}
+            title="Paprika Selects on Crate"
+            loading="lazy"
+            allow="autoplay; encrypted-media; picture-in-picture"
+          />
+        </div>
       </section>
       <AgentAccess />
     </div>

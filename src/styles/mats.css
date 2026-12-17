@@ -1,38 +1,9 @@
-[data-project-id='3p'] {
-  --project-brand: #1f5132;
-}
-[data-project-id='crate'] {
-  --project-brand: #3b38d6;
-}
-[data-project-id='numedia'] {
-  --project-brand: #b91c1c;
-}
-[data-project-id='galite'] {
-  --project-brand: #0f766e;
-}
-:is(
-  [data-project-id='mcp'],
-  [data-project-id='academy'],
-  [data-project-id='operational-ai']
-) {
-  --project-brand: #1d4ed8;
-}
-[data-project-id='nomad'] {
-  --project-brand: #047857;
-}
-
 .mat {
   display: block;
   width: 100%;
   padding: var(--mat-pad);
   border-radius: var(--mat-radius);
   background: var(--mat);
-  --project-mat: color-mix(
-    in oklch,
-    var(--project-brand) var(--tint),
-    var(--mat)
-  );
-  background-color: var(--project-mat, var(--mat));
   box-shadow: 0 1px 0 oklch(0 0 0 / 0.04);
 }
 .shot-frame,
@@ -52,6 +23,14 @@
   display: block;
   width: 100%;
   height: auto;
+}
+.shot-frame[data-crop='true'] .shot {
+  /* 800 × 500 detail starting at (800, 210) in the original 1600 × 1000 capture. */
+  position: absolute;
+  width: 200%;
+  max-width: none;
+  left: -100%;
+  top: -42%;
 }
 [data-theme='dark'] [data-project-id]:not([data-project-id='nomad']) .shot {
   filter: brightness(0.9);

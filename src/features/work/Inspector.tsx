@@ -1,46 +1,26 @@
 import { useId, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 
-export function Crossfade({
-  id,
-  settle = false,
-  children,
-}: {
-  id: string;
-  settle?: boolean;
-  children: ReactNode;
-}) {
+function Crossfade({ id, children }: { id: string; children: ReactNode }) {
   return (
     <div className="work-crossfade">
       <AnimatePresence initial={false}>
-        <FadeLayer key={id} settle={settle}>
-          {children}
-        </FadeLayer>
+        <FadeLayer key={id}>{children}</FadeLayer>
       </AnimatePresence>
     </div>
   );
 }
 
-function FadeLayer({
-  settle,
-  children,
-}: {
-  settle: boolean;
-  children: ReactNode;
-}) {
+function FadeLayer({ children }: { children: ReactNode }) {
   const present = useIsPresent();
   return (
     <motion.div
       inert={!present}
       className="work-layer"
-      initial={settle ? { opacity: 0, scale: 0.992 } : { opacity: 0 }}
-      animate={settle ? { opacity: 1, scale: 1 } : { opacity: 1 }}
+      initial={{ opacity: 0, scale: 0.992 }}
+      animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
-      transition={
-        settle
-          ? { duration: 0.2, ease: [0.2, 0, 0, 1] }
-          : { duration: 0.16, ease: 'easeOut' }
-      }
+      transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
     >
       {children}
     </motion.div>
@@ -56,6 +36,14 @@ export function Inspector({
 }) {
   const [active, setActive] = useState(0);
   const id = useId();
+
+  function select(index: number, focus = false) {
+    setActive(index);
+    const el = document.getElementById(`${id}-tab-${index}`);
+    if (focus) el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
   return (
     <div className="work-inspector">
       <div className="artifact-tabs" role="tablist" aria-label={label}>
@@ -68,7 +56,7 @@ export function Inspector({
             aria-selected={active === index}
             tabIndex={active === index ? 0 : -1}
             aria-controls={id}
-            onClick={() => setActive(index)}
+            onClick={() => select(index)}
             onKeyDown={(event) => {
               const next = new Map([
                 ['ArrowLeft', (index + tabs.length - 1) % tabs.length],
@@ -78,8 +66,7 @@ export function Inspector({
               ]).get(event.key);
               if (next === undefined) return;
               event.preventDefault();
-              setActive(next);
-              document.getElementById(`${id}-tab-${next}`)?.focus();
+              select(next, true);
             }}
           >
             {tab.label}
@@ -100,9 +87,7 @@ export function Inspector({
         aria-labelledby={`${id}-tab-${active}`}
         tabIndex={0}
       >
-        <Crossfade id={tabs[active].label} settle>
-          {tabs[active].content}
-        </Crossfade>
+        <Crossfade id={tabs[active].label}>{tabs[active].content}</Crossfade>
       </div>
     </div>
   );
