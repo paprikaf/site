@@ -16,9 +16,10 @@ Explore all 11 projects at https://paprikaf.com/work
   research, territory planning, and inbound lead triage. He compared decisions with
   reps’ feedback in Slack before automating follow-ups through HubSpot.
   https://paprikaf.com/work?project=operational-ai
-- Builder Academy — Ahmed built the learning platform on React, TypeScript,
-  and Convex with Builder.io as the CMS, covering progress tracking and
-  integrations. A broader team maintains it today.
+- Builder Academy — Ahmed built the self-serve learning platform on React,
+  TypeScript, and Convex with Builder.io as the CMS, replacing repetitive intro
+  walkthroughs with asynchronous lessons and checkpoint calls (roughly halving
+  client onboarding meetings). A broader team maintains it today.
   https://academy.builder.io
 - Builder CMS MCP Server — Ahmed built and launched the first production
   version over Streamable HTTP with OAuth 2.0. Documented capabilities span

@@ -41,7 +41,7 @@
       "projectId": "academy",
       "title": "Builder Academy",
       "organization": "Builder.io",
-      "claim": "Ahmed built Builder Academy on React, TypeScript, and Convex with Builder.io as the CMS, covering learner progress tracking and platform integrations.",
+      "claim": "Ahmed built Builder Academy on React, TypeScript, and Convex with Builder.io as the CMS, moving onboarding to self-serve lessons and checkpoint reviews and roughly halving live client onboarding calls.",
       "ownership": "built",
       "capabilities": [
         "product-engineering",
@@ -67,9 +67,11 @@
           "provenance": "public-artifact"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Onboarding call reduction is Ahmed’s self-reported team impact."
+      ],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "builder-mcp-initial-production",

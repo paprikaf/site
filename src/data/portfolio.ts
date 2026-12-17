@@ -523,15 +523,15 @@ export const projects: Project[] = [
       alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
     },
     summary:
-      'Course platform built from zero on React, TypeScript, Convex, and Builder CMS for Builder.io learners, including progress tracking and integrations.',
+      'Self-serve course platform built from zero on React, TypeScript, Convex, and Builder CMS so customers and partners learn asynchronously and meet on checkpoints.',
     story: [
-      'Builder customers and partners needed a way to learn the platform at their own pace.',
-      'I built Builder Academy from scratch on React, TypeScript, and Convex, using Builder.io as the CMS, and owned the initial application engineering from learner progress tracking to platform integrations. Enablement and content teammates joined later. A broader team maintains the platform today.',
+      'Customer Engineers were repeating the same platform walkthroughs on live onboarding calls with every new customer and partner.',
+      'I built Builder Academy from scratch on React, TypeScript, and Convex, using Builder.io as the CMS, so teams could learn asynchronously and meet with Customer Engineers on focused checkpoints instead — roughly cutting onboarding calls in half and giving the team bandwidth back for deeper work. Enablement and content teammates joined later, and a broader team maintains the platform today.',
     ],
     highlights: [
-      'Convex backs learner state and saved progress so customers and partners can pick up courses where they left off.',
-      'Builder.io acts as the CMS so enablement and content teams can update the curriculum without an application deployment.',
-      'I documented the application and its content models for the team taking over maintenance.',
+      'Shifted customer and partner onboarding from repetitive walkthrough calls to self-serve lessons with targeted checkpoint reviews, freeing up Customer Engineering bandwidth.',
+      'Convex backs learner state and saved progress so customers and partners pick up courses where they left off, while Builder.io serves as the CMS for non-engineering curriculum updates.',
+      'Documented the application and content models cleanly for the team that took over maintenance and expansion.',
     ],
     stack: [
       tech(

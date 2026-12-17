@@ -145,6 +145,10 @@ export function ScreenshotInspector({ project }: { project: Product }) {
             title="From the first lesson to team ownership"
             steps={[
               [
+                'Workflow shift',
+                'Moved onboarding from repetitive live walkthroughs to self-serve lessons with focused checkpoint calls — roughly cutting client onboarding meetings in half and freeing team bandwidth.',
+              ],
+              [
                 'Application',
                 'I built the React and TypeScript course catalog, lesson navigation, and Convex-backed progress tracking so learners could return to a course.',
               ],

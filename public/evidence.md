@@ -29,9 +29,12 @@ Earlier roles
 
 ### Builder Academy
 
-Ahmed built the course platform from scratch on React, TypeScript, and Convex,
-using Builder.io as the CMS, covering learner progress tracking and integrations.
-Enablement and content teammates contributed later. A broader team maintains it.
+Ahmed built the self-serve course platform from scratch on React, TypeScript,
+and Convex, using Builder.io as the CMS, covering learner progress tracking and
+integrations. Moving customers and partners to asynchronous lessons with
+checkpoint reviews roughly cut live onboarding calls in half (self-reported)
+and freed up Customer Engineering bandwidth. Enablement and content teammates
+contributed later. A broader team maintains it.
 
 Public source: https://academy.builder.io
 
