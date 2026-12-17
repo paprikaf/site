@@ -6,7 +6,8 @@
  * is room for them.
  */
 
-export const MCP_ENDPOINT = 'https://paprikaf.com/api/mcp';
+export const MCP_PATH = '/api/mcp';
+export const MCP_ENDPOINT = `https://paprikaf.com${MCP_PATH}`;
 export const MCP_SETUP_URL =
   'https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md#connect';
 
@@ -31,13 +32,13 @@ export const AGENT_WAYS: AgentWay[] = [
     // Works in any assistant that can open a page, with nothing to install.
     id: 'prompt',
     label: 'Prompt',
-    text: 'Read paprikaf.com/llms.txt and tell me what Ahmed has built',
+    text: 'Summarize paprikaf.com/llms.txt',
   },
   {
     // Claude Code's default scope is the current project only; -s user makes
     // the server available everywhere.
     id: 'cli',
-    label: 'CLI',
+    label: 'Claude Code',
     text: `claude mcp add -s user -t http paprikaf ${MCP_ENDPOINT}`,
   },
   {
@@ -50,7 +51,10 @@ export const AGENT_WAYS: AgentWay[] = [
     id: 'mcp',
     label: 'MCP',
     text: MCP_ENDPOINT,
-    note: { label: 'Claude & ChatGPT setup', href: MCP_SETUP_URL },
+    note: {
+      label: 'Client setup (Claude, ChatGPT, Codex, Cursor)',
+      href: MCP_SETUP_URL,
+    },
   },
 ];
 

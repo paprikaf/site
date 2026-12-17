@@ -1,6 +1,6 @@
 {
-  "version": "2026-10-26.1",
-  "reviewedAt": "2026-10-26",
+  "version": "2026-12-17.3",
+  "reviewedAt": "2026-12-17",
   "claims": [
     {
       "id": "builder-academy-built",
@@ -19,7 +19,7 @@
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=academy",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -41,19 +41,26 @@
       "projectId": "academy",
       "title": "Builder Academy",
       "organization": "Builder.io",
-      "claim": "Ahmed's application-engineering work on Builder Academy included learner progress and integrations.",
+      "claim": "Ahmed built Builder Academy with React, TypeScript, Convex, and Builder.io as the CMS. Self-serve lessons and focused checkpoints roughly cut live onboarding calls in half. A HubSpot CRM dashboard tracks onboarding progress and flags learners exploring new product courses for Customer Success to assess cross-sells.",
       "ownership": "built",
       "capabilities": [
         "product-engineering",
         "integrations",
-        "learning-products"
+        "learning-products",
+        "react",
+        "typescript",
+        "convex",
+        "builder-cms",
+        "hubspot",
+        "crm-integrations",
+        "customer-success"
       ],
       "status": "shipped",
       "sources": [
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=academy",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -63,24 +70,38 @@
           "provenance": "public-artifact"
         }
       ],
-      "caveats": [],
+      "caveats": [
+        "Onboarding call reduction is Ahmed’s self-reported team impact."
+      ],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "builder-mcp-initial-production",
       "projectId": "mcp",
       "title": "Builder CMS MCP Server",
       "organization": "Builder.io",
-      "claim": "Ahmed built and launched the first production implementation of Builder's CMS MCP server.",
+      "claim": "Ahmed built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP with OAuth 2.0 and dynamic client registration. It let AI clients inspect Space schemas and create or update CMS entries through the Builder API.",
       "ownership": "built",
-      "capabilities": ["mcp", "agent-tooling", "content-apis", "zero-to-one"],
+      "capabilities": [
+        "mcp",
+        "streamable-http",
+        "oauth",
+        "typescript",
+        "nodejs",
+        "builder-api",
+        "schema-discovery",
+        "cms-authoring",
+        "agent-tooling",
+        "prototype-to-production",
+        "zero-to-one"
+      ],
       "status": "shipped",
       "sources": [
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=mcp",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -90,31 +111,39 @@
           "provenance": "public-artifact"
         }
       ],
-      "caveats": ["A broader team owns the product now."],
+      "caveats": [
+        "Builder’s core team now owns and expands the server. The broader documented capabilities include asset search, custom components, design tokens, A/B variations, targeting, and Symbols. Attribute only the initial launch to Ahmed."
+      ],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "builder-internal-ai-gtm",
       "projectId": "operational-ai",
-      "title": "AI GTM platform",
+      "title": "Internal AI GTM Platform",
       "organization": "Builder.io",
-      "claim": "Ahmed built Builder.io's internal AI GTM platform from scratch. All sales reps use it daily; SDRs and marketing also use it to research accounts, find leads, prioritize work, and act on findings.",
+      "claim": "Ahmed built Builder.io’s internal AI GTM platform. Sales and marketing teams use it to research accounts, plan territories, and follow up with leads.",
       "ownership": "current-work",
       "capabilities": [
         "applied-ai",
+        "multi-model-llms",
+        "typescript",
+        "hubspot",
+        "slack",
+        "exa",
+        "clay",
+        "apollo",
         "gtm",
         "zero-to-one",
-        "product-engineering",
         "sales-enablement",
         "live-testing"
       ],
       "status": "current",
       "sources": [
         {
-          "id": "ahmed-public-resume",
-          "label": "Ahmed's public résumé",
-          "url": "https://paprikaf.com/resume",
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=operational-ai",
           "provenance": "ahmed-published-claim"
         }
       ],
@@ -122,7 +151,7 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "builder-gtm-territory-generation",
@@ -159,7 +188,7 @@
       "projectId": "operational-ai",
       "title": "HubSpot + product analytics",
       "organization": "Builder.io",
-      "claim": "Ahmed connected HubSpot and product data so teams can refine ICP criteria with an agent. Signals include Builder platform engagement, credit consumption, and connected codebases; a GitHub organization URL is one example of an enterprise-intent signal.",
+      "claim": "Ahmed connected HubSpot and product data so teams can refine ICP criteria with multi-model agent workflows. Signals include Builder platform engagement and product usage patterns.",
       "ownership": "built",
       "capabilities": [
         "gtm",
@@ -247,16 +276,18 @@
       "reviewedAt": "2026-10-26"
     },
     {
-      "id": "builder-dobby-inbound-triage",
+      "id": "builder-inbound-triage-agent",
       "projectId": "operational-ai",
-      "title": "Dobby — automated inbound agent",
+      "title": "Automated inbound triage agent",
       "organization": "Builder.io",
-      "claim": "Ahmed built Dobby, an inbound agent within Builder's GTM platform that operates in Slack, enriches incoming leads, and triages them for qualification, recycling, nurturing, bot filtering, or partnerships.",
+      "claim": "When reps didn’t use the standalone web app, Ahmed moved inbound triage into Slack and HubSpot, keeping the CRM as the single source of truth. The agent enriches leads and proposes qualification, recycling, nurturing, bot filtering, or partner routing.",
       "ownership": "built",
       "capabilities": [
         "gtm",
         "applied-ai",
         "slack",
+        "hubspot",
+        "crm-integrations",
         "inbound",
         "lead-qualification",
         "enrichment"
@@ -264,35 +295,11 @@
       "status": "current",
       "sources": [
         {
-          "id": "ahmed-public-resume",
-          "label": "Ahmed's public résumé",
-          "url": "https://paprikaf.com/resume",
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=operational-ai",
           "provenance": "ahmed-published-claim"
-        }
-      ],
-      "caveats": [
-        "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
-      ],
-      "public": true,
-      "reviewedAt": "2026-10-26"
-    },
-    {
-      "id": "builder-dobby-hubspot-sequences",
-      "projectId": "operational-ai",
-      "title": "Dobby — automated HubSpot follow-up",
-      "organization": "Builder.io",
-      "claim": "After extensive tuning of its triage and wording, Dobby automatically sends the appropriate emails through HubSpot sequences.",
-      "ownership": "built",
-      "capabilities": [
-        "gtm",
-        "hubspot",
-        "inbound",
-        "email-sequencing",
-        "agent-tuning",
-        "automation"
-      ],
-      "status": "current",
-      "sources": [
+        },
         {
           "id": "ahmed-public-resume",
           "label": "Ahmed's public résumé",
@@ -304,19 +311,95 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "builder-inbound-hubspot-sequences",
+      "projectId": "operational-ai",
+      "title": "Automated HubSpot sequence follow-up",
+      "organization": "Builder.io",
+      "claim": "Ahmed ran the agent in test mode for several weeks per vertical, comparing agent decisions against manual rep decisions via Slack feedback controls before automating HubSpot follow-ups. He used corrections to refine qualification rules and draft replies before enabling sequences.",
+      "ownership": "built",
+      "capabilities": [
+        "gtm",
+        "hubspot",
+        "slack",
+        "inbound",
+        "email-sequencing",
+        "agent-tuning",
+        "automation",
+        "human-review",
+        "evaluation-loops",
+        "live-testing"
+      ],
+      "status": "current",
+      "sources": [
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=operational-ai",
+          "provenance": "ahmed-published-claim"
+        },
+        {
+          "id": "ahmed-public-resume",
+          "label": "Ahmed's public résumé",
+          "url": "https://paprikaf.com/resume",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "builder-inbound-ops-dashboard",
+      "projectId": "operational-ai",
+      "title": "RevOps configuration dashboard",
+      "organization": "Builder.io",
+      "claim": "Ahmed built a self-serve dashboard so RevOps can update product messaging and rep calendar links independently of the orchestration code and data adapters.",
+      "ownership": "built",
+      "capabilities": [
+        "gtm",
+        "revops",
+        "self-service",
+        "business-rules",
+        "system-architecture",
+        "internal-tools"
+      ],
+      "status": "current",
+      "sources": [
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=operational-ai",
+          "provenance": "ahmed-published-claim"
+        },
+        {
+          "id": "ahmed-public-resume",
+          "label": "Ahmed's public résumé",
+          "url": "https://paprikaf.com/resume",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "builder-gtm-ai-assisted-delivery",
       "projectId": "operational-ai",
       "title": "AI-assisted GTM engineering",
       "organization": "Builder.io",
-      "claim": "Ahmed uses Claude Code and Cursor daily to build and iterate on internal GTM tools.",
+      "claim": "Ahmed builds multi-model agent workflows (selecting different models across tasks, latency, and evaluation needs) and uses AI coding assistants daily to build and iterate on internal GTM tools.",
       "ownership": "current-work",
       "capabilities": [
         "gtm",
-        "claude-code",
-        "cursor",
+        "multi-model-llms",
+        "evaluation-loops",
         "ai-assisted-development"
       ],
       "status": "current",
@@ -339,16 +422,23 @@
       "projectId": "agent-native",
       "title": "Agent Native",
       "organization": "Open source",
-      "claim": "Ahmed has contributed to Builder’s Agent Native across approval flows, meeting capture and history, OAuth URL detection, and org role controls.",
+      "claim": "Ahmed has six merged contributions to Builder’s Agent Native covering organization role controls and member search, OAuth URL detection, approval UI, meeting capture and history, and Nomad documentation.",
       "ownership": "contributor",
       "capabilities": [
         "agent-tooling",
         "approval-flows",
+        "oauth",
         "open-source",
         "product-engineering"
       ],
       "status": "shipped",
       "sources": [
+        {
+          "id": "agent-native-pr-4506",
+          "label": "Agent Native PR #4506 · Nomad documentation",
+          "url": "https://github.com/BuilderIO/agent-native/pull/4506",
+          "provenance": "public-contribution-record"
+        },
         {
           "id": "agent-native-pr-4409",
           "label": "Agent Native PR #4409 · org role controls + member search",
@@ -382,23 +472,28 @@
       ],
       "caveats": [
         "Ahmed is a contributor, not the project's creator or maintainer.",
+        "PR #4409 updates organization role UI and member search, not backend authorization.",
         "Nomad is a separate project built on Agent Native; see the Nomad claim."
       ],
       "public": true,
-      "reviewedAt": "2026-09-15"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "nomad-building",
       "projectId": "nomad",
       "title": "Nomad",
       "organization": "Open source",
-      "claim": "Ahmed is building Nomad for people who live across borders — travel history against visa and tax-day clocks (including Schengen 90/180 and 183-day thresholds), with an agent on the same record. Built on Agent Native. Not legal or tax advice.",
+      "claim": "Ahmed is building Nomad on Agent Native. A pure calendar engine estimates visa and tax days, including Schengen 90/180 and 183-day thresholds. Drizzle stayOwnerLocks serialize edits per owner. Signed, read-only imports from Agent Native Mail require owner confirmation and keep Gmail credentials out of Nomad.",
       "ownership": "creator",
       "capabilities": [
         "agent-tooling",
         "product-engineering",
         "open-source",
-        "zero-to-one"
+        "zero-to-one",
+        "drizzle",
+        "concurrency",
+        "calendar-arithmetic",
+        "signed-requests"
       ],
       "status": "current",
       "sources": [
@@ -420,21 +515,24 @@
         "Ahmed is building Nomad; do not claim shipped product metrics."
       ],
       "public": true,
-      "reviewedAt": "2026-09-15"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "crate-building",
       "projectId": "crate",
       "title": "Crate",
       "organization": "Independent",
-      "claim": "Ahmed started and is building Crate, a record room for DJs: sign in with Discogs, then search your collection, play tracks through YouTube, and build playlists you can share by link or embed on another site. It is live at cr8.audio and is moving toward an MCP server so the same tools work from any AI client.",
+      "claim": "Ahmed started Crate, a DJ record room on Convex and Cloudflare Workers. DJs sync Discogs collections, play tracks through YouTube, and embed playlists. Ahmed curated “Paprika Selects” from his records through Crate’s shipped MCP server at https://cr8.audio/api/mcp.",
       "ownership": "creator",
       "capabilities": [
         "zero-to-one",
         "product-engineering",
+        "convex",
+        "cloudflare-workers",
         "oauth",
         "integrations",
-        "open-source"
+        "open-source",
+        "mcp"
       ],
       "status": "current",
       "sources": [
@@ -449,15 +547,93 @@
           "label": "Cr8-audio/app repository",
           "url": "https://github.com/Cr8-audio/app",
           "provenance": "public-authorship-record"
+        },
+        {
+          "id": "crate-mcp-pr",
+          "label": "Crate MCP server · merged PR #181",
+          "url": "https://github.com/Cr8-audio/app/pull/181",
+          "provenance": "public-contribution-record"
         }
       ],
       "caveats": [
-        "Crate is an early product; do not claim user counts or usage metrics.",
-        "The MCP server is the stated direction, not a shipped feature.",
-        "Ahmed started the repository and is its main committer; another contributor has also committed, so do not imply sole authorship."
+        "Crate is an early product. Do not infer usage metrics.",
+        "Ahmed is the main contributor. Another contributor has also committed to the repository."
       ],
       "public": true,
-      "reviewedAt": "2026-09-29"
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "crate-mcp-server",
+      "projectId": "crate",
+      "title": "Crate MCP server",
+      "organization": "Independent",
+      "claim": "A Cloudflare Worker forwards stateless Streamable HTTP JSON-RPC 2.0 requests to a Convex HTTP action. Crate exposes eight annotated read/write tools and a curate_set prompt. Each request is isolated by owner and authorized with a per-user personal access token stored as a SHA-256 hash with read or write scope.",
+      "ownership": "creator",
+      "capabilities": [
+        "mcp",
+        "streamable-http",
+        "json-rpc",
+        "convex",
+        "cloudflare-workers",
+        "security-boundaries",
+        "authorization",
+        "rate-limiting"
+      ],
+      "status": "shipped",
+      "sources": [
+        {
+          "id": "crate-mcp-pr",
+          "label": "Crate MCP server · merged PR #181",
+          "url": "https://github.com/Cr8-audio/app/pull/181",
+          "provenance": "public-contribution-record"
+        },
+        {
+          "id": "crate-mcp-endpoint",
+          "label": "Crate MCP endpoint",
+          "url": "https://cr8.audio/api/mcp",
+          "provenance": "public-artifact"
+        }
+      ],
+      "caveats": [
+        "Requests have a 64 KB body cap. Exceeding 120 requests per minute per token returns 429 with Retry-After.",
+        "Another contributor has also committed to the repository."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "crate-collection-playback",
+      "projectId": "crate",
+      "title": "Crate import and playback",
+      "organization": "Independent",
+      "claim": "Custom ConvexCredentials binds Discogs OAuth 1.0a to a browser nonce. A five-state card shows live import ETA. The server caches first-play Discogs video or YouTube matches across listeners to avoid repeat API calls. Ahmed sampled MusicBrainz, found low coverage, and reused Discogs video durations.",
+      "ownership": "creator",
+      "capabilities": [
+        "convex",
+        "oauth",
+        "discogs",
+        "caching",
+        "api-integrations",
+        "product-engineering"
+      ],
+      "status": "shipped",
+      "sources": [
+        {
+          "id": "crate-source",
+          "label": "Cr8-audio/app repository",
+          "url": "https://github.com/Cr8-audio/app",
+          "provenance": "public-authorship-record"
+        },
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Crate project notes",
+          "url": "https://paprikaf.com/work?project=crate",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": ["Another contributor has also committed to the repository."],
+      "public": true,
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "discogs-sdk-authorship",
@@ -491,9 +667,17 @@
       "projectId": "discogs-sdk",
       "title": "@cr8.audio/discogs-sdk",
       "organization": "Open source",
-      "claim": "The SDK supports OAuth, search, collections, and identity workflows.",
+      "claim": "The zero-dependency v3 TypeScript SDK supports OAuth 1.0a, search, collections, and identity. It isolates Node-only OAuth callbacks from the Cloudflare Workers-compatible root and includes rate-limit helpers, CI bundle checks, and npm provenance publishing.",
       "ownership": "creator-maintainer",
-      "capabilities": ["oauth", "api-design", "sdk-design", "typescript"],
+      "capabilities": [
+        "oauth",
+        "api-design",
+        "sdk-design",
+        "typescript",
+        "cloudflare-workers",
+        "nodejs",
+        "npm-provenance"
+      ],
       "status": "maintained",
       "sources": [
         {
@@ -511,26 +695,31 @@
       ],
       "caveats": [],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "galite-building",
       "projectId": "galite",
       "title": "Galite",
       "organization": "Independent",
-      "claim": "Ahmed is building an early product for organizing meeting notes, decisions, and follow-ups.",
+      "claim": "Ahmed is building Galite, an alpha Tauri/Rust macOS and Convex app. Automatic intake of selected notes and AI sessions stays private. Owners control sharing over scoped MCP and profile cleanup. The app uses cap-std directory handles, loopback OAuth 2.1 PKCE, and fail-closed Keychain storage.",
       "ownership": "creator",
       "capabilities": [
         "zero-to-one",
         "product-engineering",
-        "meeting-workflows"
+        "mcp",
+        "oauth",
+        "security-boundaries",
+        "tauri",
+        "rust",
+        "convex"
       ],
       "status": "current",
       "sources": [
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=galite",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -541,20 +730,248 @@
         }
       ],
       "caveats": [
-        "Galite is an early product, not a mature production system."
+        "Galite is an early alpha, not a mature production deployment."
       ],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "galite-data-integrity",
+      "projectId": "galite",
+      "title": "Galite data integrity",
+      "organization": "Independent",
+      "claim": "Galite captures owner turns verbatim, blocks invented numbers, drops pasted third-party text, and turns conflicting statements into questions for the owner. A pure function flags junk facts without changing the record. Deleting a flagged fact requires the owner’s explicit Remove action.",
+      "ownership": "creator",
+      "capabilities": [
+        "data-integrity",
+        "privacy",
+        "human-review",
+        "evidence-extraction"
+      ],
+      "status": "current",
+      "sources": [
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=galite",
+          "provenance": "ahmed-published-claim"
+        },
+        {
+          "id": "galite-product",
+          "label": "Galite",
+          "url": "https://galite.ai/",
+          "provenance": "public-artifact"
+        }
+      ],
+      "caveats": [
+        "Galite is an early alpha, not a mature production deployment."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "portfolio-mcp-server",
+      "projectId": "portfolio",
+      "title": "paprikaf.com MCP Server",
+      "organization": "Open source",
+      "claim": "Ahmed built a stateless TypeScript Streamable HTTP MCP server exposing published portfolio evidence through search, retrieval, and role-comparison tools with Origin allowlisting and streaming body caps.",
+      "ownership": "creator-maintainer",
+      "capabilities": [
+        "mcp",
+        "typescript",
+        "nodejs",
+        "api-design",
+        "open-source"
+      ],
+      "status": "maintained",
+      "sources": [
+        {
+          "id": "portfolio-mcp-docs",
+          "label": "paprikaf/site MCP server docs",
+          "url": "https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md",
+          "provenance": "public-authorship-record"
+        },
+        {
+          "id": "portfolio-repo",
+          "label": "paprikaf/site repository",
+          "url": "https://github.com/paprikaf/site",
+          "provenance": "public-authorship-record"
+        }
+      ],
+      "caveats": [
+        "Stateless read-only endpoint over published evidence; no OAuth or private data."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "portfolio-role-fit",
+      "projectId": "portfolio",
+      "title": "Evidence-Backed Role Comparison",
+      "organization": "Open source",
+      "claim": "Ahmed built an LLM-assisted role-comparison pipeline that restricts the model to approved claim IDs and verbatim source excerpts, then validates and composes responses deterministically on the server.",
+      "ownership": "creator-maintainer",
+      "capabilities": [
+        "applied-ai",
+        "evaluation-loops",
+        "typescript",
+        "security-boundaries",
+        "open-source"
+      ],
+      "status": "maintained",
+      "sources": [
+        {
+          "id": "portfolio-role-fit-docs",
+          "label": "ROLE_FIT_SYSTEM.md",
+          "url": "https://github.com/paprikaf/site/blob/main/ROLE_FIT_SYSTEM.md",
+          "provenance": "public-authorship-record"
+        }
+      ],
+      "caveats": [
+        "Deterministic server checks enforce citation integrity, while match relevance still relies on model judgment."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
+    },
+    {
+      "id": "portfolio-url-import",
+      "projectId": "portfolio",
+      "title": "Job-Posting URL Import & SSRF Guard",
+      "organization": "Open source",
+      "claim": "Ahmed implemented HTTPS job-posting import with Greenhouse API support, IPv4 and canonical IPv6 filtering (including RFC 6052 DNS64/NAT64 IPv4 unwrapping and RFC 8215 local-use blocking), manual redirect-hop revalidation, and bounded response reads.",
+      "ownership": "creator-maintainer",
+      "capabilities": [
+        "security-boundaries",
+        "ssrf-mitigation",
+        "networking",
+        "production-hardening",
+        "typescript",
+        "open-source"
+      ],
+      "status": "maintained",
+      "sources": [
+        {
+          "id": "portfolio-url-guard",
+          "label": "server/role-fit/url-guard.ts",
+          "url": "https://github.com/paprikaf/site/blob/main/server/role-fit/url-guard.ts",
+          "provenance": "public-authorship-record"
+        }
+      ],
+      "caveats": [
+        "DNS resolution precedes fetch, so connection-time IP pinning is a documented limitation."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "three-p-platform",
+      "projectId": "3p",
+      "title": "3P Packaging Platform",
+      "organization": "Technical advisory",
+      "claim": "Ahmed built 3P’s bilingual 3D bottle configurator with TanStack Start, React, TypeScript, and Three.js on Cloudflare Workers — with build-time Zod spec checks and hashed hydration scripts for strict CSP — plus a separate Convex factory CMMS/MES app.",
+      "ownership": "built",
+      "capabilities": [
+        "tanstack-start",
+        "react",
+        "typescript",
+        "threejs",
+        "cloudflare-workers",
+        "convex",
+        "security-boundaries",
+        "production-hardening",
+        "product-engineering",
+        "zero-to-one"
+      ],
+      "status": "shipped",
+      "sources": [
+        {
+          "id": "three-p-site",
+          "label": "3P Packaging",
+          "url": "https://3p-packaging.tn",
+          "provenance": "public-artifact"
+        },
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=3p",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Fixed-scope advisory delivery; the internal factory app is private."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "independent-infrastructure",
+      "projectId": "numedia",
+      "title": "Numedia E-commerce & Infrastructure",
+      "organization": "Technical advisory",
+      "claim": "Ahmed migrated Numedia’s Next.js 16 and Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux with Docker, closed Docker’s UFW bypass via a Cloudflare-only DOCKER-USER allowlist, configured Full (strict) origin TLS and a forced-command SSH deploy key, and automated encrypted backups.",
+      "ownership": "built",
+      "capabilities": [
+        "nextjs",
+        "payload-cms",
+        "postgresql",
+        "docker",
+        "cloudflare",
+        "ubuntu-linux",
+        "networking",
+        "security-boundaries",
+        "production-systems",
+        "devops"
+      ],
+      "status": "shipped",
+      "sources": [
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/work?project=numedia",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Technical advisory work. Host and access details are private."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-17"
+    },
+    {
+      "id": "tailscale-personal-use",
+      "title": "Tailscale personal networking",
+      "organization": "Personal workflow",
+      "claim": "Ahmed uses Tailscale to connect his personal MacBook Pro and Mac Mini for remote development and agent workflows.",
+      "ownership": "role",
+      "capabilities": ["tailscale", "networking"],
+      "status": "current",
+      "sources": [
+        {
+          "id": "ahmed-public-portfolio",
+          "label": "Ahmed's public portfolio",
+          "url": "https://paprikaf.com/",
+          "provenance": "ahmed-published-claim"
+        }
+      ],
+      "caveats": [
+        "Personal device usage, not production enterprise Tailscale deployment."
+      ],
+      "public": true,
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "builder-role-progression",
       "title": "Builder.io role progression",
       "organization": "Builder.io",
-      "claim": "Ahmed progressed from Customer Engineer to Partner Enablement Engineer to GTM Engineer at Builder.io and built software in each role.",
-      "ownership": "current-work",
+      "claim": "Ahmed built software across three Builder.io roles: Customer Engineer (Apr 2023–Dec 2024), Partnerships Engineer (Dec 2024–Oct 2025), and GTM Engineer (Oct 2025–Now), partnering with customers and agencies while originating 0→1 tools like Builder Academy and the v1 CMS MCP server.",
+      "ownership": "role",
       "capabilities": [
         "customer-facing",
+        "reference-customers",
         "partnerships",
+        "strategic-projects",
+        "prototype-to-production",
+        "production-hardening",
         "gtm",
         "product-engineering"
       ],
@@ -569,7 +986,7 @@
       ],
       "caveats": [],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "appnovation-full-stack",
@@ -665,16 +1082,15 @@
     },
     {
       "id": "resume-product-practice",
-      "title": "Product + UX",
+      "title": "Product scope",
       "organization": "Public résumé",
-      "claim": "Ahmed's public résumé says he turns ambiguous problems into focused products by defining the core workflow, cutting scope, and testing the first useful version.",
+      "claim": "Ahmed turns ambiguous workflows into focused first versions, tests them against real user tasks, and cuts features that obscure the core path.",
       "ownership": "role",
       "capabilities": [
         "product-design",
         "user-experience",
         "user-flows",
         "prototyping",
-        "interface-design",
         "scope-definition",
         "product-validation"
       ],
@@ -689,19 +1105,22 @@
       ],
       "caveats": ["This is a self-published skills summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "portfolio-production-systems-practice",
-      "title": "Production systems practice",
+      "title": "Failure-first production systems",
       "organization": "Public portfolio",
-      "claim": "Ahmed's public portfolio says he adds logging, recovery, and evaluation to the systems he ships.",
+      "claim": "Ahmed maps data flows, access boundaries, failure modes, and recovery paths before scaling automation. He evaluates model output against human-reviewed examples and requires review before external actions.",
       "ownership": "role",
       "capabilities": [
         "production-systems",
-        "logging",
+        "data-flows",
+        "security-boundaries",
+        "failure-modes",
         "recovery",
-        "evaluation-loops"
+        "evaluation-loops",
+        "human-review"
       ],
       "status": "current",
       "sources": [
@@ -712,9 +1131,9 @@
           "provenance": "ahmed-published-claim"
         }
       ],
-      "caveats": ["This is Ahmed's self-published practice summary."],
+      "caveats": ["This is Ahmed’s self-published practice summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "portfolio-customer-product-translation",
@@ -825,19 +1244,18 @@
     },
     {
       "id": "resume-backend-cloud",
-      "title": "Backend + cloud systems",
+      "title": "Backend & auth",
       "organization": "Public résumé",
-      "claim": "Ahmed's public résumé says he designs APIs, data models, and cloud services with secure boundaries and clear ownership, balancing reliability, cost, and scale.",
+      "claim": "Ahmed models relational and reactive schemas with strict ownership rules, input bounds, and explicit authorization boundaries.",
       "ownership": "role",
       "capabilities": [
         "backend-engineering",
-        "api-design",
         "data-modeling",
-        "cloud-services",
-        "security-boundaries",
-        "service-ownership",
-        "reliability",
-        "scalability"
+        "relational-databases",
+        "reactive-schemas",
+        "input-validation",
+        "authorization",
+        "security-boundaries"
       ],
       "status": "current",
       "sources": [
@@ -850,19 +1268,19 @@
       ],
       "caveats": ["This is a self-published practice summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "resume-delivery-devops",
-      "title": "Delivery + operations",
+      "title": "Operations & delivery",
       "organization": "Public résumé",
-      "claim": "Ahmed's public résumé says he designs the path to production with CI/CD, infrastructure as code, observability, and recovery so teams can ship safely and diagnose failures quickly.",
+      "claim": "Ahmed automates builds, contract tests, encrypted backups, and recovery procedures so releases stay reversible and failures stay diagnosable.",
       "ownership": "role",
       "capabilities": [
         "ci-cd",
         "devops",
-        "infrastructure-as-code",
-        "observability",
+        "contract-testing",
+        "encrypted-backups",
         "recovery",
         "release-engineering"
       ],
@@ -877,13 +1295,13 @@
       ],
       "caveats": ["This is a self-published practice summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "education-computer-science",
-      "title": "Bachelor's in Computer Science",
+      "title": "Bachelor’s in Computer Science",
       "organization": "Collège LaSalle, Montréal",
-      "claim": "Ahmed's public résumé lists a Bachelor's in Computer Science from Collège LaSalle, completed from 2016 to 2019.",
+      "claim": "Ahmed earned a Bachelor’s in Computer Science at Collège LaSalle, Montréal (2016–2019).",
       "ownership": "role",
       "capabilities": ["computer-science-education"],
       "status": "historical",
@@ -897,7 +1315,7 @@
       ],
       "caveats": ["This is education information Ahmed has published."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-16"
     },
     {
       "id": "languages",
@@ -923,7 +1341,7 @@
       "id": "location-montreal",
       "title": "Location",
       "organization": "Montréal, Canada",
-      "claim": "Ahmed's public portfolio lists Montréal, Canada as his current location.",
+      "claim": "Ahmed’s public résumé lists Montréal, Canada as his current location.",
       "ownership": "role",
       "capabilities": ["montreal", "canada"],
       "status": "current",
@@ -935,9 +1353,9 @@
           "provenance": "ahmed-published-claim"
         }
       ],
-      "caveats": ["Location information was reviewed on 2026-08-27."],
+      "caveats": ["Location information was reviewed on 2026-12-17."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-17"
     }
   ]
 }

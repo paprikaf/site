@@ -1,5 +1,10 @@
+import { withinDeadline } from '../deadline.js';
 import { assertPublicUrl, UrlGuardError } from './url-guard.js';
-import { MIN_ROLE_TEXT_LENGTH, sanitizeRoleText } from './validation.js';
+import {
+  htmlTagPattern,
+  MIN_ROLE_TEXT_LENGTH,
+  sanitizeRoleText,
+} from './validation.js';
 
 /**
  * Load a public job posting from a URL and reduce it to role text.
@@ -59,6 +64,7 @@ function isTextualContentType(value: string | null): boolean {
 async function readCapped(response: Response): Promise<string> {
   const declared = Number(response.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_BYTES) {
+    await response.body?.cancel().catch(() => undefined);
     throw new RoleSourceError('too-large', 'That page is too large to read.');
   }
 
@@ -98,28 +104,48 @@ async function readCapped(response: Response): Promise<string> {
   return new TextDecoder('utf-8').decode(merged);
 }
 
+async function resolvePublicUrl(
+  rawUrl: string,
+  signal: AbortSignal
+): Promise<URL> {
+  try {
+    return await withinDeadline(signal, () => assertPublicUrl(rawUrl));
+  } catch (error) {
+    if (signal.aborted) {
+      throw new RoleSourceError(
+        'unreachable',
+        'That link could not be reached.'
+      );
+    }
+    if (error instanceof UrlGuardError) {
+      throw new RoleSourceError(
+        error.code === 'invalid-url' || error.code === 'not-https'
+          ? 'invalid-url'
+          : 'blocked-host',
+        error.message
+      );
+    }
+    throw error;
+  }
+}
+
 /**
  * Fetch with redirects followed by hand, so every hop is re-validated. A
  * permitted host that redirects to 169.254.169.254 would otherwise walk the
  * request straight past the guard.
  */
 async function guardedFetch(
-  startUrl: string,
+  startUrl: URL,
   signal: AbortSignal
 ): Promise<{ body: string; finalUrl: string; contentType: string | null }> {
-  let current = startUrl;
+  let url = startUrl;
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-    const url = await assertPublicUrl(current);
-
-    const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
-    const composite = AbortSignal.any([signal, timeout]);
-
     let response: Response;
     try {
       response = await fetch(url, {
         redirect: 'manual',
-        signal: composite,
+        signal,
         headers: {
           'User-Agent': USER_AGENT,
           Accept:
@@ -136,17 +162,26 @@ async function guardedFetch(
 
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get('location');
+      await response.body?.cancel().catch(() => undefined);
       if (!location) {
         throw new RoleSourceError(
           'unreachable',
           'That link redirected without a destination.'
         );
       }
-      current = new URL(location, url).toString();
+      if (hop === MAX_REDIRECTS) break;
+      if (!URL.canParse(location, url)) {
+        throw new RoleSourceError(
+          'invalid-url',
+          'That link redirected to an invalid URL.'
+        );
+      }
+      url = await resolvePublicUrl(new URL(location, url).href, signal);
       continue;
     }
 
     if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
       throw new RoleSourceError(
         'unreachable',
         response.status === 403 || response.status === 401
@@ -157,6 +192,7 @@ async function guardedFetch(
 
     const contentType = response.headers.get('content-type');
     if (!isTextualContentType(contentType)) {
+      await response.body?.cancel().catch(() => undefined);
       throw new RoleSourceError(
         'unsupported-content',
         'That link is not a web page.'
@@ -221,7 +257,7 @@ export function htmlToText(html: string): string {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<li\b[^>]*>/gi, '\n- ');
 
-  return decodeEntities(working.replace(/<[^>]+>/g, ' '))
+  return decodeEntities(working.replace(htmlTagPattern, ' '))
     .replace(/\r\n?/g, '\n')
     .replace(/[ \t\f\v]+/g, ' ')
     .replace(/ *\n */g, '\n')
@@ -288,9 +324,16 @@ async function loadFromGreenhouse(
   let payload: unknown;
 
   try {
-    const { body } = await guardedFetch(target.api, signal);
+    const api = await resolvePublicUrl(target.api, signal);
+    const { body } = await guardedFetch(api, signal);
     payload = JSON.parse(body) as unknown;
-  } catch {
+  } catch (error) {
+    if (
+      signal.aborted ||
+      (error instanceof RoleSourceError &&
+        (error.code === 'blocked-host' || error.code === 'invalid-url'))
+    )
+      throw error;
     // The public page is still worth trying.
     return null;
   }
@@ -339,25 +382,15 @@ export async function fetchRoleFromUrl(
   rawUrl: string,
   signal: AbortSignal
 ): Promise<RoleSource> {
-  let url: URL;
+  const deadline = AbortSignal.any([
+    signal,
+    AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  ]);
 
-  try {
-    url = await assertPublicUrl(rawUrl);
-  } catch (error) {
-    if (error instanceof UrlGuardError) {
-      throw new RoleSourceError(
-        error.code === 'invalid-url' || error.code === 'not-https'
-          ? 'invalid-url'
-          : 'blocked-host',
-        error.message
-      );
-    }
-    throw error;
-  }
-
+  const url = await resolvePublicUrl(rawUrl, deadline);
   const greenhouse = parseGreenhouseUrl(url);
   if (greenhouse) {
-    const fromApi = await loadFromGreenhouse(greenhouse, signal);
+    const fromApi = await loadFromGreenhouse(greenhouse, deadline);
     if (
       fromApi &&
       sanitizeRoleText(fromApi.text).length >= MIN_ROLE_TEXT_LENGTH
@@ -366,10 +399,7 @@ export async function fetchRoleFromUrl(
     }
   }
 
-  const { body, finalUrl, contentType } = await guardedFetch(
-    url.toString(),
-    signal
-  );
+  const { body, finalUrl, contentType } = await guardedFetch(url, deadline);
 
   const isJson = (contentType ?? '').includes('json');
   const raw = isJson ? body : readableRegion(body);

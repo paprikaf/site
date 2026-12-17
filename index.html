@@ -3,23 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F3F6F7" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {
+          /* storage unavailable */
+        }
+        const dark =
+          saved === 'dark' ||
+          (saved !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? '#0B0B0C'
+          : '#FFFFFF';
+      })();
+    </script>
+    <style media="screen">
+      html {
+        background: #ffffff;
+      }
+      html[data-theme='dark'] {
+        color-scheme: dark;
+        background: #0b0b0c;
+      }
+    </style>
+    <link
+      rel="preload"
+      href="/fonts/instrument-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta name="author" content="Ahmed Felfel" />
     <meta
       name="description"
-      content="Ahmed Felfel is a product engineer and GTM Engineer at Builder.io. He has built learning software, developer tools, and internal AI systems."
+      content="Ahmed Felfel is a product engineer in Montréal and GTM Engineer at Builder.io. He builds multi-model AI systems, MCP servers, and full-stack web products."
     />
 
-    <link rel="icon" type="image/png" href="/brand-mark.png" />
-    <link rel="apple-touch-icon" href="/brand-mark.png" />
+    <link rel="icon" href="/favicon.svg" />
     <link rel="canonical" href="https://paprikaf.com/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ahmed Felfel" />
-    <meta property="og:title" content="Ahmed Felfel — 0→1 Product Engineer" />
+    <meta property="og:title" content="Ahmed Felfel — Product Engineer" />
     <meta
       property="og:description"
-      content="I build learning software, developer tools, and internal AI systems."
+      content="Multi-model AI systems, MCP servers, and full-stack web products."
     />
     <meta property="og:url" content="https://paprikaf.com/" />
     <meta property="og:image" content="https://paprikaf.com/og-social.png" />
@@ -27,14 +61,14 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Ahmed Felfel, 0 to 1 Product Engineer"
+      content="Ahmed Felfel — Product Engineer in Montréal"
     />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ahmed Felfel — 0→1 Product Engineer" />
+    <meta name="twitter:title" content="Ahmed Felfel — Product Engineer" />
     <meta
       name="twitter:description"
-      content="I build learning software, developer tools, and internal AI systems."
+      content="Multi-model AI systems, MCP servers, and full-stack web products."
     />
     <meta name="twitter:image" content="https://paprikaf.com/og-social.png" />
 
@@ -61,7 +95,7 @@
       }
     </script>
 
-    <title>Ahmed Felfel — 0→1 Product Engineer</title>
+    <title>Ahmed Felfel — Product Engineer</title>
   </head>
   <body>
     <div id="root"></div>

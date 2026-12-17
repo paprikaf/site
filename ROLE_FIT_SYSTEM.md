@@ -202,8 +202,8 @@ default, so `server/role-fit/url-guard.ts` gates every request:
   IPv4-mapped IPv6;
 - redirects are followed by hand, at most three hops, re-validating each one, so
   a permitted host cannot redirect the request into a private address;
-- responses are capped at 2 MB with a 9-second timeout, and only HTML, plain
-  text, and JSON content types are accepted.
+- a shared 9-second deadline covers initial DNS resolution, redirects, and
+  response reads. Only HTML, plain text, and JSON are accepted, up to 2 MB.
 
 The endpoint is same-origin only, so it is not a public URL fetcher wearing this
 deployment's address, and it has its own rate limiter separate from the
@@ -248,7 +248,7 @@ Function.
   the request reaches the Function or model provider.
 - Active markup, control characters, and bidirectional overrides are removed.
 - The model receives no tools and the role is delimited as untrusted data.
-- A warm Function instance allows five attempts per client address per hour.
+- A warm Function instance allows five attempts per client address in a 10-minute window.
 
 The in-memory limit is explicitly a second, best-effort layer: serverless
 instances do not share it. The project-level WAF rule is the durable public

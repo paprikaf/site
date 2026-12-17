@@ -206,7 +206,7 @@ export async function handleFitRequest(
     return fail(
       429,
       'rate-limited',
-      'You have reached the demo limit for now. Please try again later.',
+      'Too many requests. Try again later.',
       'RateLimitError',
       { 'Retry-After': String(rateLimitDecision.retryAfterSeconds) }
     );

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { readBoundedBody } from './body.js';
 
 export const MIN_ROLE_TEXT_LENGTH = 250;
 export const MAX_ROLE_TEXT_LENGTH = 12_000;
@@ -28,7 +29,8 @@ export class FitValidationError extends Error {
 const dangerousBlockPattern =
   /<(script|style|iframe|object|embed|svg|math)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
 const htmlCommentPattern = /<!--[\s\S]*?-->/g;
-const htmlTagPattern = /<[^>]+>/g;
+export const htmlTagPattern =
+  /<\/?[a-z][\w:-]*(?:\s[^<>]*)?\/?>|<!doctype\s[^<>]*>/gi;
 const controlCharacterPattern =
   // These C0/C1 characters have no legitimate role-description meaning.
   // eslint-disable-next-line no-control-regex
@@ -83,16 +85,8 @@ export async function readAndValidateFitRequest(
     throw new FitValidationError('Use an application/json request body.');
   }
 
-  const declaredLength = Number(request.headers.get('content-length'));
-  if (
-    Number.isFinite(declaredLength) &&
-    declaredLength > MAX_REQUEST_BODY_BYTES
-  ) {
-    throw new FitValidationError('The request body is too large.');
-  }
-
-  const body = await request.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_BODY_BYTES) {
+  const body = await readBoundedBody(request, MAX_REQUEST_BODY_BYTES);
+  if (body === null) {
     throw new FitValidationError('The request body is too large.');
   }
 

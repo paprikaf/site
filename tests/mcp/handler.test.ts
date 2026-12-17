@@ -4,8 +4,11 @@ import {
   handleMcpRequest,
   SERVER_INSTRUCTIONS,
 } from '../../server/mcp/handler';
+import * as mcpTools from '../../server/mcp/tools';
 import { LATEST_PROTOCOL_VERSION } from '../../server/mcp/protocol';
 import approvedClaims from '../../content/approved-claims.json';
+import { projects } from '../../src/data/portfolio';
+import { requestMcp } from '../../src/features/agent-access/useMcpRequest';
 
 type ToolContent = { type: string; text: string };
 type ToolCallResult = {
@@ -56,13 +59,6 @@ async function callTool(
 
 function textOf(result: ToolCallResult): string {
   return result.content.map((entry) => entry.text).join('\n');
-}
-
-let cachedProfile: ToolCallResult | undefined;
-
-function runGetProfileSync(): ToolCallResult {
-  if (!cachedProfile) throw new Error('call get_profile before the size guard');
-  return cachedProfile;
 }
 
 describe('MCP transport', () => {
@@ -130,13 +126,145 @@ describe('MCP transport', () => {
     }
   });
 
-  it('answers CORS preflight so browser-based clients can connect', async () => {
-    const response = await handleMcpRequest(
-      new Request('https://paprikaf.com/api/mcp', { method: 'OPTIONS' })
+  it('validates browser Origin headers on preflight and POST requests', async () => {
+    const allowed = await handleMcpRequest(
+      new Request('https://paprikaf.com/api/mcp', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://claude.ai' },
+      })
     );
 
-    expect(response.status).toBe(204);
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(allowed.status).toBe(204);
+    expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe(
+      'https://claude.ai'
+    );
+    expect(allowed.headers.get('Vary')).toBe('Origin');
+
+    const rejected = await handleMcpRequest(
+      new Request('https://paprikaf.com/api/mcp', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://evil.example',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(rpc('ping')),
+      })
+    );
+    expect(rejected.status).toBe(403);
+  });
+
+  it('allows only the exact configured deployment and branch origins and HTTP loopback', async () => {
+    vi.stubEnv('VERCEL_URL', 'build-abc.vercel.app');
+    vi.stubEnv('VERCEL_BRANCH_URL', 'branch-xyz.vercel.app');
+    try {
+      for (const Origin of [
+        'https://build-abc.vercel.app',
+        'https://branch-xyz.vercel.app',
+        'http://[::1]:5173',
+      ]) {
+        const response = await handleMcpRequest(post(rpc('ping'), { Origin }));
+        expect(response.status).toBe(200);
+        expect(response.headers.get('Access-Control-Allow-Origin')).toBe(
+          Origin
+        );
+      }
+      for (const Origin of [
+        'https://other.vercel.app',
+        'http://build-abc.vercel.app',
+        'https://build-abc.vercel.app.evil.example',
+        'http://localhost:5173/path',
+      ]) {
+        const response = await handleMcpRequest(post(rpc('ping'), { Origin }));
+        expect(response.status).toBe(403);
+        expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('rejects invalid envelopes and answers each invalid legacy member', async () => {
+    const response = await handleMcpRequest(post({}));
+    const invalid = { jsonrpc: '2.0', id: null, error: { code: -32600 } };
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject(invalid);
+    const legacy = await handleMcpRequest(
+      post([
+        null,
+        rpc('ping'),
+        {},
+        { jsonrpc: '2.0', method: 'notifications/initialized' },
+        { ...rpc('ping'), id: null },
+        { ...rpc('ping'), params: 1 },
+        { jsonrpc: '2.0', id: 2, error: {} },
+        { ...rpc('ping'), result: {} },
+      ])
+    );
+    expect(await legacy.json()).toMatchObject([
+      invalid,
+      { id: 1, result: {} },
+      invalid,
+      invalid,
+      invalid,
+      invalid,
+      invalid,
+    ]);
+  });
+
+  it('acknowledges valid responses without answering them', async () => {
+    const response = await handleMcpRequest(
+      post([
+        { jsonrpc: '2.0', id: 1, result: {} },
+        { jsonrpc: '2.0', id: 2, error: { code: -32600, message: 'Invalid' } },
+      ])
+    );
+    expect(response.status).toBe(202);
+    expect(await response.text()).toBe('');
+  });
+
+  it('permits one metered call per legacy batch and keeps free lookups available', async () => {
+    const compare = { name: 'compare_role', arguments: { roleText: 'short' } };
+    const response = await handleMcpRequest(
+      post([
+        rpc('tools/call', compare, 1),
+        rpc('tools/call', compare, 2),
+        rpc('tools/call', { name: 'get_profile' }, 3),
+      ])
+    );
+    expect(await response.json()).toMatchObject([
+      { id: 1, result: { isError: true } },
+      { id: 2, error: { code: -32600 } },
+      { id: 3, result: { content: expect.any(Array) } },
+    ]);
+  });
+
+  it('ends a stalled tool and skips remaining work at the shared batch deadline', async () => {
+    const deadline = new AbortController();
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(deadline.signal);
+    const tool = vi.spyOn(mcpTools, 'callTool').mockImplementationOnce(() => {
+      queueMicrotask(() => deadline.abort());
+      return new Promise(() => {});
+    });
+    try {
+      const response = await handleMcpRequest(
+        post([
+          rpc('tools/call', { name: 'compare_role' }, 1),
+          rpc('tools/call', { name: 'get_profile' }, 2),
+        ])
+      );
+      expect(await response.json()).toMatchObject([
+        { id: 1, error: { code: -32603 } },
+        { id: 2, error: { code: -32603 } },
+      ]);
+      expect(timeout).toHaveBeenCalledOnce();
+      expect(tool).toHaveBeenCalledOnce();
+      expect(tool.mock.calls[0][2].aborted).toBe(true);
+    } finally {
+      tool.mockRestore();
+      timeout.mockRestore();
+    }
   });
 
   it('acknowledges a notification with 202 and no body', async () => {
@@ -166,15 +294,62 @@ describe('MCP transport', () => {
     expect(payload.error.code).toBe(-32601);
   });
 
-  it('answers a batch with an array of responses', async () => {
-    const response = await handleMcpRequest(
-      post([rpc('ping', undefined, 1), rpc('tools/list', undefined, 2)])
+  it('rejects JSON-RPC batches on 2025-06-18 and bounds legacy batches', async () => {
+    const rejected = await handleMcpRequest(
+      post([rpc('ping', undefined, 1), rpc('tools/list', undefined, 2)], {
+        'MCP-Protocol-Version': '2025-06-18',
+      })
     );
+    expect(rejected.status).toBe(400);
 
-    const payload = (await response.json()) as Array<{ id: number }>;
+    const legacy = await handleMcpRequest(
+      post([rpc('ping', undefined, 1), rpc('tools/list', undefined, 2)], {
+        'MCP-Protocol-Version': '2025-03-26',
+      })
+    );
+    expect(legacy.status).toBe(200);
+    const payload = (await legacy.json()) as Array<{ id: number }>;
     expect(Array.isArray(payload)).toBe(true);
     expect(payload).toHaveLength(2);
     expect(payload.map((entry) => entry.id)).toEqual([1, 2]);
+
+    const oversizedBatch = Array.from({ length: 12 }, (_, i) =>
+      rpc('ping', undefined, i + 1)
+    );
+    const tooMany = await handleMcpRequest(
+      post(oversizedBatch, { 'MCP-Protocol-Version': '2025-03-26' })
+    );
+    expect(tooMany.status).toBe(400);
+  });
+
+  it('aborts oversized streamed bodies without buffering the full payload', async () => {
+    let chunksPulled = 0;
+    const chunk = new Uint8Array(16 * 1024).fill(97);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunksPulled += 1;
+        if (chunksPulled > 20) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    });
+
+    const request = new Request('https://paprikaf.com/api/mcp', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+
+    const response = await handleMcpRequest(request);
+    expect(response.status).toBe(413);
+    // MAX_REQUEST_BODY_BYTES is 50,176 bytes (~49 KiB), so pulling stops by chunk 4.
+    expect(chunksPulled).toBeLessThan(6);
   });
 });
 
@@ -208,8 +383,7 @@ describe('MCP tools', () => {
   });
 
   it('get_profile lists projects, capabilities, and next steps', async () => {
-    cachedProfile = await callTool('get_profile');
-    const body = textOf(cachedProfile);
+    const body = textOf(await callTool('get_profile'));
 
     expect(body).toContain('Ahmed Felfel');
     expect(body).toContain('(academy)');
@@ -217,10 +391,10 @@ describe('MCP tools', () => {
     expect(body).toContain('search_work');
   });
 
-  it('keeps the get_profile entry point small enough to be cheap to call', () => {
+  it('keeps the get_profile entry point small enough to be cheap to call', async () => {
     // get_profile is the first call an agent makes. If it grows into a dump of
     // every claim it spends the agent's context before it knows the question.
-    const body = textOf(runGetProfileSync());
+    const body = textOf(await callTool('get_profile'));
     expect(body.length).toBeLessThan(4_000);
   });
 
@@ -257,6 +431,47 @@ describe('MCP tools', () => {
     expect(body).toContain('claimId: builder-academy-built');
   });
 
+  it('serves structured, source-backed evidence for every portfolio selection', async () => {
+    for (const { evidenceId } of projects) {
+      const result = await callTool('get_project', { projectId: evidenceId });
+      const expected = approvedClaims.claims.filter(
+        (claim) => claim.projectId === evidenceId
+      );
+      expect(expected.length, evidenceId).toBeGreaterThan(0);
+      expect(result.structuredContent).toMatchObject({
+        projectId: evidenceId,
+        provenance: expect.stringContaining('Provenance'),
+        claims: expected.map(({ id, claim, caveats, sources }) => ({
+          id,
+          claim,
+          caveats,
+          sources,
+        })),
+      });
+    }
+  });
+
+  it('retrieves Numedia through the inspector and the actual MCP handler', async () => {
+    const fetcher = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        expect(input).toBe('/api/mcp');
+        return handleMcpRequest(
+          new Request('https://paprikaf.com/api/mcp', init)
+        );
+      });
+    try {
+      const result = await requestMcp(new AbortController().signal, 'numedia');
+      expect(result.evidence?.claims[0].claim).toContain('Payload CMS 3');
+      expect(result.evidence?.claims[0].caveats.join(' ')).toContain('private');
+      expect(JSON.parse(result.json!).result.structuredContent.projectId).toBe(
+        'numedia'
+      );
+    } finally {
+      fetcher.mockRestore();
+    }
+  });
+
   it('get_project names the known ids when asked for a missing one', async () => {
     const result = await callTool('get_project', { projectId: 'nope' });
 
@@ -264,11 +479,14 @@ describe('MCP tools', () => {
     expect(textOf(result)).toContain('academy');
   });
 
-  it('reports an unknown tool without failing the JSON-RPC call', async () => {
-    const result = await callTool('drop_database');
-
-    expect(result.isError).toBe(true);
-    expect(textOf(result)).toContain('Unknown tool');
+  it('returns invalid params for an unknown tool', async () => {
+    const response = await handleMcpRequest(
+      post(rpc('tools/call', { name: 'unknown' }))
+    );
+    expect(await response.json()).toMatchObject({
+      id: 1,
+      error: { code: -32602 },
+    });
   });
 });
 
@@ -343,7 +561,7 @@ describe('MCP resources', () => {
     );
 
     const payload = (await response.json()) as { error: { code: number } };
-    expect(payload.error.code).toBe(-32602);
+    expect(payload.error.code).toBe(-32002);
   });
 });
 

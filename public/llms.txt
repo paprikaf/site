@@ -1,61 +1,93 @@
 # Ahmed Felfel
 
-Ahmed Felfel is a product engineer based in Montréal. He builds learning
-products, developer tools, and internal AI systems.
+Ahmed Felfel is a product engineer based in Montréal.
 
-He currently works at Builder.io as a GTM Engineer. He joined as a Customer
-Engineer, later worked as a Partner Enablement Engineer, and now works in GTM
-engineering. He built software in each role.
+## Builder.io roles
+
+- Customer Engineer (Apr 2023–Dec 2024)
+- Partnerships Engineer (Dec 2024–Oct 2025)
+- GTM Engineer (Oct 2025–Now)
 
 ## Selected public work
 
-- Builder AI GTM platform: built from scratch, used daily by all sales reps and
-  also used by SDRs and marketing. Covers ICP and territory generation,
-  enrichment with Exa, Parallel AI, Clay, Similarweb, and Apollo, HubSpot and
-  product signals, rep dashboards, and outbound actions. Dobby handles inbound
-  enrichment, triage, and automatic HubSpot sequences from Slack. Adoption is
-  self-reported; no revenue, lead-volume, or time-saving metrics are claimed:
-  https://paprikaf.com/resume#resume-work-title
+Explore all 11 projects at https://paprikaf.com/work
 
-- Builder Academy: Ahmed built it from the start; enablement and content
-  teammates contributed later: https://academy.builder.io
-- Builder CMS MCP Server: built the initial production implementation:
+- Internal AI GTM Platform — Ahmed built a multi-model system for research,
+  territory planning, and inbound triage. Reps didn’t use the standalone web app,
+  so he moved triage into Slack and HubSpot with the CRM as the single source of
+  truth. He ran test mode for several weeks per vertical, using Slack feedback
+  controls to compare agent decisions with reps’ manual decisions before enabling
+  automated HubSpot follow-up sequences. A self-serve RevOps dashboard separates
+  product messaging and rep calendar links from orchestration code and data adapters.
+  https://paprikaf.com/work?project=operational-ai
+- Builder Academy — Ahmed built the platform on React, TypeScript, and Convex
+  with Builder.io as the CMS. He reports that self-serve lessons and focused
+  checkpoints roughly cut live onboarding calls in half. A HubSpot CRM dashboard
+  tracks onboarding progress and flags learners exploring new product courses
+  for Customer Success to assess cross-sells. A broader team maintains Academy.
+  https://academy.builder.io
+- Builder CMS MCP Server — Ahmed built and launched v1 in TypeScript and Node.js
+  over Streamable HTTP with OAuth 2.0 and dynamic client registration for Space
+  schema inspection and CMS authoring via the Builder API. Builder’s core team
+  now owns and expands the server. The wider documented capabilities include
+  asset search, custom components, A/B variations, targeting, and Symbols.
   https://www.builder.io/c/docs/mcp-builder-server
-- Agent Native: open-source contributions across approval flows, meeting capture/history, OAuth, and org role controls:
+- Portfolio MCP server — This site lets AI clients search public work and
+  compare a job description with approved claims. The HTTPS importer supports
+  the Greenhouse API, checks redirects, unwraps embedded IPv4 addresses in
+  RFC 6052 DNS64/NAT64 IPv6 results, and blocks the RFC 8215 local-use prefix.
+  https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md
+- Agent Native — Ahmed contributed approval screens, meeting capture and
+  history, OAuth link detection, organization role UI, and documentation.
   https://github.com/BuilderIO/agent-native/pulls?q=is%3Apr+author%3Apaprikaf+is%3Amerged
-- Nomad: building for people who live across borders — travel history against visa and tax-day clocks (not legal or tax advice):
+- 3P Packaging Platform — Ahmed built the bilingual 3D configurator with
+  TanStack Start, React, TypeScript, and Three.js on Cloudflare Workers.
+  Build-time Zod spec checks verify dimensions. Content-hashed hydration scripts
+  enable a strict CSP. A separate Convex app handles maintenance and production.
+  https://3p-packaging.tn
+- Numedia E-commerce & Infrastructure — Ahmed migrated the Next.js 16 and
+  Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux with Docker.
+  He closed Docker’s UFW bypass with a Cloudflare-only DOCKER-USER allowlist,
+  configured Full (strict) origin TLS and a forced-command SSH deploy key, and
+  automated encrypted backups.
+  https://paprikaf.com/work?project=numedia
+- Nomad — Ahmed is building an Agent Native travel log with a pure calendar
+  engine for visa and tax days. Drizzle uses per-owner stayOwnerLocks to serialize
+  edits. Signed, read-only imports from Agent Native Mail require confirmation
+  and keep Gmail credentials out of Nomad. Estimates are informational only.
+  Consult a qualified professional for legal or tax advice.
   https://github.com/paprikaf/nomad
-- Crate: building a record room for DJs on top of their Discogs collection —
-  search, play, and playlists you can share or embed; moving toward an MCP server:
+- Crate — Ahmed started this DJ record library and curated “Paprika Selects”
+  from his collection through the shipped MCP server at https://cr8.audio/api/mcp.
+  Another contributor has also committed to the repository. A Cloudflare Worker
+  forwards stateless Streamable HTTP JSON-RPC 2.0 calls to a Convex HTTP action.
+  Eight annotated read/write tools and the curate_set prompt enforce owner
+  isolation. Per-user personal access tokens have read and write scopes and are
+  stored as SHA-256 hashes. The body cap is 64 KB. Exceeding 120 requests per
+  minute per token returns 429 with Retry-After.
+  Custom ConvexCredentials binds Discogs OAuth 1.0a to a browser nonce. A shared
+  five-state card estimates import time at the live pace. On first play, the server
+  caches Discogs video or YouTube matches across listeners to skip repeat API
+  calls. Ahmed sampled MusicBrainz, found low coverage, and reused Discogs video durations.
   https://cr8.audio
-- @cr8.audio/discogs-sdk: creator and maintainer:
+  https://github.com/Cr8-audio/app/pull/181
+- @cr8.audio/discogs-sdk — Ahmed created and maintains the zero-dependency
+  TypeScript client for Discogs. It supports OAuth 1.0a, Cloudflare Workers,
+  and npm provenance publishing.
   https://www.npmjs.com/package/@cr8.audio/discogs-sdk
-- Galite: early product for organizing meeting notes, decisions, and follow-ups:
+- Galite — Ahmed is building an alpha Mac app that automatically imports selected
+  notes and AI sessions in private. Owners control cleanup and sharing over scoped
+  MCP. Galite captures owner turns verbatim, blocks invented numbers, drops pasted
+  third-party text, and asks owners to resolve conflicts. A pure function flags
+  junk facts without modifying them. Deletion requires an explicit Remove action.
   https://galite.ai/
 
-## Published areas of ownership
+## Background
 
-- Product and UX: turns ambiguous problems into focused products by defining
-  the core workflow, cutting scope, and testing the first useful version
-- System architecture: sets system boundaries, data flows, and failure modes
-  around real constraints, balancing speed, cost, reliability, and room to
-  evolve
-- Frontend systems: builds polished, accessible interfaces and design systems
-  that keep complex workflows clear as products and teams grow
-- Backend and cloud systems: designs APIs, data models, and cloud services with
-  secure boundaries and clear ownership, balancing reliability, cost, and scale
-- AI system design: designs production AI systems around agent orchestration,
-  authoritative context, evaluations, human review, and recovery, using MCP
-  when it is the right interface
-- Delivery and operations: designs the path to production with CI/CD,
-  infrastructure as code, observability, and recovery so teams can ship safely
-  and diagnose failures quickly
-- Bachelor’s in Computer Science, Collège LaSalle, 2016–2019
-- Fluent English, French, and Arabic; conversational Spanish
-- Based in Montréal, Canada
+- Bachelor’s in Computer Science · Collège LaSalle, Montréal (2016–2019)
+- Fluent in English, French, and Arabic. Conversational in Spanish.
 
-These profile facts are Ahmed’s own published account:
-https://paprikaf.com/resume
+Résumé: https://paprikaf.com/resume
 
 Download the résumé PDF: https://paprikaf.com/resume.pdf
 

@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
   approvedEvidence,
   approvedEvidenceSchema,
 } from '../../server/role-fit/evidence';
+import { experience, projects } from '../../src/data/portfolio';
 
 describe('approved public evidence', () => {
   it('is schema-valid, public, atomic, and uniquely addressable', () => {
@@ -51,9 +53,6 @@ describe('approved public evidence', () => {
     const jesta = approvedEvidence.claims.find(
       (claim) => claim.id === 'jesta-enterprise-retail'
     );
-    const roleProgression = approvedEvidence.claims.find(
-      (claim) => claim.id === 'builder-role-progression'
-    );
 
     expect(appnovation?.capabilities).toEqual(
       expect.arrayContaining(['react', 'electron', 'typescript'])
@@ -61,7 +60,73 @@ describe('approved public evidence', () => {
     expect(jesta?.capabilities).toEqual(
       expect.arrayContaining(['enterprise-software', 'product-collaboration'])
     );
-    expect(roleProgression?.claim).toContain('Partner Enablement Engineer');
+  });
+
+  it('uses the same Builder.io roles and dates across the site and agent sources', () => {
+    const roles = [
+      'GTM Engineer (Oct 2025–Now)',
+      'Partnerships Engineer (Dec 2024–Oct 2025)',
+      'Customer Engineer (Apr 2023–Dec 2024)',
+    ];
+    const builder = experience.find((entry) => entry.company === 'Builder.io');
+    expect(
+      builder?.roles.map(({ title, period }) => `${title} (${period})`)
+    ).toEqual(roles);
+    const progression = approvedEvidence.claims.find(
+      (claim) => claim.id === 'builder-role-progression'
+    );
+    for (const source of [
+      progression?.claim,
+      readFileSync('public/evidence.md', 'utf8'),
+      readFileSync('public/llms.txt', 'utf8'),
+    ]) {
+      for (const role of roles) expect(source).toContain(role);
+    }
+  });
+
+  it('keeps the published project stacks distinct', () => {
+    const stack = (id: string) =>
+      projects
+        .find((project) => project.id === id)
+        ?.stack.map((item) => item.name);
+    expect(stack('3p')).toEqual([
+      'TanStack Start',
+      'React',
+      'TypeScript',
+      'Three.js',
+      'Cloudflare Workers',
+      'Convex',
+    ]);
+    expect(stack('numedia')).toEqual([
+      'Next.js',
+      'Payload CMS',
+      'PostgreSQL',
+      'Docker',
+      'Cloudflare',
+      'Ubuntu Linux',
+    ]);
+    expect(stack('mcp')).toEqual([
+      'MCP',
+      'TypeScript',
+      'Node.js',
+      'OAuth',
+      'Builder API',
+    ]);
+    expect(stack('academy')).toEqual([
+      'React',
+      'TypeScript',
+      'Convex',
+      'Builder.io',
+    ]);
+    expect(stack('operational-ai')).toEqual([
+      'Multi-model LLMs',
+      'TypeScript',
+      'HubSpot',
+      'Slack',
+      'Exa',
+      'Clay',
+      'Apollo',
+    ]);
   });
 
   it('rejects duplicate claim IDs', () => {

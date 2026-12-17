@@ -1,4 +1,6 @@
 import approvedClaimsJson from '../../content/approved-claims.json' with { type: 'json' };
+import { withinDeadline } from '../deadline.js';
+import { readBoundedBody } from '../role-fit/body.js';
 import { createFitRateLimiter } from '../role-fit/rate-limit.js';
 import { MAX_REQUEST_BODY_BYTES } from '../role-fit/validation.js';
 import { evidenceMeta } from './profile.js';
@@ -19,6 +21,48 @@ import { callTool, findTool, TOOL_DEFINITIONS, toolError } from './tools.js';
 const SERVER_NAME = 'paprikaf';
 const SERVER_VERSION = '1.0.0';
 const SITE_URL = 'https://paprikaf.com';
+const MAX_LEGACY_BATCH_SIZE = 10;
+const LEGACY_BATCH_TIMEOUT_MS = 25_000;
+
+const ALLOWED_BROWSER_ORIGINS = new Set([
+  'https://paprikaf.com',
+  'https://www.paprikaf.com',
+  'https://claude.ai',
+  'https://chatgpt.com',
+  'https://chat.openai.com',
+]);
+
+function isAllowedBrowserOrigin(origin: string): boolean {
+  if (ALLOWED_BROWSER_ORIGINS.has(origin)) return true;
+  const previews = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL];
+  if (previews.some((host) => host && origin === `https://${host}`))
+    return true;
+
+  try {
+    const parsed = new URL(origin);
+    return (
+      parsed.origin === origin &&
+      parsed.protocol === 'http:' &&
+      ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function buildCorsHeaders(
+  allowedOrigin: string | null
+): Record<string, string> {
+  return {
+    ...(allowedOrigin ? { 'Access-Control-Allow-Origin': allowedOrigin } : {}),
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID',
+    'Access-Control-Expose-Headers': 'MCP-Protocol-Version, Mcp-Session-Id',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
 
 /**
  * Independent from the /api/fit limiter so a busy website cannot lock agents
@@ -47,18 +91,12 @@ export const SERVER_INSTRUCTIONS = [
   'and compare_role to check a job description against the evidence.',
 ].join('\n');
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers':
-    'Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID',
-  'Access-Control-Expose-Headers': 'MCP-Protocol-Version, Mcp-Session-Id',
-  'Access-Control-Max-Age': '86400',
-};
-
-function jsonHeaders(protocolVersion: string): Record<string, string> {
+function jsonHeaders(
+  protocolVersion: string,
+  allowedOrigin: string | null
+): Record<string, string> {
   return {
-    ...corsHeaders,
+    ...buildCorsHeaders(allowedOrigin),
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store, max-age=0',
     'X-Content-Type-Options': 'nosniff',
@@ -70,11 +108,15 @@ function jsonResponse(
   body: unknown,
   status: number,
   protocolVersion: string,
+  allowedOrigin: string | null,
   extraHeaders?: Record<string, string>
 ): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...jsonHeaders(protocolVersion), ...extraHeaders },
+    headers: {
+      ...jsonHeaders(protocolVersion, allowedOrigin),
+      ...extraHeaders,
+    },
   });
 }
 
@@ -116,7 +158,7 @@ function handleToolsList(message: JsonRpcRequest): JsonRpcResponse {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: false,
+        openWorldHint: tool.metered,
       },
     })),
   });
@@ -143,10 +185,18 @@ function handleResourcesList(message: JsonRpcRequest): JsonRpcResponse {
 function handleResourcesRead(message: JsonRpcRequest): JsonRpcResponse {
   const uri = message.params?.uri;
 
-  if (uri !== 'paprikaf://evidence/claims') {
+  if (typeof uri !== 'string') {
     return failure(
       message.id,
       JsonRpcErrorCode.InvalidParams,
+      'resources/read requires a URI.'
+    );
+  }
+
+  if (uri !== 'paprikaf://evidence/claims') {
+    return failure(
+      message.id,
+      JsonRpcErrorCode.ResourceNotFound,
       `Unknown resource "${String(uri)}". Known: paprikaf://evidence/claims.`
     );
   }
@@ -193,10 +243,15 @@ function handlePromptsGet(message: JsonRpcRequest): JsonRpcResponse {
   });
 }
 
+type DispatchContext = {
+  request: Request;
+  signal: AbortSignal;
+  usedMeteredTool: boolean;
+};
+
 async function handleToolsCall(
   message: JsonRpcRequest,
-  request: Request,
-  signal: AbortSignal
+  context: DispatchContext
 ): Promise<JsonRpcResponse> {
   const name = message.params?.name;
   const rawArgs = message.params?.arguments;
@@ -212,18 +267,25 @@ async function handleToolsCall(
   const tool = findTool(name);
 
   if (!tool) {
-    return success(
+    return failure(
       message.id,
-      toolError(
-        `Unknown tool "${name}". Available tools: ${TOOL_DEFINITIONS.map(
-          (definition) => definition.name
-        ).join(', ')}.`
-      ) as unknown as Record<string, unknown>
+      JsonRpcErrorCode.InvalidParams,
+      `Unknown tool "${name}". Available tools: ${TOOL_DEFINITIONS.map(
+        (definition) => definition.name
+      ).join(', ')}.`
     );
   }
 
   if (tool.metered) {
-    const decision = takeMcpRateLimit(request);
+    if (context.usedMeteredTool) {
+      return failure(
+        message.id,
+        JsonRpcErrorCode.InvalidRequest,
+        'Only one metered tool call is allowed per batch.'
+      );
+    }
+    context.usedMeteredTool = true;
+    const decision = takeMcpRateLimit(context.request);
     if (!decision.allowed) {
       return success(
         message.id,
@@ -242,14 +304,13 @@ async function handleToolsCall(
       ? (rawArgs as Record<string, unknown>)
       : {};
 
-  const result = await callTool(name, args, signal);
+  const result = await callTool(name, args, context.signal);
   return success(message.id, result as unknown as Record<string, unknown>);
 }
 
 async function dispatch(
   message: JsonRpcRequest,
-  request: Request,
-  signal: AbortSignal
+  context: DispatchContext
 ): Promise<JsonRpcResponse> {
   switch (message.method) {
     case 'initialize':
@@ -259,7 +320,7 @@ async function dispatch(
     case 'tools/list':
       return handleToolsList(message);
     case 'tools/call':
-      return handleToolsCall(message, request, signal);
+      return handleToolsCall(message, context);
     case 'resources/list':
       return handleResourcesList(message);
     case 'resources/read':
@@ -279,16 +340,42 @@ async function dispatch(
   }
 }
 
-function methodNotAllowed(protocolVersion: string, reason: string): Response {
+function methodNotAllowed(
+  protocolVersion: string,
+  allowedOrigin: string | null,
+  reason: string
+): Response {
   return jsonResponse(
     failure(null, JsonRpcErrorCode.InvalidRequest, reason),
     405,
     protocolVersion,
+    allowedOrigin,
     { Allow: 'POST, OPTIONS' }
   );
 }
 
 export async function handleMcpRequest(request: Request): Promise<Response> {
+  const originHeader = request.headers.get('origin');
+  let allowedOrigin: string | null = null;
+
+  // Per the MCP 2025-06-18 Streamable HTTP spec, validate browser Origin
+  // headers explicitly while permitting origin-less CLI and server clients.
+  if (originHeader !== null) {
+    if (!isAllowedBrowserOrigin(originHeader)) {
+      return jsonResponse(
+        failure(
+          null,
+          JsonRpcErrorCode.InvalidRequest,
+          'Origin is not allowed by this MCP endpoint.'
+        ),
+        403,
+        DEFAULT_PROTOCOL_VERSION,
+        null
+      );
+    }
+    allowedOrigin = originHeader;
+  }
+
   const headerVersion = requestedProtocolVersion(request);
 
   if (headerVersion !== null && !isProtocolVersionSupported(headerVersion)) {
@@ -299,14 +386,18 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
         `Unsupported MCP-Protocol-Version "${headerVersion}".`
       ),
       400,
-      DEFAULT_PROTOCOL_VERSION
+      DEFAULT_PROTOCOL_VERSION,
+      allowedOrigin
     );
   }
 
   const protocolVersion = headerVersion ?? DEFAULT_PROTOCOL_VERSION;
 
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders });
+    return new Response(null, {
+      status: 204,
+      headers: buildCorsHeaders(allowedOrigin),
+    });
   }
 
   // Stateless and read-only: there is no server-initiated stream to open and no
@@ -314,6 +405,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   if (request.method === 'GET') {
     return methodNotAllowed(
       protocolVersion,
+      allowedOrigin,
       'This MCP endpoint is stateless and does not offer an SSE stream. POST ' +
         'JSON-RPC messages instead.'
     );
@@ -322,6 +414,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   if (request.method === 'DELETE') {
     return methodNotAllowed(
       protocolVersion,
+      allowedOrigin,
       'This MCP endpoint does not use sessions, so there is nothing to delete.'
     );
   }
@@ -329,29 +422,19 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   if (request.method !== 'POST') {
     return methodNotAllowed(
       protocolVersion,
+      allowedOrigin,
       `${request.method} is not supported by this MCP endpoint.`
     );
   }
 
-  const declaredLength = Number(request.headers.get('content-length'));
-  if (
-    Number.isFinite(declaredLength) &&
-    declaredLength > MAX_REQUEST_BODY_BYTES
-  ) {
+  const body = await readBoundedBody(request, MAX_REQUEST_BODY_BYTES);
+
+  if (body === null) {
     return jsonResponse(
       failure(null, JsonRpcErrorCode.InvalidRequest, 'Request body too large.'),
       413,
-      protocolVersion
-    );
-  }
-
-  const body = await request.text();
-
-  if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_BODY_BYTES) {
-    return jsonResponse(
-      failure(null, JsonRpcErrorCode.InvalidRequest, 'Request body too large.'),
-      413,
-      protocolVersion
+      protocolVersion,
+      allowedOrigin
     );
   }
 
@@ -362,48 +445,119 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     return jsonResponse(
       failure(null, JsonRpcErrorCode.ParseError, 'Invalid JSON.'),
       400,
-      protocolVersion
+      protocolVersion,
+      allowedOrigin
     );
   }
 
-  const incoming = Array.isArray(payload) ? payload : [payload];
+  const batch: unknown[] | null = Array.isArray(payload) ? payload : null;
+  if (batch) {
+    // MCP 2025-06-18 removed JSON-RPC batching; older revisions stay bounded.
+    if (protocolVersion === '2025-06-18') {
+      return jsonResponse(
+        failure(
+          null,
+          JsonRpcErrorCode.InvalidRequest,
+          'JSON-RPC batches are not supported under MCP-Protocol-Version 2025-06-18.'
+        ),
+        400,
+        protocolVersion,
+        allowedOrigin
+      );
+    }
+
+    if (batch.length > MAX_LEGACY_BATCH_SIZE) {
+      return jsonResponse(
+        failure(
+          null,
+          JsonRpcErrorCode.InvalidRequest,
+          `JSON-RPC batch exceeds maximum of ${MAX_LEGACY_BATCH_SIZE} messages.`
+        ),
+        400,
+        protocolVersion,
+        allowedOrigin
+      );
+    }
+  }
+
+  const incoming = batch ?? [payload];
 
   if (incoming.length === 0) {
     return jsonResponse(
       failure(null, JsonRpcErrorCode.InvalidRequest, 'Empty JSON-RPC batch.'),
       400,
-      protocolVersion
+      protocolVersion,
+      allowedOrigin
     );
   }
 
-  const parsed = incoming.map(parseMessage);
-  const requests = parsed.filter(
-    (entry): entry is { kind: 'request'; message: JsonRpcRequest } =>
-      entry.kind === 'request'
-  );
-
-  // Notifications and responses carry nothing to answer.
-  if (requests.length === 0) {
-    return new Response(null, {
-      status: 202,
-      headers: { ...corsHeaders, 'MCP-Protocol-Version': protocolVersion },
-    });
-  }
-
+  const signal = batch
+    ? AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(LEGACY_BATCH_TIMEOUT_MS),
+      ])
+    : request.signal;
   const responses: JsonRpcResponse[] = [];
+  const context: DispatchContext = { request, signal, usedMeteredTool: false };
 
-  for (const entry of requests) {
+  for (const item of incoming) {
+    const entry = parseMessage(item);
+    if (entry.kind === 'invalid') {
+      const error = failure(
+        null,
+        JsonRpcErrorCode.InvalidRequest,
+        'Invalid JSON-RPC request.'
+      );
+      if (!batch)
+        return jsonResponse(error, 400, protocolVersion, allowedOrigin);
+      responses.push(error);
+      continue;
+    }
+    if (entry.kind !== 'request') continue;
+
+    const { message } = entry;
     try {
-      responses.push(await dispatch(entry.message, request, request.signal));
-    } catch {
+      responses.push(
+        await withinDeadline(signal, () => dispatch(message, context))
+      );
+    } catch (error) {
+      if (signal.aborted) {
+        responses.push(
+          failure(
+            message.id,
+            JsonRpcErrorCode.InternalError,
+            'Request cancelled or timed out.'
+          )
+        );
+        continue;
+      }
+      // Log only method and error class — never visitor payloads or arguments.
+      console.error(
+        JSON.stringify({
+          event: 'mcp_dispatch_error',
+          method: message.method,
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+        })
+      );
       responses.push(
         failure(
-          entry.message.id,
+          message.id,
           JsonRpcErrorCode.InternalError,
           'The server could not complete this request.'
         )
       );
     }
+  }
+
+  // Notifications and responses carry nothing to answer.
+  if (responses.length === 0) {
+    return new Response(null, {
+      status: 202,
+      headers: {
+        ...buildCorsHeaders(allowedOrigin),
+        'MCP-Protocol-Version': protocolVersion,
+      },
+    });
   }
 
   // An initialize response must carry the version it negotiated, not the one
@@ -417,8 +571,9 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       : protocolVersion;
 
   return jsonResponse(
-    Array.isArray(payload) ? responses : responses[0],
+    batch ? responses : responses[0],
     200,
-    responseVersion
+    responseVersion,
+    allowedOrigin
   );
 }

@@ -1,5 +1,3 @@
-import { strFromU8, unzipSync } from 'fflate';
-
 export const MAX_FILES = 3;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_PDF_PAGES = 50;
@@ -226,6 +224,7 @@ async function extractPdfText(
 }
 
 async function extractDocxText(file: File): Promise<string> {
+  const { strFromU8, unzipSync } = await import('fflate');
   const bytes = new Uint8Array(await file.arrayBuffer());
   let documentTooLarge = false;
   const archive = unzipSync(bytes, {
@@ -281,7 +280,7 @@ export function validateRoleFile(file: File): RoleFileKind {
 
   throw new RoleFileError(
     'unsupported-file',
-    `${file.name} is not supported. Choose a PDF, Word, text, or Markdown file.`,
+    `${file.name} is not supported. Choose a PDF, DOCX, TXT, or Markdown file.`,
     file.name
   );
 }
@@ -337,7 +336,7 @@ export async function extractRoleFile(
 
     throw new RoleFileError(
       'unreadable-file',
-      `We could not read ${file.name}. Try another file or paste the role description.`,
+      `Unable to read ${file.name}. Try another file or paste the role description.`,
       file.name
     );
   }

@@ -1,3 +1,4 @@
+import { readBoundedBody } from './body.js';
 import { createFitRateLimiter } from './rate-limit.js';
 import {
   fetchRoleFromUrl,
@@ -82,8 +83,8 @@ export async function handleRoleSourceRequest(
     );
   }
 
-  const body = await request.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
+  const body = await readBoundedBody(request, MAX_BODY_BYTES);
+  if (body === null) {
     return errorResponse(413, 'too-large', 'That request is too large.');
   }
 

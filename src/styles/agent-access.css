@@ -1,0 +1,183 @@
+.agent-disclosure {
+  padding-block: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.agent-disclosure > button {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.25rem;
+}
+.agent-disclosure > button:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--ink);
+}
+#agent-console {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+#agent-console > div {
+  overflow: hidden;
+  min-height: 0;
+}
+#agent-console[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #agent-console {
+    transition:
+      grid-template-rows 200ms var(--ease-out),
+      opacity 180ms ease-out;
+  }
+  .agent-access__indicator {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      width 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+.agent-access {
+  padding: 0.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.agent-access__tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 0.2rem;
+}
+.agent-access__tabs button,
+.agent-access__action {
+  min-height: 1.75rem;
+}
+.agent-access__tabs button[aria-selected='true'] {
+  color: var(--ink);
+}
+.agent-access__tabs[data-ready='false'] button[aria-selected='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.agent-access__indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: var(--tab-w, 0px);
+  transform: translate(var(--tab-x, 0px), var(--tab-y, 0px));
+  background: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+}
+.agent-access__indicator[data-visible='true'] {
+  opacity: 1;
+}
+.agent-access [role='tabpanel'] {
+  min-width: 0;
+}
+.agent-access__console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+.agent-access__console[data-mcp='true'] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.agent-access__command {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 var(--text-meta) / 1.6 var(--font-mono);
+}
+.agent-access__response pre {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  font: 400 var(--text-meta) / 1.6 var(--font-mono);
+}
+.agent-access__action,
+.agent-access__inspect,
+.agent-access__note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+.agent-access__action {
+  color: var(--ink);
+}
+.agent-access__action svg,
+.agent-access__inspect svg,
+.agent-access__note svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.agent-access__copy {
+  grid-area: 1/2;
+  min-width: 4.1rem;
+}
+.agent-access__ping {
+  grid-area: 1/3;
+}
+.agent-access__ping[aria-disabled='true'] {
+  cursor: progress;
+}
+.agent-access__feedback,
+.agent-access__response {
+  grid-column: 1/-1;
+  margin-top: 0.35rem;
+}
+.agent-access__response summary {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.agent-access__response[open] .agent-access__inspect svg {
+  rotate: 90deg;
+}
+.agent-access__response pre {
+  max-height: 12rem;
+  padding: 0.5rem;
+  background: var(--surface);
+}
+.agent-access__note {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+.agent-access :is(button, summary, a):hover {
+  color: var(--ink);
+}
+@media (max-width: 44rem) {
+  .agent-access {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
+@media (pointer: coarse) {
+  .agent-access__tabs button,
+  .agent-access__action {
+    min-height: 2rem;
+  }
+}
+@media (max-width: 32rem) {
+  .agent-access__console[data-mcp='true'] {
+    grid-template-columns: 1fr auto;
+  }
+  .agent-access__console[data-mcp='true'] .agent-access__command {
+    grid-column: 1/-1;
+  }
+  .agent-access__console[data-mcp='true'] .agent-access__copy {
+    grid-area: 2/1;
+    justify-self: start;
+    justify-content: start;
+  }
+  .agent-access__ping {
+    grid-area: 2/2;
+  }
+}

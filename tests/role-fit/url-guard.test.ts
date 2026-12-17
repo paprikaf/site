@@ -51,10 +51,53 @@ describe('address classification', () => {
     expect(isBlockedAddress('2606:4700::1111', 6)).toBe(false);
   });
 
-  it('applies the IPv4 rules to IPv4-mapped IPv6', () => {
+  it('blocks documentation, dummy, and SRv6 IPv6 prefixes at their boundaries', () => {
+    for (const address of [
+      '3fff::',
+      '3fff:fff:ffff::1',
+      '100:0:0:1::1',
+      '5f00:ffff::1',
+    ]) {
+      expect(isBlockedAddress(address, 6), address).toBe(true);
+    }
+    for (const address of ['3fff:1000::1', '100:0:0:2::1', '5f01::1']) {
+      expect(isBlockedAddress(address, 6), address).toBe(false);
+    }
+  });
+
+  it('applies the IPv4 rules to IPv4-mapped IPv6 in both dotted and hex forms', () => {
     expect(isBlockedAddress('::ffff:127.0.0.1', 6)).toBe(true);
     expect(isBlockedAddress('::ffff:169.254.169.254', 6)).toBe(true);
+    expect(isBlockedAddress('::ffff:a9fe:a9fe', 6)).toBe(true);
+    expect(isBlockedAddress('::ffff:a00:1', 6)).toBe(true);
+    expect(isBlockedAddress('0:0:0:0:0:ffff:7f00:1', 6)).toBe(true);
+    expect(isBlockedAddress('::ffff:6440:1', 6)).toBe(true); // 100.64.0.1 CGNAT
     expect(isBlockedAddress('::ffff:8.8.8.8', 6)).toBe(false);
+    expect(isBlockedAddress('::ffff:808:808', 6)).toBe(false);
+  });
+
+  it('applies IPv4 rules to RFC 6052 NAT64 and blocks RFC 8215 local-use NAT64', () => {
+    expect(isBlockedAddress('64:ff9b::a00:1', 6)).toBe(true); // 10.0.0.1
+    expect(isBlockedAddress('64:ff9b::a9fe:a9fe', 6)).toBe(true); // 169.254.169.254
+    expect(isBlockedAddress('64:ff9b::6440:1', 6)).toBe(true); // 100.64.0.1 CGNAT
+    expect(isBlockedAddress('64:ff9b:1::808:808', 6)).toBe(true); // RFC 8215 local-use
+    expect(isBlockedAddress('64:ff9b::3ae:ff75', 6)).toBe(false); // DNS64 public 3.174.255.117
+  });
+
+  it('blocks 6to4, Teredo, IPv4-compatible, and malformed IPv6 ranges', () => {
+    for (const address of [
+      '64:ff9b:1::1',
+      '2002:7f00:1::',
+      '2001:0::1',
+      '2001:db8::1',
+      '100::1',
+      '::10.0.0.1',
+      '::ffff:0:10.0.0.1',
+      'fec0::1',
+      'not-an-ip',
+    ]) {
+      expect(isBlockedAddress(address, 6), address).toBe(true);
+    }
   });
 });
 
@@ -77,22 +120,36 @@ describe('assertPublicUrl', () => {
   it('blocks local and internal hostnames without resolving them', async () => {
     for (const host of [
       'https://localhost/x',
+      'https://localhost./x',
       'https://api.localhost/x',
       'https://printer.local/x',
       'https://vault.internal/x',
       'https://metadata.google.internal/x',
+      'https://metadata.google.internal./x',
     ]) {
       expect(await guardFailure(host), host).toBe('blocked-host');
     }
   });
 
-  it('blocks literal private addresses that would skip DNS', async () => {
+  it('blocks literal private addresses through WHATWG URL canonicalization', async () => {
     for (const host of [
       'https://169.254.169.254/latest/meta-data/',
       'https://127.0.0.1/admin',
+      'https://127.1/admin',
+      'https://0x7f000001/admin',
+      'https://2130706433/admin',
       'https://10.0.0.5/internal',
+      'https://100.64.0.1/tailnet',
       'https://[::1]/admin',
       'https://[fd00::1]/admin',
+      'https://[::ffff:a9fe:a9fe]/latest/meta-data/',
+      'https://[::ffff:169.254.169.254]/latest/meta-data/',
+      'https://[::ffff:10.0.0.1]/internal',
+      'https://[0:0:0:0:0:ffff:7f00:1]/admin',
+      'https://[64:ff9b::a00:1]/internal',
+      'https://[64:ff9b:1::a00:1]/internal',
+      'https://[2002:7f00:1::]/admin',
+      'https://[2001:0::1]/admin',
     ]) {
       expect(await guardFailure(host), host).toBe('blocked-address');
     }

@@ -8,8 +8,9 @@ published on the site, which is why it needs no OAuth.
 
 ## Connect
 
-The homepage hero offers four one-line ways in: a prompt, the Claude Code
-command, the skill, and this URL. This section has the steps for each client.
+Open [For agents](https://paprikaf.com/#ask-your-ai) at the bottom of the
+homepage for the prompt, Claude Code command, skill, or MCP URL. The MCP tab
+also lets you ping the server and inspect its JSON response.
 The client labels were checked against each vendor's docs in September 2026.
 ChatGPT renamed Connectors to Apps in December 2025 and to Plugins in July
 2026, so expect these labels to change again.
@@ -79,7 +80,7 @@ gemini mcp add --transport http paprikaf https://paprikaf.com/api/mcp
 ### Without MCP
 
 - **Prompt.** Any assistant that can open a page can start from
-  `Read paprikaf.com/llms.txt and tell me what Ahmed has built`.
+  `Summarize paprikaf.com/llms.txt`.
 - **Skill.** `npx skills add paprikaf/site --skill paprikaf` installs
   [`skills/paprikaf/SKILL.md`](../skills/paprikaf/SKILL.md). It tells an agent
   where the evidence lives and what not to overclaim. Pass `--skill`, because
@@ -150,14 +151,17 @@ is stateless and read-only, which is the subset of the Streamable HTTP
 transport that needs no session store and no SSE:
 
 - `POST` carrying one JSON-RPC request returns one `application/json` response.
-- `POST` carrying a notification or a response returns `202 Accepted`.
+- A valid notification or response receives `202 Accepted` with no body.
+  Invalid envelopes return `-32600`, unknown tools return `-32602`, and missing
+  resources return `-32002`.
+- Version `2025-06-18` rejects batches. Legacy batches accept up to ten
+  messages, share a 25-second dispatch deadline, and allow one `compare_role`
+  call. Each invalid member receives its own error.
 - `GET` and `DELETE` return `405`, which the transport spec allows for a server
   that offers no server-initiated stream and keeps no sessions.
 - No `Mcp-Session-Id` is issued, so clients need not track one.
 - `MCP-Protocol-Version` is validated when present and echoed on the response.
   Supported: `2025-06-18`, `2025-03-26`, `2024-11-05`.
-
-That is roughly 300 lines in `server/mcp/`, with no new runtime dependency.
 
 ## Safety boundaries
 
@@ -171,16 +175,23 @@ That is roughly 300 lines in `server/mcp/`, with no new runtime dependency.
 - `compare_role` is metered per client address with its own limiter, separate
   from `/api/fit`, so website traffic and agent traffic cannot starve each
   other. The free lookups stay available to a client that exhausts the quota.
-- CORS is open because the data is public and no credential is involved.
+- The server checks every browser `Origin`, including preflight requests, and
+  returns HTTP 403 for an untrusted origin. It echoes only the allowed origin
+  and sets `Vary: Origin`. CLI and server requests may omit `Origin`.
+- The HTTPS allowlist covers `paprikaf.com`, `www.paprikaf.com`, `claude.ai`,
+  `chatgpt.com`, and `chat.openai.com`. Preview origins must exactly match
+  `https://${VERCEL_URL}` or `https://${VERCEL_BRANCH_URL}` when configured.
+  Local development allows HTTP on `localhost`, `127.0.0.1`, and `[::1]` at
+  any port.
 
 ## Local development
 
-`vite dev` serves the SPA but not the `api/` functions. To exercise the
-endpoint locally, wrap the handler in a Node server and POST JSON-RPC to it, or
-run `vercel dev`.
+Run `pnpm dev`. The Vite plugin in [dev-api-plugin.ts](../dev-api-plugin.ts)
+serves `/api/mcp`, `/api/fit`, and `/api/role-source` alongside the site.
+Use the port Vite prints if it differs from 5173.
 
 ```bash
-curl -s -X POST http://localhost:3000/api/mcp \
+curl -s -X POST http://localhost:5173/api/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'

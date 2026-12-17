@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  fetchRoleFromUrl,
   htmlToText,
   parseGreenhouseUrl,
 } from '../../server/role-fit/url-source';
+import * as guard from '../../server/role-fit/url-guard';
 import { MIN_ROLE_TEXT_LENGTH } from '../../server/role-fit/validation';
 
 // A synthetic posting shaped like a real job board page: nav and footer chrome,
@@ -107,5 +109,90 @@ describe('htmlToText', () => {
     expect(text).not.toContain('Privacy policy'); // footer
     // A decoded "&" is correct ("design & go-to-market"); an encoded one is not.
     expect(text).not.toMatch(/&(amp|lt|gt|quot|rsquo|mdash|nbsp|#\d+);/);
+  });
+});
+
+describe('fetchRoleFromUrl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('validates the initial hostname once, then checks each new redirect target', async () => {
+    const check = vi
+      .spyOn(guard, 'assertPublicUrl')
+      .mockImplementation(async (raw) => new URL(raw));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(Response.redirect('https://jobs.example.org/next'))
+      .mockResolvedValueOnce(
+        new Response(jobPageHtml, { headers: { 'Content-Type': 'text/html' } })
+      );
+    vi.stubGlobal('fetch', fetcher);
+
+    await fetchRoleFromUrl(
+      'https://jobs.example.org/job',
+      new AbortController().signal
+    );
+    expect(check.mock.calls).toEqual([
+      ['https://jobs.example.org/job'],
+      ['https://jobs.example.org/next'],
+    ]);
+    expect(fetcher.mock.calls[0][1].signal).toBe(
+      fetcher.mock.calls[1][1].signal
+    );
+  });
+
+  it('bounds initial DNS resolution with the same nine-second deadline', async () => {
+    const deadline = new AbortController();
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(deadline.signal);
+    vi.spyOn(guard, 'assertPublicUrl').mockImplementationOnce(() => {
+      queueMicrotask(() => deadline.abort());
+      return new Promise(() => {});
+    });
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+
+    await expect(
+      fetchRoleFromUrl(
+        'https://jobs.example.org/job',
+        new AbortController().signal
+      )
+    ).rejects.toMatchObject({ code: 'unreachable' });
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(9000);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('cancels the response stream immediately on declared overflow', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({ cancel });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(body, {
+          headers: { 'Content-Type': 'text/html', 'Content-Length': '2000001' },
+        })
+      )
+    );
+    await expect(
+      fetchRoleFromUrl('https://1.1.1.1/job', new AbortController().signal)
+    ).rejects.toMatchObject({ code: 'too-large' });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('reports blocked redirect destinations just like blocked initial links', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(Response.redirect('https://[::1]/'));
+    vi.stubGlobal('fetch', fetcher);
+    await expect(
+      fetchRoleFromUrl('https://1.1.1.1/job', new AbortController().signal)
+    ).rejects.toMatchObject({
+      code: 'blocked-host',
+      message: expect.stringContaining('Paste the description'),
+    });
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 });
