@@ -147,319 +147,12 @@ export const projects: Project[] = [
     links: [{ label: '3p-packaging.tn', href: 'https://3p-packaging.tn' }],
   },
   {
-    id: 'mcp',
-    evidenceId: 'mcp',
-    kind: 'system',
-    title: 'Builder CMS MCP Server',
-    shortTitle: 'Builder CMS MCP',
-    year: '2023–25',
-    ownership: 'Built v1',
-    organization: 'Builder.io',
-    featured: true,
-    summary:
-      'First production MCP server giving AI clients typed tools to query models and custom components, search assets, generate and duplicate entries or A/B variations, and manage targeting.',
-    story: [
-      'Teams were copying Builder schemas, component metadata, and JSON into AI assistants by hand.',
-      'I built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP. It exposes Builder Space schemas, registered custom components, design metadata, digital assets, and content authoring operations — including creating, duplicating, targeting, and generating A/B variations — through typed Builder API contracts. A broader Builder.io engineering team owns and continues expanding the server today.',
-    ],
-    highlights: [
-      'Exposes model schemas, page hierarchy, registered custom components, design tokens, and templates so AI clients generate layouts grounded in the Space’s real design system.',
-      'Covers asset search, two-step ID-first content search for large spaces, entry creation and duplication, A/B and targeting variations, scheduling, and reusable Symbols.',
-      'Took the server from initial design to production launch and public documentation before transitioning ongoing ownership and expansion to Builder’s core team.',
-    ],
-    stack: [
-      tech(
-        'MCP',
-        'Exposes schemas, asset search, custom component metadata, content authoring, and variations over Streamable HTTP.'
-      ),
-      tech(
-        'TypeScript',
-        'Validates MCP tool input schemas and Builder API payload contracts.'
-      ),
-      tech(
-        'Node.js',
-        'Hosts the MCP server runtime bridging tool calls to Builder’s HTTP APIs.'
-      ),
-      tech(
-        'OAuth',
-        'Uses OAuth 2.0 with dynamic client registration for Space-scoped client sessions.'
-      ),
-      tech(
-        'Builder API',
-        'Reads model schemas, assets, custom components, and design tokens, and mutates content entries, variations, and Symbols.'
-      ),
-    ],
-    links: [
-      {
-        label: 'Builder MCP docs',
-        href: 'https://www.builder.io/c/docs/mcp-builder-server',
-      },
-    ],
-  },
-  {
-    id: 'operational-ai',
-    evidenceId: 'operational-ai',
-    kind: 'system',
-    title: 'Internal AI GTM Platform',
-    shortTitle: 'AI GTM Platform',
-    year: 'Now',
-    ownership: 'Current work',
-    organization: 'Builder.io',
-    summary:
-      'Multi-model internal platform for Builder.io’s sales and marketing teams covering account research, territory planning, and Slack-reviewed inbound triage.',
-    story: [
-      'Sales reps had to piece together CRM records, product usage, and external research before they could decide who to contact.',
-      'I built Builder.io’s internal AI GTM platform to bring those signals into territory planning, account dashboards, and inbound triage. Reps reviewed the agent’s decisions and draft replies in Slack. Their corrections shaped the qualification rules and wording before I automated follow-ups in HubSpot. This is my account of internal work.',
-    ],
-    highlights: [
-      'The triage agent distinguishes qualified leads, recycling, nurturing, bots, and partnership inquiries.',
-      'Research, synthesis, and classification use different models based on complexity, latency budgets, and evaluation results.',
-      'Teams generate territories from prompts, customer profiles, or templates. A target account’s first login triggers a contact lookup.',
-    ],
-    stack: [
-      tech(
-        'Multi-model LLMs',
-        'Routes research, enrichment, and triage steps by task complexity, latency, and eval accuracy.'
-      ),
-      tech(
-        'TypeScript',
-        'Orchestrates signal pipelines, enrichment adapters, and CRM workflow contracts.'
-      ),
-      tech(
-        'HubSpot',
-        'Syncs account/contact state and runs gated follow-up sequences after triage.'
-      ),
-      tech(
-        'Slack',
-        'Hosts the human-in-the-loop review queue used to evaluate and tune inbound triage.'
-      ),
-      tech(
-        'Exa',
-        'Retrieves web research sources for account briefs alongside Parallel AI and Similarweb.'
-      ),
-      tech(
-        'Clay',
-        'Runs structured company and contact enrichment waterfalls.'
-      ),
-      tech(
-        'Apollo',
-        'Resolves target-persona contacts when accounts enter territory or signal workflows.'
-      ),
-    ],
-    links: [{ label: 'Résumé entry', href: '/resume#operational-ai' }],
-  },
-  {
-    id: 'crate',
-    evidenceId: 'crate',
-    kind: 'product',
-    title: 'Crate',
-    shortTitle: 'Crate',
-    year: 'Now',
-    ownership: 'Building',
-    organization: 'Independent',
-    featured: true,
-    relatedProjectId: 'discogs-sdk',
-    image: {
-      src: '/work/crate.webp',
-      alt: 'Crate’s record room landing page, with a vinyl record and the option to connect a Discogs collection.',
-    },
-    summary:
-      'DJ record room on TanStack Start, Convex, and Cloudflare Workers that syncs Discogs collections, resolves playable tracks, and embeds live playlists.',
-    story: [
-      'I wanted to listen through my Discogs collection and put a DJ set in order.',
-      'I started Crate so DJs can sign in with Discogs, search their records, play tracks through YouTube, and share a playlist. The player on this site follows changes I make in Crate. I’m the main contributor, and another developer has contributed too. MCP support is planned.',
-    ],
-    highlights: [
-      'A custom ConvexCredentials provider binds each Discogs request token to a browser nonce. Access token secrets stay on the server.',
-      'Convex verifies YouTube matches in batches of up to 20 searches with quota backoff. Listeners reuse those matches.',
-      'Workers and Convex actions use my Discogs SDK. Playlists support private, unlisted, and public visibility with replaceable share links.',
-    ],
-    stack: [
-      tech(
-        'TanStack Start',
-        'Serves the record room, public /p/ share pages, and /embed/ playlist routes.'
-      ),
-      tech(
-        'React',
-        'Renders the collection browser, track queue, and embeddable player.'
-      ),
-      tech(
-        'TypeScript',
-        'Types Convex schemas, playlist visibility states, and Discogs sync payloads.'
-      ),
-      tech(
-        'Convex',
-        'Stores collections and playlists, runs Discogs ConvexCredentials auth, and batches YouTube lookups.'
-      ),
-      tech(
-        'Cloudflare Workers',
-        'Hosts the Vite-bundled application at the edge.'
-      ),
-      tech(
-        'Discogs',
-        'Supplies OAuth 1.0a identity, collection sync, and release metadata via @cr8.audio/discogs-sdk.'
-      ),
-    ],
-    links: [
-      { label: 'cr8.audio', href: 'https://cr8.audio' },
-      { label: 'Crate source', href: 'https://github.com/Cr8-audio/app' },
-    ],
-  },
-  {
-    id: 'discogs-sdk',
-    evidenceId: 'discogs-sdk',
-    kind: 'system',
-    title: '@cr8.audio/discogs-sdk',
-    shortTitle: 'Discogs SDK',
-    year: '2026',
-    ownership: 'Creator + maintainer',
-    organization: 'Open source',
-    relatedProjectId: 'crate',
-    summary:
-      'Zero-dependency TypeScript client for the Discogs API with OAuth 1.0a, rate-limit backoff, and CI-enforced Cloudflare Workers compatibility.',
-    story: [
-      'Earlier releases of my Discogs client pulled Node built-ins into the default export and broke Cloudflare Workers builds.',
-      'For v3.0.0, I rebuilt the client around fetch, TextEncoder, and btoa, moved the local OAuth callback server into its own export, and removed all runtime dependencies. I maintain the package on npm with provenance publishing enabled.',
-    ],
-    highlights: [
-      'ESLint restricts Node imports and CI scans both edge bundles for built-ins after compilation.',
-      'The root exports DiscogsSDK. The ./utils entry exposes rate-limit and error helpers, and ./node isolates NodeAuth.',
-      'The client honors Retry-After on 429 responses and throws a typed RateLimitError when retries run out.',
-    ],
-    stack: [
-      tech(
-        'TypeScript',
-        'Ships strict dual ESM/CJS types for Discogs auth, search, collection, and identity endpoints.'
-      ),
-      tech(
-        'OAuth 1.0a',
-        'Signs Discogs requests via Web-standard encoding with pluggable StorageAdapter token persistence.'
-      ),
-      tech(
-        'Cloudflare Workers',
-        'Verified by ESLint and CI bundle scans that keep Node built-ins out of root and ./utils exports.'
-      ),
-      tech(
-        'Node.js',
-        'Isolated to the optional ./node export for local CLI NodeAuth callback servers.'
-      ),
-    ],
-    links: [
-      {
-        label: 'npm package',
-        href: 'https://www.npmjs.com/package/@cr8.audio/discogs-sdk',
-      },
-      {
-        label: 'Discogs SDK source',
-        href: 'https://github.com/Cr8-audio/discogs-sdk',
-      },
-    ],
-  },
-  {
-    id: 'academy',
-    evidenceId: 'academy',
-    kind: 'product',
-    title: 'Builder Academy',
-    shortTitle: 'Builder Academy',
-    year: '2023–25',
-    ownership: 'Built',
-    organization: 'Builder.io',
-    image: {
-      src: '/work/academy.webp',
-      alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
-    },
-    summary:
-      'Course platform built from zero on React, TypeScript, Convex, and Builder CMS for Builder.io learners, including progress tracking and integrations.',
-    story: [
-      'Builder customers and partners needed a way to learn the platform at their own pace.',
-      'I built Builder Academy from scratch on React, TypeScript, and Convex, using Builder.io as the CMS, and owned the initial application engineering from learner progress tracking to platform integrations. Enablement and content teammates joined later. A broader team maintains the platform today.',
-    ],
-    highlights: [
-      'Convex backs learner state and saved progress so customers and partners can pick up courses where they left off.',
-      'Builder.io acts as the CMS so enablement and content teams can update the curriculum without an application deployment.',
-      'I documented the application and its content models for the team taking over maintenance.',
-    ],
-    stack: [
-      tech(
-        'React',
-        'Renders the course catalog, lesson views, and learner progress states.'
-      ),
-      tech(
-        'TypeScript',
-        'Models course structures, completion state, and platform integration contracts.'
-      ),
-      tech(
-        'Convex',
-        'Stores learner progress, course completion state, and backend application data.'
-      ),
-      tech(
-        'Builder.io',
-        'Serves as the CMS for enablement-authored curriculum content and visual pages.'
-      ),
-    ],
-    links: [
-      { label: 'academy.builder.io', href: 'https://academy.builder.io' },
-    ],
-  },
-  {
-    id: 'numedia',
-    evidenceId: 'numedia',
-    kind: 'product',
-    title: 'Numedia E-commerce & Infrastructure',
-    shortTitle: 'Numedia',
-    year: '2026',
-    ownership: 'Built',
-    organization: 'Technical advisory',
-    image: {
-      src: '/work/numedia.webp',
-      alt: 'Numedia’s French-language storefront displays computer accessories, appliances, and prices in Tunisian dinars.',
-    },
-    summary:
-      'Migrated a Tunisian Next.js + Payload CMS storefront and PostgreSQL database onto containerized Ubuntu Linux behind Cloudflare with automated encrypted backups.',
-    story: [
-      'Numedia needed to move its French-language storefront to infrastructure the team could operate itself.',
-      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database to Ubuntu Linux. I containerized the runtime, set up HTTPS and media delivery through Cloudflare, and automated encrypted backups. Host and access details stay private.',
-    ],
-    highlights: [
-      'The migration covered the Next.js 16 storefront, Payload CMS 3 admin and API, and PostgreSQL data.',
-      'Docker packages the application for repeatable deployments. Cloudflare caches product imagery.',
-      'Scheduled, encrypted database backups cover catalog and order data.',
-    ],
-    stack: [
-      tech(
-        'Next.js',
-        'Serves the storefront frontend and embedded Payload CMS 3 routes.'
-      ),
-      tech(
-        'Payload CMS',
-        'Manages the e-commerce product catalog, media storage, and admin workflows.'
-      ),
-      tech(
-        'PostgreSQL',
-        'Stores the Payload CMS catalog, storefront records, and relational state.'
-      ),
-      tech(
-        'Docker',
-        'Containerizes the storefront runtime for repeatable deployments on Ubuntu.'
-      ),
-      tech(
-        'Cloudflare',
-        'Terminates HTTPS, protects the origin, and caches product imagery.'
-      ),
-      tech(
-        'Ubuntu Linux',
-        'Hosts the containerized storefront, PostgreSQL database, and encrypted backup jobs.'
-      ),
-    ],
-    links: [],
-  },
-  {
     id: 'galite',
     evidenceId: 'galite',
     kind: 'product',
     title: 'Galite',
     shortTitle: 'Galite',
-    year: 'Now',
+    year: '2026–Now',
     ownership: 'Building (alpha)',
     organization: 'Independent',
     image: {
@@ -515,7 +208,7 @@ export const projects: Project[] = [
     kind: 'product',
     title: 'Nomad',
     shortTitle: 'Nomad',
-    year: 'Now',
+    year: '2026–Now',
     ownership: 'Building',
     organization: 'Open source',
     image: {
@@ -601,12 +294,64 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'operational-ai',
+    evidenceId: 'operational-ai',
+    kind: 'system',
+    title: 'Internal AI GTM Platform',
+    shortTitle: 'AI GTM Platform',
+    year: '2025–Now',
+    ownership: 'Current work',
+    organization: 'Builder.io',
+    summary:
+      'Multi-model internal platform for Builder.io’s sales and marketing teams covering account research, territory planning, and Slack-reviewed inbound triage.',
+    story: [
+      'Sales reps had to piece together CRM records, product usage, and external research before they could decide who to contact.',
+      'I built Builder.io’s internal AI GTM platform to bring those signals into territory planning, account dashboards, and inbound triage. Reps reviewed the agent’s decisions and draft replies in Slack. Their corrections shaped the qualification rules and wording before I automated follow-ups in HubSpot. This is my account of internal work.',
+    ],
+    highlights: [
+      'The triage agent distinguishes qualified leads, recycling, nurturing, bots, and partnership inquiries.',
+      'Research, synthesis, and classification use different models based on complexity, latency budgets, and evaluation results.',
+      'Teams generate territories from prompts, customer profiles, or templates. A target account’s first login triggers a contact lookup.',
+    ],
+    stack: [
+      tech(
+        'Multi-model LLMs',
+        'Routes research, enrichment, and triage steps by task complexity, latency, and eval accuracy.'
+      ),
+      tech(
+        'TypeScript',
+        'Orchestrates signal pipelines, enrichment adapters, and CRM workflow contracts.'
+      ),
+      tech(
+        'HubSpot',
+        'Syncs account/contact state and runs gated follow-up sequences after triage.'
+      ),
+      tech(
+        'Slack',
+        'Hosts the human-in-the-loop review queue used to evaluate and tune inbound triage.'
+      ),
+      tech(
+        'Exa',
+        'Retrieves web research sources for account briefs alongside Parallel AI and Similarweb.'
+      ),
+      tech(
+        'Clay',
+        'Runs structured company and contact enrichment waterfalls.'
+      ),
+      tech(
+        'Apollo',
+        'Resolves target-persona contacts when accounts enter territory or signal workflows.'
+      ),
+    ],
+    links: [{ label: 'Résumé entry', href: '/resume#operational-ai' }],
+  },
+  {
     id: 'portfolio',
     evidenceId: 'portfolio',
     kind: 'system',
     title: 'paprikaf.com',
     shortTitle: 'paprikaf.com',
-    year: 'Now',
+    year: '2025–Now',
     ownership: 'Creator + maintainer',
     organization: 'Open source',
     summary:
@@ -659,6 +404,261 @@ export const projects: Project[] = [
       {
         label: 'Role-fit architecture',
         href: 'https://github.com/paprikaf/site/blob/main/ROLE_FIT_SYSTEM.md',
+      },
+    ],
+  },
+  {
+    id: 'numedia',
+    evidenceId: 'numedia',
+    kind: 'product',
+    title: 'Numedia E-commerce & Infrastructure',
+    shortTitle: 'Numedia',
+    year: '2025–26',
+    ownership: 'Built',
+    organization: 'Technical advisory',
+    image: {
+      src: '/work/numedia.webp',
+      alt: 'Numedia’s French-language storefront displays computer accessories, appliances, and prices in Tunisian dinars.',
+    },
+    summary:
+      'Migrated a Tunisian Next.js + Payload CMS storefront and PostgreSQL database onto containerized Ubuntu Linux behind Cloudflare with automated encrypted backups.',
+    story: [
+      'Numedia needed to move its French-language storefront to infrastructure the team could operate itself.',
+      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database to Ubuntu Linux. I containerized the runtime, set up HTTPS and media delivery through Cloudflare, and automated encrypted backups. Host and access details stay private.',
+    ],
+    highlights: [
+      'The migration covered the Next.js 16 storefront, Payload CMS 3 admin and API, and PostgreSQL data.',
+      'Docker packages the application for repeatable deployments. Cloudflare caches product imagery.',
+      'Scheduled, encrypted database backups cover catalog and order data.',
+    ],
+    stack: [
+      tech(
+        'Next.js',
+        'Serves the storefront frontend and embedded Payload CMS 3 routes.'
+      ),
+      tech(
+        'Payload CMS',
+        'Manages the e-commerce product catalog, media storage, and admin workflows.'
+      ),
+      tech(
+        'PostgreSQL',
+        'Stores the Payload CMS catalog, storefront records, and relational state.'
+      ),
+      tech(
+        'Docker',
+        'Containerizes the storefront runtime for repeatable deployments on Ubuntu.'
+      ),
+      tech(
+        'Cloudflare',
+        'Terminates HTTPS, protects the origin, and caches product imagery.'
+      ),
+      tech(
+        'Ubuntu Linux',
+        'Hosts the containerized storefront, PostgreSQL database, and encrypted backup jobs.'
+      ),
+    ],
+    links: [],
+  },
+  {
+    id: 'mcp',
+    evidenceId: 'mcp',
+    kind: 'system',
+    title: 'Builder CMS MCP Server',
+    shortTitle: 'Builder CMS MCP',
+    year: '2025',
+    ownership: 'Built v1',
+    organization: 'Builder.io',
+    featured: true,
+    summary:
+      'First production MCP server giving AI clients typed tools to query models and custom components, search assets, generate and duplicate entries or A/B variations, and manage targeting.',
+    story: [
+      'Teams were copying Builder schemas, component metadata, and JSON into AI assistants by hand.',
+      'I built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js over Streamable HTTP. It exposes Builder Space schemas, registered custom components, design metadata, digital assets, and content authoring operations — including creating, duplicating, targeting, and generating A/B variations — through typed Builder API contracts. A broader Builder.io engineering team owns and continues expanding the server today.',
+    ],
+    highlights: [
+      'Exposes model schemas, page hierarchy, registered custom components, design tokens, and templates so AI clients generate layouts grounded in the Space’s real design system.',
+      'Covers asset search, two-step ID-first content search for large spaces, entry creation and duplication, A/B and targeting variations, scheduling, and reusable Symbols.',
+      'Took the server from initial design to production launch and public documentation before transitioning ongoing ownership and expansion to Builder’s core team.',
+    ],
+    stack: [
+      tech(
+        'MCP',
+        'Exposes schemas, asset search, custom component metadata, content authoring, and variations over Streamable HTTP.'
+      ),
+      tech(
+        'TypeScript',
+        'Validates MCP tool input schemas and Builder API payload contracts.'
+      ),
+      tech(
+        'Node.js',
+        'Hosts the MCP server runtime bridging tool calls to Builder’s HTTP APIs.'
+      ),
+      tech(
+        'OAuth',
+        'Uses OAuth 2.0 with dynamic client registration for Space-scoped client sessions.'
+      ),
+      tech(
+        'Builder API',
+        'Reads model schemas, assets, custom components, and design tokens, and mutates content entries, variations, and Symbols.'
+      ),
+    ],
+    links: [
+      {
+        label: 'Builder MCP docs',
+        href: 'https://www.builder.io/c/docs/mcp-builder-server',
+      },
+    ],
+  },
+  {
+    id: 'academy',
+    evidenceId: 'academy',
+    kind: 'product',
+    title: 'Builder Academy',
+    shortTitle: 'Builder Academy',
+    year: '2024–25',
+    ownership: 'Built',
+    organization: 'Builder.io',
+    image: {
+      src: '/work/academy.webp',
+      alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
+    },
+    summary:
+      'Course platform built from zero on React, TypeScript, Convex, and Builder CMS for Builder.io learners, including progress tracking and integrations.',
+    story: [
+      'Builder customers and partners needed a way to learn the platform at their own pace.',
+      'I built Builder Academy from scratch on React, TypeScript, and Convex, using Builder.io as the CMS, and owned the initial application engineering from learner progress tracking to platform integrations. Enablement and content teammates joined later. A broader team maintains the platform today.',
+    ],
+    highlights: [
+      'Convex backs learner state and saved progress so customers and partners can pick up courses where they left off.',
+      'Builder.io acts as the CMS so enablement and content teams can update the curriculum without an application deployment.',
+      'I documented the application and its content models for the team taking over maintenance.',
+    ],
+    stack: [
+      tech(
+        'React',
+        'Renders the course catalog, lesson views, and learner progress states.'
+      ),
+      tech(
+        'TypeScript',
+        'Models course structures, completion state, and platform integration contracts.'
+      ),
+      tech(
+        'Convex',
+        'Stores learner progress, course completion state, and backend application data.'
+      ),
+      tech(
+        'Builder.io',
+        'Serves as the CMS for enablement-authored curriculum content and visual pages.'
+      ),
+    ],
+    links: [
+      { label: 'academy.builder.io', href: 'https://academy.builder.io' },
+    ],
+  },
+  {
+    id: 'crate',
+    evidenceId: 'crate',
+    kind: 'product',
+    title: 'Crate',
+    shortTitle: 'Crate',
+    year: '2024–Now',
+    ownership: 'Building',
+    organization: 'Independent',
+    featured: true,
+    relatedProjectId: 'discogs-sdk',
+    image: {
+      src: '/work/crate.webp',
+      alt: 'Crate’s record room landing page, with a vinyl record and the option to connect a Discogs collection.',
+    },
+    summary:
+      'DJ record room on TanStack Start, Convex, and Cloudflare Workers that syncs Discogs collections, resolves playable tracks, and embeds live playlists.',
+    story: [
+      'I wanted to listen through my Discogs collection and put a DJ set in order.',
+      'I started Crate so DJs can sign in with Discogs, search their records, play tracks through YouTube, and share a playlist. The player on this site follows changes I make in Crate. I’m the main contributor, and another developer has contributed too. MCP support is planned.',
+    ],
+    highlights: [
+      'A custom ConvexCredentials provider binds each Discogs request token to a browser nonce. Access token secrets stay on the server.',
+      'Convex verifies YouTube matches in batches of up to 20 searches with quota backoff. Listeners reuse those matches.',
+      'Workers and Convex actions use my Discogs SDK. Playlists support private, unlisted, and public visibility with replaceable share links.',
+    ],
+    stack: [
+      tech(
+        'TanStack Start',
+        'Serves the record room, public /p/ share pages, and /embed/ playlist routes.'
+      ),
+      tech(
+        'React',
+        'Renders the collection browser, track queue, and embeddable player.'
+      ),
+      tech(
+        'TypeScript',
+        'Types Convex schemas, playlist visibility states, and Discogs sync payloads.'
+      ),
+      tech(
+        'Convex',
+        'Stores collections and playlists, runs Discogs ConvexCredentials auth, and batches YouTube lookups.'
+      ),
+      tech(
+        'Cloudflare Workers',
+        'Hosts the Vite-bundled application at the edge.'
+      ),
+      tech(
+        'Discogs',
+        'Supplies OAuth 1.0a identity, collection sync, and release metadata via @cr8.audio/discogs-sdk.'
+      ),
+    ],
+    links: [
+      { label: 'cr8.audio', href: 'https://cr8.audio' },
+      { label: 'Crate source', href: 'https://github.com/Cr8-audio/app' },
+    ],
+  },
+  {
+    id: 'discogs-sdk',
+    evidenceId: 'discogs-sdk',
+    kind: 'system',
+    title: '@cr8.audio/discogs-sdk',
+    shortTitle: 'Discogs SDK',
+    year: '2024–Now',
+    ownership: 'Creator + maintainer',
+    organization: 'Open source',
+    relatedProjectId: 'crate',
+    summary:
+      'Zero-dependency TypeScript client for the Discogs API with OAuth 1.0a, rate-limit backoff, and CI-enforced Cloudflare Workers compatibility.',
+    story: [
+      'Earlier releases of my Discogs client pulled Node built-ins into the default export and broke Cloudflare Workers builds.',
+      'For v3.0.0, I rebuilt the client around fetch, TextEncoder, and btoa, moved the local OAuth callback server into its own export, and removed all runtime dependencies. I maintain the package on npm with provenance publishing enabled.',
+    ],
+    highlights: [
+      'ESLint restricts Node imports and CI scans both edge bundles for built-ins after compilation.',
+      'The root exports DiscogsSDK. The ./utils entry exposes rate-limit and error helpers, and ./node isolates NodeAuth.',
+      'The client honors Retry-After on 429 responses and throws a typed RateLimitError when retries run out.',
+    ],
+    stack: [
+      tech(
+        'TypeScript',
+        'Ships strict dual ESM/CJS types for Discogs auth, search, collection, and identity endpoints.'
+      ),
+      tech(
+        'OAuth 1.0a',
+        'Signs Discogs requests via Web-standard encoding with pluggable StorageAdapter token persistence.'
+      ),
+      tech(
+        'Cloudflare Workers',
+        'Verified by ESLint and CI bundle scans that keep Node built-ins out of root and ./utils exports.'
+      ),
+      tech(
+        'Node.js',
+        'Isolated to the optional ./node export for local CLI NodeAuth callback servers.'
+      ),
+    ],
+    links: [
+      {
+        label: 'npm package',
+        href: 'https://www.npmjs.com/package/@cr8.audio/discogs-sdk',
+      },
+      {
+        label: 'Discogs SDK source',
+        href: 'https://github.com/Cr8-audio/discogs-sdk',
       },
     ],
   },

@@ -15,31 +15,31 @@ describe('work index', () => {
     ]);
     expect(filterProjects().map((p) => p.id)).toEqual([
       '3p',
-      'mcp',
-      'operational-ai',
-      'crate',
-      'discogs-sdk',
-      'academy',
-      'numedia',
       'galite',
       'nomad',
       'agent-native',
+      'operational-ai',
       'portfolio',
+      'numedia',
+      'mcp',
+      'academy',
+      'crate',
+      'discogs-sdk',
     ]);
     expect(filterProjects('products').map((p) => p.id)).toEqual([
       '3p',
-      'crate',
-      'academy',
-      'numedia',
       'galite',
       'nomad',
+      'numedia',
+      'academy',
+      'crate',
     ]);
     expect(filterProjects('systems').map((p) => p.id)).toEqual([
-      'mcp',
-      'operational-ai',
-      'discogs-sdk',
       'agent-native',
+      'operational-ai',
       'portfolio',
+      'mcp',
+      'discogs-sdk',
     ]);
   });
 

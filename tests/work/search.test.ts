@@ -30,12 +30,12 @@ describe('work search', () => {
       validateWorkSearch({ filter: 'systems', project: 'discogs-sdk' })
     );
     expect(valid.project.id).toBe('discogs-sdk');
-    expect(valid.index).toBe(2);
+    expect(valid.index).toBe(4);
     for (const project of ['crate', undefined, 'unknown']) {
       expect(
         workSelection(validateWorkSearch({ filter: 'systems', project }))
           .project.id
-      ).toBe('mcp');
+      ).toBe('agent-native');
     }
   });
   it('retains matching selections on filter changes and falls back for mismatches', () => {
@@ -43,11 +43,11 @@ describe('work search', () => {
     expect(crate).toEqual({ filter: 'products', project: 'crate' });
     expect(changeFilter(crate, 'systems')).toEqual({
       filter: 'systems',
-      project: 'mcp',
+      project: 'agent-native',
     });
     expect(changeFilter(crate, 'all')).toEqual({ project: 'crate' });
     expect(changeFilter({ filter: 'systems' }, 'all')).toEqual({
-      project: 'mcp',
+      project: 'agent-native',
     });
   });
   it('resets only when deliberately selecting a dimmed project', () => {
@@ -76,8 +76,8 @@ describe('work search', () => {
     }
   });
   it('steps within the filtered order without wrapping or adding boundary history', () => {
-    const first = { filter: 'systems', project: 'mcp' } as const;
-    const last = { filter: 'systems', project: 'portfolio' } as const;
+    const first = { filter: 'systems', project: 'agent-native' } as const;
+    const last = { filter: 'systems', project: 'discogs-sdk' } as const;
     for (const key of ['ArrowLeft', 'k', 'Home', 'Tab'])
       expect(stepProject(first, key)).toBeUndefined();
     for (const key of ['ArrowRight', 'j', 'End'])
@@ -90,10 +90,10 @@ describe('work search', () => {
     for (const key of ['k', 'ArrowLeft'])
       expect(stepProject(last, key)).toEqual({
         filter: 'systems',
-        project: 'agent-native',
+        project: 'mcp',
       });
     expect(stepProject(first, 'End')).toEqual(last);
     expect(stepProject(last, 'Home')).toEqual(first);
-    expect(stepProject({}, 'End')).toEqual({ project: 'portfolio' });
+    expect(stepProject({}, 'End')).toEqual({ project: 'discogs-sdk' });
   });
 });

@@ -560,15 +560,17 @@
       "projectId": "galite",
       "title": "Galite",
       "organization": "Independent",
-      "claim": "Ahmed is building Galite, a Mac app that turns notes and AI sessions into a work profile. Authorized AI tools can query the profile through MCP.",
+      "claim": "Ahmed is building Galite, an alpha Tauri/Rust macOS and Convex app turning selected notes and AI sessions into an evidence-backed career profile over scope-gated MCP, using cap-std directory handles, loopback OAuth 2.1 PKCE, and fail-closed Keychain storage.",
       "ownership": "creator",
       "capabilities": [
         "zero-to-one",
         "product-engineering",
         "mcp",
         "oauth",
+        "security-boundaries",
         "tauri",
-        "rust"
+        "rust",
+        "convex"
       ],
       "status": "current",
       "sources": [
@@ -589,7 +591,7 @@
         "Galite is an early alpha, not a mature production deployment."
       ],
       "public": true,
-      "reviewedAt": "2026-12-16"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "portfolio-mcp-server",
@@ -660,12 +662,13 @@
       "projectId": "portfolio",
       "title": "Job-Posting URL Import & SSRF Guard",
       "organization": "Open source",
-      "claim": "Ahmed implemented HTTPS job-posting import with Greenhouse API support, IPv4 and canonical IPv6 address filtering, manual redirect-hop revalidation, and bounded response reads.",
+      "claim": "Ahmed implemented HTTPS job-posting import with Greenhouse API support, IPv4 and canonical IPv6 filtering (including RFC 6052 DNS64/NAT64 IPv4 unwrapping and RFC 8215 local-use blocking), manual redirect-hop revalidation, and bounded response reads.",
       "ownership": "creator-maintainer",
       "capabilities": [
         "security-boundaries",
         "ssrf-mitigation",
         "networking",
+        "production-hardening",
         "typescript",
         "open-source"
       ],
@@ -682,14 +685,14 @@
         "DNS resolution precedes fetch, so connection-time IP pinning is a documented limitation."
       ],
       "public": true,
-      "reviewedAt": "2026-12-16"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "three-p-platform",
       "projectId": "3p",
       "title": "3P Packaging Platform",
       "organization": "Technical advisory",
-      "claim": "Ahmed built 3P’s bilingual bottle and cap configurator with TanStack Start, React, TypeScript, and Three.js on Cloudflare Workers. He also built the factory’s maintenance and production app with Convex.",
+      "claim": "Ahmed built 3P’s bilingual 3D bottle configurator with TanStack Start, React, TypeScript, and Three.js on Cloudflare Workers — with build-time Zod spec checks and hashed hydration scripts for strict CSP — plus a separate Convex factory CMMS/MES app.",
       "ownership": "built",
       "capabilities": [
         "tanstack-start",
@@ -698,6 +701,8 @@
         "threejs",
         "cloudflare-workers",
         "convex",
+        "security-boundaries",
+        "production-hardening",
         "product-engineering",
         "zero-to-one"
       ],
@@ -720,7 +725,7 @@
         "Fixed-scope advisory delivery; the internal factory app is private."
       ],
       "public": true,
-      "reviewedAt": "2026-12-16"
+      "reviewedAt": "2026-12-17"
     },
     {
       "id": "independent-infrastructure",
