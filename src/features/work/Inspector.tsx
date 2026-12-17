@@ -3,30 +3,44 @@ import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 
 export function Crossfade({
   id,
+  settle = false,
   children,
 }: {
   id: string;
+  settle?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="work-crossfade">
       <AnimatePresence initial={false}>
-        <FadeLayer key={id}>{children}</FadeLayer>
+        <FadeLayer key={id} settle={settle}>
+          {children}
+        </FadeLayer>
       </AnimatePresence>
     </div>
   );
 }
 
-function FadeLayer({ children }: { children: ReactNode }) {
+function FadeLayer({
+  settle,
+  children,
+}: {
+  settle: boolean;
+  children: ReactNode;
+}) {
   const present = useIsPresent();
   return (
     <motion.div
       inert={!present}
       className="work-layer"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.15, ease: 'easeOut' }}
+      initial={settle ? { opacity: 0, scale: 0.992 } : { opacity: 0 }}
+      animate={settle ? { opacity: 1, scale: 1 } : { opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
+      transition={
+        settle
+          ? { duration: 0.2, ease: [0.2, 0, 0, 1] }
+          : { duration: 0.16, ease: 'easeOut' }
+      }
     >
       {children}
     </motion.div>
@@ -86,7 +100,9 @@ export function Inspector({
         aria-labelledby={`${id}-tab-${active}`}
         tabIndex={0}
       >
-        <Crossfade id={tabs[active].label}>{tabs[active].content}</Crossfade>
+        <Crossfade id={tabs[active].label} settle>
+          {tabs[active].content}
+        </Crossfade>
       </div>
     </div>
   );

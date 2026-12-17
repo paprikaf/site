@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   Activity,
@@ -126,7 +132,31 @@ export function AgentAccess() {
 
 function AgentConsole({ active }: { active: boolean }) {
   const [way, setWay] = useState<AgentWayId>(DEFAULT_AGENT_WAY);
+  const tabListRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<AgentWayId, HTMLButtonElement>());
+  const [indicator, setIndicator] = useState<{
+    x: number;
+    y: number;
+    w: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    const sync = () => {
+      const current = tabRefs.current.get(way);
+      if (!current) return;
+      setIndicator({
+        x: current.offsetLeft,
+        y: current.offsetTop + current.offsetHeight,
+        w: current.offsetWidth,
+      });
+    };
+    sync();
+    if (!list || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(sync);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [way, active]);
 
   function handleKeyDown(
     event: ReactKeyboardEvent<HTMLButtonElement>,
@@ -161,9 +191,20 @@ function AgentConsole({ active }: { active: boolean }) {
     <div className="agent-access">
       <div className="agent-access__header">
         <div
+          ref={tabListRef}
           className="agent-access__tabs"
           role="tablist"
           aria-labelledby="agent-label"
+          data-ready={indicator !== null}
+          style={
+            indicator
+              ? ({
+                  '--tab-x': `${indicator.x}px`,
+                  '--tab-y': `${indicator.y}px`,
+                  '--tab-w': `${indicator.w}px`,
+                } as CSSProperties)
+              : undefined
+          }
         >
           {AGENT_WAYS.map(({ id, label }, index) => (
             <button
@@ -184,6 +225,11 @@ function AgentConsole({ active }: { active: boolean }) {
               {label}
             </button>
           ))}
+          <span
+            className="agent-access__indicator"
+            aria-hidden="true"
+            data-visible={indicator !== null}
+          />
         </div>
       </div>
 

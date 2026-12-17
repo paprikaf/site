@@ -230,18 +230,34 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .theme-switching .theme-toggle .icon-swap > svg {
+    transition:
+      filter 150ms ease-out,
+      opacity 150ms ease-out,
+      transform 180ms var(--ease-out) !important;
+  }
   :where(button, .work-index__row) {
     transition: scale var(--press-return);
   }
-  :is(button, .work-index__row):not(:disabled, [aria-disabled='true']):active {
+  :is(button, .work-index__row):not(
+      :disabled,
+      [aria-disabled='true'],
+      .shot-trigger
+    ):active {
     scale: 0.96;
     transition: scale var(--press-down) ease-out;
   }
-  :where(button, a) > :where(.icon-swap, svg) {
+  .shot-trigger:active {
+    scale: 0.992;
+    transition: scale var(--press-down) ease-out;
+  }
+  :where(button, a) > :where(.icon-swap, svg),
+  .shot-expand > svg {
     transition: scale var(--icon-return);
   }
   :is(button:not(:disabled, [aria-disabled='true']), a):active
-    > :is(.icon-swap, svg) {
+    > :is(.icon-swap, svg),
+  .shot-trigger:active .shot-expand > svg {
     scale: 0.8;
     transition: scale var(--press-down) ease-out;
   }
