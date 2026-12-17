@@ -1,108 +1,72 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowUpRight } from 'lucide-react';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { ExperienceList } from '@/components/ExperienceList';
-import { TechStack } from '@/components/TechStack';
+import { TechIcon } from '@/components/TechIcons';
 import { expertise, projects, publicLinks } from '@/data/portfolio';
 import { AgentAccess } from '@/features/agent-access/AgentAccess';
 import { RoleFit } from '@/features/role-fit/RoleFit';
-import {
-  countByFacet,
-  filterProjects,
-  parseFacets,
-  serializeFacets,
-  toggleFacet,
-  WORK_FACETS,
-  type WorkFacet,
-} from '@/features/work/facets';
 
-const facetLabels: Record<WorkFacet, string> = {
-  built: 'Built',
-  building: 'Building',
-  contributed: 'Contributed',
-};
-const facetCounts = countByFacet(projects);
+const featured = projects
+  .filter((project) => project.featured)
+  .sort((a, b) => Number(a.kind === 'system') - Number(b.kind === 'system'));
 
 function SelectedWork() {
-  const navigate = useNavigate({ from: '/' });
-  const { work } = Route.useSearch();
-  const selected = parseFacets(work);
-  const visible = filterProjects(projects, selected);
-  const firstImage = visible.find((project) => project.image)?.id;
-
-  function setFacets(next: WorkFacet[]) {
-    void navigate({
-      search: { work: serializeFacets(next) },
-      replace: true,
-      resetScroll: false,
-    });
-  }
-
   return (
     <section id="work" aria-labelledby="work-title">
       <header className="work-header">
         <h2 id="work-title">Selected work</h2>
-        <div className="work-filter" role="group" aria-label="Filter work">
-          <button
-            type="button"
-            aria-pressed={selected.length === 0}
-            onClick={() => setFacets([])}
-          >
-            All <span>{projects.length}</span>
-          </button>
-          {WORK_FACETS.map((facet) => (
-            <button
-              key={facet}
-              type="button"
-              aria-pressed={selected.includes(facet)}
-              onClick={() => setFacets(toggleFacet(selected, facet))}
-            >
-              {facetLabels[facet]} <span>{facetCounts[facet]}</span>
-            </button>
-          ))}
-        </div>
+        <Link to="/work" className="text-link">
+          View all {projects.length} projects →
+        </Link>
       </header>
-      <p className="sr-only" role="status">
-        {visible.length} {visible.length === 1 ? 'project' : 'projects'} shown
-      </p>
-      {visible.map(
-        ({ id, image, title, summary, stack, organization, links }) => (
-          <article className="project" key={id}>
-            <header className="project-heading">
-              <h3>{title}</h3>
-              <span>{organization}</span>
-            </header>
-            {image && (
-              <a
-                className="project-frame"
-                href={image.src}
-                aria-label={`View full-size screenshot of ${title}`}
-              >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  width={1600}
-                  height={1000}
-                  loading={id === firstImage ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-              </a>
-            )}
-            <p className="project-description">{summary}</p>
-            <TechStack items={stack} label={`${title} technologies`} />
-            {links.length > 0 && (
-              <div className="project-links">
-                {links.map((link) => (
-                  <a href={link.href} key={link.href}>
-                    {link.label}
-                    {link.href.startsWith('https:') && (
-                      <ArrowUpRight aria-hidden="true" />
-                    )}
-                  </a>
-                ))}
+      {featured.map(
+        ({
+          id,
+          image,
+          title,
+          shortTitle,
+          summary,
+          organization,
+          ownership,
+        }) => (
+          <Link
+            key={id}
+            to="/work"
+            search={{ project: id }}
+            className="featured-row"
+            data-project-id={id}
+          >
+            <div className="mat featured-mat" aria-hidden="true">
+              <div className="shot-frame">
+                {image ? (
+                  <img
+                    className="shot"
+                    src={image.src}
+                    alt=""
+                    width={1600}
+                    height={1000}
+                    loading={id === '3p' ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                ) : (
+                  <div className="protocol-tile">
+                    <TechIcon id="mcp" />
+                    <code>tools/call</code>
+                  </div>
+                )}
               </div>
-            )}
-          </article>
+            </div>
+            <div className="featured-copy">
+              <h3>{id === '3p' ? shortTitle : title}</h3>
+              <p className="project-meta">
+                {ownership} · {organization}
+              </p>
+              <p className="featured-summary">{summary}</p>
+            </div>
+            <span className="featured-cue" aria-hidden="true">
+              Inspect →
+            </span>
+          </Link>
         )
       )}
     </section>
@@ -115,18 +79,24 @@ function IndexComponent() {
       <section className="about" id="about" aria-labelledby="portfolio-title">
         <h1 id="portfolio-title">I’m Ahmed, a product engineer in Montréal.</h1>
         <p>
-          I work on AI tools for sales reps at Builder.io. I built Builder
-          Academy and launched the first production version of our CMS MCP
-          server.
+          At Builder.io, I build our internal AI GTM platform — multi-model
+          research, territory planning, and inbound triage systems that reps
+          review before we automate customer outreach. Earlier on the team, I
+          shipped the first production version of Builder’s CMS MCP server and
+          built Builder Academy from scratch.
         </p>
-        <p>I made Crate to plan my DJ sets.</p>
+        <p>
+          Outside work, I built a bilingual 3D configurator and a Convex factory
+          app for 3P Packaging. I wrote the Discogs SDK behind Crate, the record
+          room I use to plan DJ sets. I’m also building Galite, an alpha macOS
+          app for sharing evidence of your work over MCP.
+        </p>
         <nav className="about-links" id="contact" aria-label="Contact Ahmed">
-          <Link to="/resume">Résumé</Link>
+          <Link to="/work">All work</Link>
           <a href={publicLinks.github}>GitHub</a>
           <a href={publicLinks.linkedin}>LinkedIn</a>
           <a href={publicLinks.email}>Email</a>
         </nav>
-        <AgentAccess />
       </section>
       <SelectedWork />
       <RoleFit />
@@ -156,8 +126,11 @@ function IndexComponent() {
       >
         <h2 id="records-title">Listening</h2>
         <p className="listening-intro">
-          A few records from my collection on{' '}
-          <a href="https://cr8.audio">Crate</a>.
+          A live playlist from my vinyl collection on{' '}
+          <a href="https://cr8.audio">Crate</a>.{' '}
+          <Link to="/work" search={{ project: 'crate' }}>
+            Inspect Crate →
+          </Link>
         </p>
         <iframe
           className="record-player"
@@ -167,13 +140,10 @@ function IndexComponent() {
           allow="autoplay; encrypted-media; picture-in-picture"
         />
       </section>
+      <AgentAccess />
     </div>
   );
 }
 
-export const Route = createFileRoute('/')({
-  validateSearch: (search: Record<string, unknown>): { work?: string } => ({
-    work: serializeFacets(parseFacets(search.work)),
-  }),
-  component: IndexComponent,
-});
+// Legacy ?work= ownership filters no longer apply to the curated homepage.
+export const Route = createFileRoute('/')({ component: IndexComponent });

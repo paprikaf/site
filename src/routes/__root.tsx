@@ -1,10 +1,18 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  Link,
+  Outlet,
+  useLocation,
+} from '@tanstack/react-router';
 import { Nav } from '@/components/Nav';
 import { SiteFooter } from '@/components/SiteFooter';
 
 function RootComponent() {
+  const gallery = useLocation({
+    select: (location) => location.pathname === '/work',
+  });
   return (
-    <div className="site-frame">
+    <div className="site-frame" data-gallery={gallery}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>

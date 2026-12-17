@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowUpRight, Download, Printer } from 'lucide-react';
 
 import { ExperienceList } from '@/components/ExperienceList';
@@ -7,7 +7,7 @@ import {
   experience,
   projects,
   publicLinks,
-  siteStack,
+  engineeringPractices,
   type Experience,
 } from '@/data/portfolio';
 
@@ -18,41 +18,9 @@ const resumeExperience: Experience[] = [
     company: 'Technical advisory',
     roles: [{ title: 'Independent systems engineering', period: '2026' }],
     summary:
-      'Built the 3P packaging platform and migrated Numedia’s storefront and database.',
+      'Built the 3P Packaging web configurator and Convex factory app, and migrated Numedia’s Next.js + Payload CMS storefront and PostgreSQL database to Ubuntu Linux.',
   },
   ...earlierExperience,
-];
-
-const ownership = [
-  {
-    title: 'Product design',
-    description: 'I test the smallest version that lets someone finish a task.',
-  },
-  {
-    title: 'Architecture',
-    description:
-      'I map how data moves between services and what happens when one fails.',
-  },
-  {
-    title: 'Interfaces',
-    description:
-      'I build accessible components that teams can share across products.',
-  },
-  {
-    title: 'Backend',
-    description:
-      'I design APIs and data models, including who can read or change each record.',
-  },
-  {
-    title: 'AI systems',
-    description:
-      'I choose the sources an agent can use, test its decisions, and decide where people need to review them.',
-  },
-  {
-    title: 'Operations',
-    description:
-      'I automate deployments, manage infrastructure in code, and set up logs and recovery procedures.',
-  },
 ];
 
 function ResumeComponent() {
@@ -62,9 +30,10 @@ function ResumeComponent() {
         <h1>Ahmed Felfel</h1>
         <p className="resume-title">Product engineer · Montréal, Canada</p>
         <p>
-          At Builder.io, I build tools for account research and lead triage. My
-          independent work ranges from factory software to a record library for
-          DJs.
+          I build multi-model AI systems, MCP servers, and full-stack web
+          products. At Builder.io, I built our internal GTM platform and tested
+          inbound triage against sales reps’ decisions before automating
+          follow-ups.
         </p>
         <nav className="resume-contacts" aria-label="Résumé contact links">
           <a href={publicLinks.email}>ahmed@galite.ai</a>
@@ -90,7 +59,7 @@ function ResumeComponent() {
         <details className="resume-disclosure" id="resume-expertise-title">
           <summary>Engineering practices</summary>
           <dl>
-            {ownership.map(({ title, description }) => (
+            {engineeringPractices.map(({ title, description }) => (
               <div key={title}>
                 <dt>{title}</dt>
                 <dd>{description}</dd>
@@ -100,7 +69,9 @@ function ResumeComponent() {
         </details>
       </section>
       <section className="resume-section" aria-labelledby="resume-work-title">
-        <h2 id="resume-work-title">Selected work</h2>
+        <h2 id="resume-work-title">
+          <Link to="/work">Selected work</Link>
+        </h2>
         {projects.map((project) => {
           const link = project.links.find((item) =>
             item.href.startsWith('https:')
@@ -147,25 +118,9 @@ function ResumeComponent() {
                   </ul>
                 </details>
               )}
-              <p className="resume-print-stack">
-                {project.stack.map((item) => item.name).join(' · ')}
-              </p>
             </article>
           );
         })}
-        <article className="resume-project">
-          <h3>
-            <a href={publicLinks.repo + '/blob/main/docs/MCP_SERVER.md'}>
-              Portfolio MCP server <ArrowUpRight aria-hidden="true" />
-            </a>
-          </h3>
-          <p>
-            I built this site’s MCP server so AI clients can search my work.
-            Role fit checks each quote against the job description and each
-            claim against my published record.
-          </p>
-          <TechStack items={siteStack} label="Portfolio technologies" />
-        </article>
       </section>
       <section
         className="resume-section"
@@ -174,7 +129,7 @@ function ResumeComponent() {
         <h2 id="resume-education-title">Education and languages</h2>
         <p>
           Bachelor’s in Computer Science · Collège LaSalle, Montréal{' '}
-          <span className="experience-date">(2016 — 2019)</span>
+          <span className="experience-date">(2016–2019)</span>
         </p>
         <p>Fluent in English, French, and Arabic. Conversational in Spanish.</p>
       </section>

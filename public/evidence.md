@@ -14,20 +14,23 @@ Ahmed is a product engineer in Montréal and a GTM Engineer at Builder.io.
 
 Ahmed built software in three roles at Builder.io.
 
-- Customer Engineer (Apr 2023—Dec 2024)
-- Partnerships Engineer (Dec 2024—Oct 2025)
-- GTM Engineer (Oct 2025—Now)
+- Customer Engineer (Apr 2023–Dec 2024)
+- Partnerships Engineer (Dec 2024–Oct 2025)
+- GTM Engineer (Oct 2025–Now)
 
 Earlier roles
 
-- Appnovation, Full-Stack Developer, 2021—2023
-- Jesta I.S., Web Developer, 2019—2021
+- Appnovation, Full-Stack Developer, 2021–2023
+- Jesta I.S., Web Developer, 2019–2021
 
 ## Work and ownership
 
+[Inspect all 11 projects](https://paprikaf.com/work)
+
 ### Builder Academy
 
-Ahmed built the course platform, including progress tracking and integrations.
+Ahmed built the course platform from scratch on React, TypeScript, and Convex,
+using Builder.io as the CMS, covering learner progress tracking and integrations.
 Enablement and content teammates contributed later. A broader team maintains it.
 
 Public source: https://academy.builder.io
@@ -58,7 +61,7 @@ uses it to research accounts, plan territories, and follow up with leads.
 Ahmed reports this work himself. He makes no claims about revenue, lead
 volume, or time saved.
 
-Public source: https://paprikaf.com/resume#operational-ai
+Public source: https://paprikaf.com/work?project=operational-ai
 
 ### Agent Native — Contributor
 
@@ -100,11 +103,11 @@ Public site: https://3p-packaging.tn
 
 ### Numedia E-commerce & Infrastructure
 
-In a separate engagement, Ahmed migrated Numedia’s Next.js storefront and
+In a separate engagement, Ahmed migrated Numedia’s Next.js 16 and Payload CMS 3 storefront and
 PostgreSQL database to Ubuntu Linux. He used Docker and Cloudflare and
 automated encrypted backups.
 
-Public source: https://paprikaf.com/resume#numedia
+Public source: https://paprikaf.com/work?project=numedia
 
 ### Nomad
 
@@ -158,7 +161,7 @@ Public site: https://galite.ai/
 
 ## Background
 
-- Education: Bachelor’s in Computer Science · Collège LaSalle, Montréal (2016 — 2019)
+- Education: Bachelor’s in Computer Science · Collège LaSalle, Montréal (2016–2019)
 - Languages: fluent English, French, and Arabic; conversational Spanish
 - Current location: Montréal, Canada
 

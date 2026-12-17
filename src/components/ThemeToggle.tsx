@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
-type Theme = 'light' | 'dark';
+import { applyTheme, type Theme } from '@/lib/theme';
 
 function preference(value: string | null): Theme | null {
   return value === 'dark' || value === 'light' ? value : null;
@@ -15,18 +15,11 @@ function storedTheme() {
   }
 }
 
-function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  const meta = document.querySelector<HTMLMetaElement>(
-    'meta[name="theme-color"]'
-  );
-  if (meta) meta.content = theme === 'dark' ? '#0B0B0C' : '#FFFFFF';
-}
-
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
   );
+  const [changed, setChanged] = useState(false);
   const explicit = useRef<Theme | null>(null);
 
   useEffect(() => {
@@ -54,6 +47,7 @@ export function ThemeToggle() {
 
   const toggle = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
+    setChanged(true);
     explicit.current = next;
     applyTheme(next);
     setTheme(next);
@@ -67,6 +61,7 @@ export function ThemeToggle() {
   return (
     <button
       className="theme-toggle"
+      data-changed={changed}
       type="button"
       onClick={toggle}
       aria-label="Dark theme"

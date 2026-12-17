@@ -46,7 +46,13 @@ export function TechStack({
         role="status"
         aria-atomic="true"
       >
-        <div>{active && <span key={active.name}>{active.note}</span>}</div>
+        <div>
+          {active && (
+            <span key={active.name}>
+              <strong>{active.name}</strong> — {active.note}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

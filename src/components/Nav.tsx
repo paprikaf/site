@@ -1,11 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router';
-
 import { ThemeToggle } from './ThemeToggle';
-
-const sections = [
-  { id: 'work', label: 'Work' },
-  { id: 'role-fit', label: 'Role fit' },
-];
 
 export function Nav() {
   const { pathname, hash } = useLocation();
@@ -15,17 +9,21 @@ export function Nav() {
         Ahmed Felfel
       </Link>
       <div className="site-nav__links">
-        {sections.map(({ id, label }) => (
-          <a
-            key={id}
-            href={pathname === '/' ? '#' + id : '/#' + id}
-            aria-current={
-              pathname === '/' && hash === id ? 'location' : undefined
-            }
-          >
-            {label}
-          </a>
-        ))}
+        <Link
+          to="/work"
+          activeOptions={{ includeSearch: false }}
+          activeProps={{ 'aria-current': 'page' }}
+        >
+          Work
+        </Link>
+        <a
+          href={pathname === '/' ? '#role-fit' : '/#role-fit'}
+          aria-current={
+            pathname === '/' && hash === 'role-fit' ? 'location' : undefined
+          }
+        >
+          Role fit
+        </a>
         <Link to="/resume" activeProps={{ 'aria-current': 'page' }}>
           Résumé
         </Link>

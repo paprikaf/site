@@ -4,37 +4,42 @@ Ahmed Felfel is a product engineer based in Montréal.
 
 ## Builder.io roles
 
-- Customer Engineer (Apr 2023—Dec 2024)
-- Partnerships Engineer (Dec 2024—Oct 2025)
-- GTM Engineer (Oct 2025—Now)
+- Customer Engineer (Apr 2023–Dec 2024)
+- Partnerships Engineer (Dec 2024–Oct 2025)
+- GTM Engineer (Oct 2025–Now)
 
 ## Selected public work
 
-- Internal AI GTM Platform — Ahmed built tools for account research, territory
-  planning, and inbound lead triage. He compared the agent’s decisions with
+Explore all 11 projects at https://paprikaf.com/work
+
+- Internal AI GTM Platform — Ahmed built a multi-model system for account
+  research, territory planning, and inbound lead triage. He compared decisions with
   reps’ feedback in Slack before automating follow-ups through HubSpot.
-  https://paprikaf.com/resume#operational-ai
-- Builder Academy — Ahmed built the learning platform, progress tracking,
-  and integrations. A broader team maintains it today.
+  https://paprikaf.com/work?project=operational-ai
+- Builder Academy — Ahmed built the learning platform on React, TypeScript,
+  and Convex with Builder.io as the CMS, covering progress tracking and
+  integrations. A broader team maintains it today.
   https://academy.builder.io
 - Builder CMS MCP Server — Ahmed launched the first production version.
-  AI clients use it to inspect content models and edit entries.
+  AI clients use it to inspect content models and edit entries. A broader
+  Builder.io team maintains the server today.
   https://www.builder.io/c/docs/mcp-builder-server
 - Portfolio MCP server — This site lets AI clients search public work and
   compare a job description with approved claims.
   https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md
 - Agent Native — Ahmed contributed approval screens, meeting capture and
-  history, OAuth link detection, team role controls, and documentation.
+  history, OAuth link detection, organization role UI, and documentation.
   https://github.com/BuilderIO/agent-native/pulls?q=is%3Apr+author%3Apaprikaf+is%3Amerged
 - 3P Packaging Platform — Ahmed built the bilingual 3D configurator with
   TanStack Start, React, TypeScript, and Three.js on Cloudflare Workers.
   The factory’s internal maintenance and production app uses Convex.
   https://3p-packaging.tn
-- Numedia E-commerce & Infrastructure — Ahmed migrated the Next.js storefront
-  and PostgreSQL database to Ubuntu Linux using Docker and Cloudflare.
-  https://paprikaf.com/resume#numedia
+- Numedia E-commerce & Infrastructure — Ahmed migrated the Next.js 16 and
+  Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux. He set up
+  Docker, Cloudflare, and automated encrypted backups.
+  https://paprikaf.com/work?project=numedia
 - Nomad — A travel log that maps stays and estimates days toward visa and
-  tax residency limits.
+  tax residency limits. Informational estimates only, not legal or tax advice.
   https://github.com/paprikaf/nomad
 - Crate — A record library for DJs to search Discogs collections, play
   tracks, and share playlists.
@@ -42,13 +47,13 @@ Ahmed Felfel is a product engineer based in Montréal.
 - @cr8.audio/discogs-sdk — Ahmed created and maintains the TypeScript client
   for Discogs. It supports OAuth 1.0a and runs on Cloudflare Workers.
   https://www.npmjs.com/package/@cr8.audio/discogs-sdk
-- Galite — Ahmed is building a Mac app that turns notes and AI sessions into
+- Galite — Ahmed is building an alpha Mac app that turns notes and AI sessions into
   a work profile that authorized AI clients can query over MCP.
   https://galite.ai/
 
 ## Background
 
-- Bachelor’s in Computer Science · Collège LaSalle, Montréal (2016 — 2019)
+- Bachelor’s in Computer Science · Collège LaSalle, Montréal (2016–2019)
 - Fluent in English, French, and Arabic. Conversational in Spanish.
 
 Résumé: https://paprikaf.com/resume

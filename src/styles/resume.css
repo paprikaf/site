@@ -56,73 +56,6 @@
 .resume-project .tech-stack {
   margin-top: 0.45rem;
 }
-.resume-print-stack {
-  display: none;
-}
-
-@media print {
-  .resume-page {
-    width: 100%;
-    padding: 0;
-    font-size: 10pt;
-    line-height: 1.4;
-  }
-  .resume-page h1 {
-    font-size: 18pt;
-  }
-  .resume-page h2 {
-    font-size: 13pt;
-    break-after: avoid;
-  }
-  .resume-page h3 {
-    font-size: 11pt;
-  }
-  .resume-page a {
-    text-decoration: none;
-  }
-  .resume-title {
-    font-size: 11pt;
-  }
-  .resume-section {
-    margin-top: 13pt;
-    padding-top: 8pt;
-  }
-  .resume-section h2,
-  .resume-project p {
-    margin-block: 3pt;
-  }
-  .resume-contacts {
-    margin-top: 5pt;
-    font-size: 9pt;
-  }
-  .resume-actions,
-  .resume-project h3 svg,
-  .resume-page .tech-stack {
-    display: none;
-  }
-  .resume-page
-    :is(
-      .experience-list,
-      .experience-list article + article,
-      .resume-project + .resume-project
-    ) {
-    margin-top: 6pt;
-  }
-  .resume-project,
-  .resume-page .experience-list article {
-    break-inside: avoid;
-  }
-  .resume-page .experience-list p {
-    font-size: inherit;
-  }
-  .resume-page .experience-list ul {
-    padding: 0;
-  }
-  .resume-print-stack {
-    display: block;
-    font-size: 8pt;
-  }
-}
 
 .resume-disclosure {
   margin-top: 0.75rem;
@@ -144,8 +77,90 @@
   padding-inline-start: 1.2rem;
   list-style: disc;
 }
+
+@media screen {
+  .resume-header p,
+  .resume-project p,
+  .resume-disclosure dd {
+    max-width: var(--measure);
+  }
+}
 @media print {
+  @page resume {
+    size: letter;
+    margin: 0.33in 0.42in;
+  }
+  .site-frame:has(.resume-page) {
+    page: resume;
+  }
+  .resume-page {
+    width: 100%;
+    padding: 0;
+    font-size: 9pt;
+    line-height: 1.23;
+  }
+  .resume-page h1 {
+    font-size: 18pt;
+  }
+  .resume-page h2 {
+    font-size: 12pt;
+    margin-bottom: 4pt;
+  }
+  .resume-page h3 {
+    font-size: 10pt;
+  }
+  .resume-page a {
+    text-decoration: none;
+  }
+  .resume-page .experience-date {
+    font-size: 8pt;
+  }
+  .resume-section {
+    margin-top: 8pt;
+    padding-top: 6pt;
+  }
+  .resume-contacts,
+  .resume-header > p + p,
+  .resume-section > p + p {
+    margin-top: 3pt;
+  }
+  .resume-contacts {
+    font-size: 9pt;
+  }
+  .resume-actions,
+  .resume-project h3 svg,
+  .resume-page .tech-stack,
   .resume-disclosure {
     display: none;
+  }
+  .resume-page .experience-list {
+    margin-top: 0;
+  }
+  .resume-page .experience-list article + article {
+    margin-top: 4pt;
+  }
+  .resume-page .experience-list ul {
+    padding: 0;
+  }
+  .resume-page .experience-list p {
+    font-size: inherit;
+    max-width: none;
+  }
+  .resume-section[aria-labelledby='resume-work-title'] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 15pt;
+    row-gap: 4pt;
+  }
+  #resume-work-title {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .resume-page .resume-project {
+    margin-top: 0;
+    break-inside: avoid;
+  }
+  .resume-project p {
+    margin-top: 1pt;
   }
 }

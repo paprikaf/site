@@ -24,7 +24,6 @@ import {
   getRoleFileKey,
 } from './file-extraction';
 import type {
-  EvidenceProvenance,
   FitApiError,
   FitApiErrorCode,
   FitBrief,
@@ -39,6 +38,12 @@ import {
   type FitStageId,
 } from './fit-stream';
 import { WaitPlate } from './WaitPlate';
+import {
+  isEvidence,
+  isRecord,
+  isStringArray,
+  PROVENANCE_LABELS,
+} from './evidence';
 import { SAMPLE_ROLE_LABEL, SAMPLE_ROLE_TEXT } from './sample-role';
 
 const INPUT_MODES = [
@@ -69,13 +74,6 @@ const DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   day: 'numeric',
 });
 
-const PROVENANCE_LABELS: Record<EvidenceProvenance, string> = {
-  'ahmed-published-claim': 'Ahmed’s own account',
-  'public-artifact': 'Public artifact',
-  'public-contribution-record': 'Public contribution record',
-  'public-authorship-record': 'Public authorship record',
-};
-
 const PRIORITY_LABELS: Record<RoleRequirement['priority'], string> = {
   required: 'Required',
   preferred: 'Preferred',
@@ -88,7 +86,7 @@ const API_ERROR_MESSAGES: Partial<Record<FitApiErrorCode, string>> = {
   'forbidden-origin':
     'This comparison can only be started from Ahmed’s portfolio.',
   'rate-limited': 'Too many requests. Try again later.',
-  'generation-failed': 'Please try again.',
+  'generation-failed': 'Unable to complete the comparison. Try again.',
   'provider-timeout': 'The comparison timed out. Try again.',
 };
 
@@ -143,60 +141,6 @@ function submitShortcutLabel(): string {
 }
 
 const SUBMIT_SHORTCUT = submitShortcutLabel();
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === 'string')
-  );
-}
-
-function isProvenance(value: unknown): value is EvidenceProvenance {
-  return (
-    value === 'ahmed-published-claim' ||
-    value === 'public-artifact' ||
-    value === 'public-contribution-record' ||
-    value === 'public-authorship-record'
-  );
-}
-
-function isHttpsUrl(value: unknown): value is string {
-  if (typeof value !== 'string') {
-    return false;
-  }
-
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-function isEvidenceSource(value: unknown): value is FitEvidenceSource {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.label === 'string' &&
-    (value.url === undefined || isHttpsUrl(value.url)) &&
-    isProvenance(value.provenance)
-  );
-}
-
-function isEvidence(value: unknown): value is FitEvidence {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.title === 'string' &&
-    typeof value.organization === 'string' &&
-    typeof value.claim === 'string' &&
-    isStringArray(value.caveats) &&
-    Array.isArray(value.sources) &&
-    value.sources.every(isEvidenceSource)
-  );
-}
 
 function isRequirement(value: unknown): value is RoleRequirement {
   return (
@@ -1107,7 +1051,7 @@ export function RoleFit() {
           ? `Remove ${(inputLength - MAX_ROLE_LENGTH).toLocaleString()} characters to compare.`
           : belowFloor
             ? inputLength
-              ? `Add ${MIN_ROLE_LENGTH - inputLength} more to compare.`
+              ? `Add ${MIN_ROLE_LENGTH - inputLength} more characters to compare.`
               : `Minimum ${MIN_ROLE_LENGTH} characters`
             : `Submit with ${SUBMIT_SHORTCUT}`;
 
@@ -1120,8 +1064,8 @@ export function RoleFit() {
       <header className="role-fit__intro">
         <h2 id="role-fit-title">Role fit</h2>
         <p>
-          Compare a job description with my work to see matches, sources, and
-          gaps.
+          Paste a job description, link, or file to see where my published work
+          lines up — with source links, caveats, and explicit gaps.
         </p>
       </header>
 

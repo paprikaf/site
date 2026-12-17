@@ -7,6 +7,7 @@
   margin-bottom: 1rem;
 }
 .role-fit__intro > p {
+  max-width: var(--measure);
   margin-top: 0.5rem;
   color: var(--muted);
 }
@@ -118,7 +119,12 @@
 .role-fit__meta,
 .wait-plate__count {
   color: var(--muted);
-  font: 400 var(--text-label) / 1.5 var(--font-mono);
+  font: 400 var(--text-meta) / 1.5 var(--font-body);
+}
+
+.role-fit__count,
+.wait-plate__count {
+  font-variant-numeric: tabular-nums;
 }
 
 .role-fit__count[data-over='true'],
@@ -492,7 +498,7 @@
 
 .role-fit__requirements span {
   color: var(--muted);
-  font: 400 var(--text-label) / 1.5 var(--font-mono);
+  font: 400 var(--text-meta) / 1.5 var(--font-body);
 }
 
 .role-fit__desk-section {

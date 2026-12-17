@@ -1,0 +1,75 @@
+import { Link } from '@tanstack/react-router';
+import { ArrowUpRight } from 'lucide-react';
+
+import { TechStack } from '@/components/TechStack';
+import { projects, type Project } from '@/data/portfolio';
+import { Crossfade } from './Inspector';
+import { ScreenshotInspector } from './ScreenshotInspector';
+import { SystemInspector } from './SystemInspector';
+import { selectProject } from './search';
+
+export function ProjectStage({ project }: { project: Project }) {
+  const related = projects.find(({ id }) => id === project.relatedProjectId);
+  return (
+    <article
+      className="work-stage"
+      data-project-id={project.id}
+      aria-labelledby="project-title"
+    >
+      <header className="work-stage__header">
+        <div>
+          <h2 id="project-title">{project.title}</h2>
+          <p className="project-meta">
+            {project.ownership} · {project.organization}
+          </p>
+        </div>
+        {project.links.length > 0 && (
+          <div className="project-links">
+            {project.links.map(({ href, label }) => (
+              <a key={href} href={href}>
+                {label}
+                {href.startsWith('https:') && (
+                  <ArrowUpRight aria-hidden="true" />
+                )}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+      <Crossfade id={project.id}>
+        {project.kind === 'product' ? (
+          <ScreenshotInspector project={project} />
+        ) : (
+          <SystemInspector project={project} />
+        )}
+      </Crossfade>
+      {related && (
+        <Link
+          className="work-related"
+          to="/work"
+          search={selectProject('all', related.id)}
+        >
+          {project.id === 'crate' ? 'Built on' : 'Powers'}{' '}
+          <span aria-hidden="true">→</span>{' '}
+          <span className="text-link">{related.title}</span>
+        </Link>
+      )}
+      <div className="project-story">
+        <p>
+          <span>{project.story[0]}</span> {project.story[1]}
+        </p>
+        <h3>Technical highlights</h3>
+        <ul>
+          {project.highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+        <TechStack
+          key={project.id}
+          items={project.stack}
+          label={`${project.title} technologies`}
+        />
+      </div>
+    </article>
+  );
+}

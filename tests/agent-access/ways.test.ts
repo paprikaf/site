@@ -13,10 +13,10 @@ import {
 const root = resolve(__dirname, '../..');
 
 describe('agent access lines', () => {
-  it('offers prompt, CLI, skill, and MCP in that order', () => {
+  it('offers prompt, Claude Code, skill, and MCP in that order', () => {
     expect(AGENT_WAYS.map((way) => way.label)).toEqual([
       'Prompt',
-      'CLI',
+      'Claude Code',
       'Skill',
       'MCP',
     ]);
@@ -51,6 +51,9 @@ describe('agent access lines', () => {
 
   it('links MCP setup to a heading that exists in the docs', () => {
     expect(getAgentWay('mcp').text).toBe(MCP_ENDPOINT);
+    expect(getAgentWay('mcp').note?.label).toBe(
+      'Client setup (Claude, ChatGPT, Codex, Cursor)'
+    );
     expect(getAgentWay('mcp').note?.href).toBe(MCP_SETUP_URL);
 
     const anchor = new URL(MCP_SETUP_URL).hash.slice(1);

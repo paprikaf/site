@@ -38,7 +38,7 @@ export const AGENT_WAYS: AgentWay[] = [
     // Claude Code's default scope is the current project only; -s user makes
     // the server available everywhere.
     id: 'cli',
-    label: 'CLI',
+    label: 'Claude Code',
     text: `claude mcp add -s user -t http paprikaf ${MCP_ENDPOINT}`,
   },
   {
@@ -51,7 +51,10 @@ export const AGENT_WAYS: AgentWay[] = [
     id: 'mcp',
     label: 'MCP',
     text: MCP_ENDPOINT,
-    note: { label: 'Claude & ChatGPT setup', href: MCP_SETUP_URL },
+    note: {
+      label: 'Client setup (Claude, ChatGPT, Codex, Cursor)',
+      href: MCP_SETUP_URL,
+    },
   },
 ];
 

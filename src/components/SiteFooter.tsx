@@ -1,7 +1,8 @@
 import { publicLinks } from '@/data/portfolio';
 
 export function SiteFooter() {
-  const sha = __BUILD_SHA__;
+  // A long-running dev server can span several commits.
+  const sha = import.meta.env.DEV ? '' : __BUILD_SHA__;
   return (
     <footer className="site-footer site-container">
       <span>Montréal</span>

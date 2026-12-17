@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { ApprovedClaim } from '../role-fit/evidence.js';
+import { toFitEvidence, type ApprovedClaim } from '../role-fit/evidence.js';
 import { generateFitBrief } from '../role-fit/generation.js';
 import {
   MAX_ROLE_TEXT_LENGTH,
@@ -283,10 +283,10 @@ function runGetProfile(): ToolResult {
     '# Ahmed Felfel',
     '',
     'Product engineer in Montréal. Ahmed built Builder Academy and launched ' +
-      'Builder.io’s first production CMS MCP server. He now builds AI tools for sales.',
+      'Builder.io’s first production CMS MCP server. He now builds a multi-model AI platform for sales and marketing.',
     getClaim('builder-role-progression')?.claim,
     '',
-    `Site: ${SITE_URL} · Résumé: ${SITE_URL}/resume · GitHub: https://github.com/paprikaf`,
+    `Site: ${SITE_URL} · Work: ${SITE_URL}/work · Résumé: ${SITE_URL}/resume · GitHub: https://github.com/paprikaf`,
     `Evidence set ${meta.version}, last reviewed ${meta.reviewedAt}.`,
     '',
     '## Projects with public artifacts',
@@ -386,7 +386,7 @@ function runGetProject(args: Record<string, unknown>): ToolResult {
     .map((claimId) => getClaim(claimId))
     .filter((claim): claim is ApprovedClaim => claim !== undefined);
 
-  return text(
+  const description = text(
     [
       `# ${project.title} — ${project.organization}`,
       '',
@@ -397,6 +397,14 @@ function runGetProject(args: Record<string, unknown>): ToolResult {
       PROVENANCE_NOTE,
     ].join('\n\n')
   );
+  return {
+    ...description,
+    structuredContent: {
+      projectId: project.projectId,
+      claims: claims.map(toFitEvidence),
+      provenance: PROVENANCE_NOTE,
+    },
+  };
 }
 
 function renderBrief(brief: FitBrief): string {
@@ -554,7 +562,7 @@ function claimUrl(claim: ApprovedClaim): string {
   return (
     independent?.url ??
     claim.sources.find((source) => source.url !== undefined)?.url ??
-    `${SITE_URL}/#work`
+    `${SITE_URL}/work`
   );
 }
 
@@ -624,7 +632,7 @@ function runFetch(args: Record<string, unknown>): ToolResult {
       id: project.projectId,
       title: `${project.title} — ${project.organization}`,
       text: claims.map(renderClaim).join('\n\n'),
-      url: project.links[0]?.url ?? `${SITE_URL}/#work`,
+      url: project.links[0]?.url ?? `${SITE_URL}/work`,
       metadata: {
         kind: 'project',
         organization: project.organization,

@@ -26,6 +26,10 @@
   },
   "rewrites": [
     {
+      "source": "/work",
+      "destination": "/index.html"
+    },
+    {
       "source": "/resume",
       "destination": "/index.html"
     },

@@ -1,5 +1,3 @@
-import type { WorkFacet } from '@/features/work/facets';
-
 export type TechIconId = (typeof technology)[keyof typeof technology]['icon'];
 
 export type TechItem = {
@@ -23,20 +21,18 @@ const technology = {
   React: { icon: 'react', color: '#087ea4' },
   'Builder.io': { icon: 'builder', color: '#dc6729' },
   OAuth: { icon: 'oauth', color: '#75629a' },
-  GitHub: { icon: 'github', color: '#565966' },
   'TanStack Start': { icon: 'tanstack', color: '#b97023' },
   'Three.js': { icon: 'threejs', color: '#565963' },
   'Cloudflare Workers': { icon: 'workers', color: '#e57829' },
   Convex: { icon: 'convex', color: '#d95837' },
   Discogs: { icon: 'discogs', color: '#535653' },
   'OAuth 1.0a': { icon: 'oauth', color: '#75629a' },
-  npm: { icon: 'npm', color: '#cb3837' },
   'Agent Native': { icon: 'agent-native', color: '#725a91' },
-  'Multi-model AI SDK': { icon: 'routing', color: '#826095' },
   Drizzle: { icon: 'drizzle', color: '#678528' },
   Tauri: { icon: 'tauri', color: '#159aaa' },
   Rust: { icon: 'rust', color: '#aa6244' },
   'Next.js': { icon: 'nextjs', color: '#555962' },
+  'Payload CMS': { icon: 'payload', color: '#35383d' },
   PostgreSQL: { icon: 'postgresql', color: '#416783' },
   Docker: { icon: 'docker', color: '#1d78c5' },
   Cloudflare: { icon: 'cloudflare', color: '#db7929' },
@@ -56,18 +52,39 @@ export type PortfolioLink = {
   href: string;
 };
 
+export type ProductId =
+  | '3p'
+  | 'crate'
+  | 'academy'
+  | 'numedia'
+  | 'galite'
+  | 'nomad';
+export type SystemId =
+  | 'mcp'
+  | 'operational-ai'
+  | 'discogs-sdk'
+  | 'agent-native'
+  | 'portfolio';
+export type ProjectId = ProductId | SystemId;
+
 export type Project = {
-  id: string;
+  evidenceId: ProjectId;
   ownership: string;
-  /** Filter buckets; `ownership` stays the human label shown on the row. */
-  facets: WorkFacet[];
   organization: string;
+  year: string;
   title: string;
+  shortTitle: string;
   summary: string;
-  image?: { src: string; alt: string };
+  story: [lead: string, body: string];
+  highlights: [string, string, string];
   stack: TechItem[];
   links: PortfolioLink[];
-};
+  featured?: boolean;
+  relatedProjectId?: ProjectId;
+} & (
+  | { kind: 'product'; id: ProductId; image: { src: string; alt: string } }
+  | { kind: 'system'; id: SystemId; image?: never }
+);
 
 export type Experience = {
   company: string;
@@ -78,306 +95,649 @@ export type Experience = {
 export const projects: Project[] = [
   {
     id: '3p',
-    ownership: 'Built',
-    facets: ['built'],
-    organization: 'Technical advisory',
+    evidenceId: '3p',
+    kind: 'product',
     title: '3P Packaging Platform',
-    summary:
-      'I built a 3D bottle and cap configurator in English and French, plus a separate app for factory maintenance and production.',
+    shortTitle: '3P Packaging',
+    year: '2026',
+    ownership: 'Built',
+    organization: 'Technical advisory',
+    featured: true,
     image: {
       src: '/work/3p.webp',
       alt: 'The 3P configurator shows a black Dorka PET bottle and its FT21/29 cap in an exploded view.',
     },
-    stack: [
-      tech('TanStack Start', 'Prerenders the bilingual packaging site.'),
-      tech('React', 'Connects the bottle and cap controls to the preview.'),
-      tech('TypeScript', 'Defines the data for bottle and cap options.'),
-      tech('Three.js', 'Renders the configurable bottle and cap in 3D.'),
-      tech('Cloudflare Workers', 'Serves the public packaging site.'),
-      tech(
-        'Convex',
-        'Stores maintenance and production records for the factory.'
-      ),
-    ],
-    links: [{ label: 'Explore 3P', href: 'https://3p-packaging.tn' }],
-  },
-  {
-    id: 'crate',
-    ownership: 'Building',
-    facets: ['built', 'building'],
-    organization: 'Independent',
-    title: 'Crate',
     summary:
-      'Crate connects to Discogs so I can search my collection, listen to tracks, and share or embed a playlist.',
-    image: {
-      src: '/work/crate.webp',
-      alt: 'Crate’s record room landing page, with a vinyl record and the option to connect a Discogs collection.',
-    },
+      'Bilingual 3D PET bottle configurator on Cloudflare Workers paired with a separate Convex factory app for maintenance and production.',
+    story: [
+      'Olive-oil buyers needed to check bottle shapes and cap fit in French or English, while the factory needed to track maintenance and production runs.',
+      'I built both systems in one repository. The public TanStack Start site loads Three.js on demand. A separate Cloudflare Worker serves the private Convex factory application. I delivered both as a fixed-scope advisory project.',
+    ],
+    highlights: [
+      'A build step moves inline hydration scripts into content-hashed files so the public site can enforce a strict Content Security Policy.',
+      'Zod checks every bottle and cap measurement before the build. Unverified dimensions in public copy fail CI.',
+      'The plant app tracks machines, moulds, spare parts, and maintenance. Each mould run keeps a snapshot of its material recipe.',
+    ],
     stack: [
       tech(
         'TanStack Start',
-        'Serves the record room and its embeddable playlists.'
+        'Prerenders all FR/EN routes to static HTML and serves the separate factory SPA.'
       ),
-      tech('React', 'Renders the collection browser and playlist player.'),
+      tech(
+        'React',
+        'Drives the catalog, bilingual UI, and configurator controls.'
+      ),
       tech(
         'TypeScript',
-        'Keeps release data consistent with the Discogs client.'
+        'Enforces build-time Zod Spec<T> validation across bottle dimensions and claims.'
       ),
-      tech('Convex', 'Stores playlists and collection data.'),
-      tech('Cloudflare Workers', 'Hosts the Crate application.'),
       tech(
-        'Discogs',
-        'Provides the signed-in DJ’s collection and release details.'
+        'Three.js',
+        'Lazy-loads procedural 3D studio and exploded cap/bottle views with a 2D SVG fallback.'
+      ),
+      tech(
+        'Cloudflare Workers',
+        'Serves static assets with strict CSP headers and rate-limits /api/inquiry submissions.'
+      ),
+      tech(
+        'Convex',
+        'Persists recursive plant asset trees, mould-run recipes, and maintenance records behind Convex Auth.'
       ),
     ],
-    links: [
-      { label: 'Open Crate', href: 'https://cr8.audio' },
-      { label: 'View source', href: 'https://github.com/Cr8-audio/app' },
-    ],
+    links: [{ label: '3p-packaging.tn', href: 'https://3p-packaging.tn' }],
   },
   {
     id: 'mcp',
-    ownership: 'Built',
-    facets: ['built'],
-    organization: 'Builder.io',
+    evidenceId: 'mcp',
+    kind: 'system',
     title: 'Builder CMS MCP Server',
+    shortTitle: 'Builder CMS MCP',
+    year: '2023–25',
+    ownership: 'Built v1',
+    organization: 'Builder.io',
+    featured: true,
     summary:
-      'I built and launched the first production version. AI clients use it to inspect Builder content models and create or update CMS entries.',
+      'First production MCP server giving AI clients typed tools to inspect Builder content models and create or update CMS entries.',
+    story: [
+      'Teams were copying Builder schemas and JSON into AI assistants by hand.',
+      'I built and launched the first production version of Builder’s CMS MCP server in TypeScript and Node.js. It turns structured tool calls into validated Builder API operations. A broader Builder.io engineering team owns and maintains it today.',
+    ],
+    highlights: [
+      'Clients can inspect field types and validation rules before constructing an entry.',
+      'Typed tool contracts check the inputs for content creation and updates.',
+      'I took the server from design through launch and public documentation, then handed it over to the team.',
+    ],
     stack: [
-      tech('MCP', 'Exposes Builder content tools to compatible AI clients.'),
-      tech('TypeScript', 'Defines the inputs and outputs of the CMS tools.'),
-      tech('Node.js', 'Runs the server that handles tool calls.'),
+      tech(
+        'MCP',
+        'Exposes schema inspection and CMS entry mutations to compatible AI clients.'
+      ),
+      tech(
+        'TypeScript',
+        'Validates MCP tool input schemas and Builder API payload contracts.'
+      ),
+      tech(
+        'Node.js',
+        'Hosts the MCP server runtime bridging tool calls to Builder’s HTTP APIs.'
+      ),
       tech(
         'Builder API',
-        'Reads content models and creates or updates CMS entries.'
+        'Inspects content model definitions and creates or updates CMS entries.'
       ),
     ],
     links: [
       {
-        label: 'Documentation',
+        label: 'Builder MCP docs',
         href: 'https://www.builder.io/c/docs/mcp-builder-server',
       },
     ],
   },
   {
-    id: 'academy',
-    ownership: 'Built',
-    facets: ['built'],
-    organization: 'Builder.io',
-    title: 'Builder Academy',
-    summary:
-      'I built the course platform, progress tracking, and integrations. Another team maintains it now.',
-    image: {
-      src: '/work/academy.webp',
-      alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
-    },
-    stack: [
-      tech('React', 'Renders the learner interface and progress views.'),
-      tech('TypeScript', 'Defines course and progress data.'),
-      tech('Builder.io', 'Connects Academy to the Builder content platform.'),
-    ],
-    links: [{ label: 'Visit Academy', href: 'https://academy.builder.io' }],
-  },
-  {
     id: 'operational-ai',
-    ownership: 'Current work',
-    facets: ['building'],
-    organization: 'Builder.io',
+    evidenceId: 'operational-ai',
+    kind: 'system',
     title: 'Internal AI GTM Platform',
+    shortTitle: 'AI GTM Platform',
+    year: 'Now',
+    ownership: 'Current work',
+    organization: 'Builder.io',
     summary:
-      'Sales reps use the platform to research accounts and triage leads in Slack. I tested the agent’s decisions against theirs before automating HubSpot follow-ups.',
+      'Multi-model internal platform for Builder.io’s sales and marketing teams covering account research, territory planning, and Slack-reviewed inbound triage.',
+    story: [
+      'Sales reps had to piece together CRM records, product usage, and external research before they could decide who to contact.',
+      'I built Builder.io’s internal AI GTM platform to bring those signals into territory planning, account dashboards, and inbound triage. Reps reviewed the agent’s decisions and draft replies in Slack. Their corrections shaped the qualification rules and wording before I automated follow-ups in HubSpot. This is my account of internal work.',
+    ],
+    highlights: [
+      'The triage agent distinguishes qualified leads, recycling, nurturing, bots, and partnership inquiries.',
+      'Research, synthesis, and classification use different models based on complexity, latency budgets, and evaluation results.',
+      'Teams generate territories from prompts, customer profiles, or templates. A target account’s first login triggers a contact lookup.',
+    ],
     stack: [
       tech(
         'Multi-model LLMs',
-        'I choose models by task, response time, and test results.'
+        'Routes research, enrichment, and triage steps by task complexity, latency, and eval accuracy.'
       ),
-      tech('TypeScript', 'Connects account research to outreach tools.'),
-      tech('HubSpot', 'Enrolls qualified leads in follow-up sequences.'),
-      tech('Slack', 'Lets reps review how the agent sorts leads.'),
-      tech('Exa', 'Finds web sources for account research.'),
-      tech('Clay', 'Enriches account and contact records.'),
-      tech('Apollo', 'Supplies contact data for target accounts.'),
+      tech(
+        'TypeScript',
+        'Orchestrates signal pipelines, enrichment adapters, and CRM workflow contracts.'
+      ),
+      tech(
+        'HubSpot',
+        'Syncs account/contact state and runs gated follow-up sequences after triage.'
+      ),
+      tech(
+        'Slack',
+        'Hosts the human-in-the-loop review queue used to evaluate and tune inbound triage.'
+      ),
+      tech(
+        'Exa',
+        'Retrieves web research sources for account briefs alongside Parallel AI and Similarweb.'
+      ),
+      tech(
+        'Clay',
+        'Runs structured company and contact enrichment waterfalls.'
+      ),
+      tech(
+        'Apollo',
+        'Resolves target-persona contacts when accounts enter territory or signal workflows.'
+      ),
     ],
-    links: [{ label: 'Résumé', href: '/resume#operational-ai' }],
+    links: [{ label: 'Résumé entry', href: '/resume#operational-ai' }],
+  },
+  {
+    id: 'crate',
+    evidenceId: 'crate',
+    kind: 'product',
+    title: 'Crate',
+    shortTitle: 'Crate',
+    year: 'Now',
+    ownership: 'Building',
+    organization: 'Independent',
+    featured: true,
+    relatedProjectId: 'discogs-sdk',
+    image: {
+      src: '/work/crate.webp',
+      alt: 'Crate’s record room landing page, with a vinyl record and the option to connect a Discogs collection.',
+    },
+    summary:
+      'DJ record room on TanStack Start, Convex, and Cloudflare Workers that syncs Discogs collections, resolves playable tracks, and embeds live playlists.',
+    story: [
+      'I wanted to listen through my Discogs collection and put a DJ set in order.',
+      'I started Crate so DJs can sign in with Discogs, search their records, play tracks through YouTube, and share a playlist. The player on this site follows changes I make in Crate. I’m the main contributor, and another developer has contributed too. MCP support is planned.',
+    ],
+    highlights: [
+      'A custom ConvexCredentials provider binds each Discogs request token to a browser nonce. Access token secrets stay on the server.',
+      'Convex verifies YouTube matches in batches of up to 20 searches with quota backoff. Listeners reuse those matches.',
+      'Workers and Convex actions use my Discogs SDK. Playlists support private, unlisted, and public visibility with replaceable share links.',
+    ],
+    stack: [
+      tech(
+        'TanStack Start',
+        'Serves the record room, public /p/ share pages, and /embed/ playlist routes.'
+      ),
+      tech(
+        'React',
+        'Renders the collection browser, track queue, and embeddable player.'
+      ),
+      tech(
+        'TypeScript',
+        'Types Convex schemas, playlist visibility states, and Discogs sync payloads.'
+      ),
+      tech(
+        'Convex',
+        'Stores collections and playlists, runs Discogs ConvexCredentials auth, and batches YouTube lookups.'
+      ),
+      tech(
+        'Cloudflare Workers',
+        'Hosts the Vite-bundled application at the edge.'
+      ),
+      tech(
+        'Discogs',
+        'Supplies OAuth 1.0a identity, collection sync, and release metadata via @cr8.audio/discogs-sdk.'
+      ),
+    ],
+    links: [
+      { label: 'cr8.audio', href: 'https://cr8.audio' },
+      { label: 'Crate source', href: 'https://github.com/Cr8-audio/app' },
+    ],
   },
   {
     id: 'discogs-sdk',
-    ownership: 'Creator + maintainer',
-    facets: ['built'],
-    organization: 'Open source',
+    evidenceId: 'discogs-sdk',
+    kind: 'system',
     title: '@cr8.audio/discogs-sdk',
+    shortTitle: 'Discogs SDK',
+    year: '2026',
+    ownership: 'Creator + maintainer',
+    organization: 'Open source',
+    relatedProjectId: 'crate',
     summary:
-      'I wrote and maintain the TypeScript client Crate uses to sign Discogs requests, search releases, and browse collections.',
+      'Zero-dependency TypeScript client for the Discogs API with OAuth 1.0a, rate-limit backoff, and CI-enforced Cloudflare Workers compatibility.',
+    story: [
+      'Earlier releases of my Discogs client pulled Node built-ins into the default export and broke Cloudflare Workers builds.',
+      'For v3.0.0, I rebuilt the client around fetch, TextEncoder, and btoa, moved the local OAuth callback server into its own export, and removed all runtime dependencies. I maintain the package on npm with provenance publishing enabled.',
+    ],
+    highlights: [
+      'ESLint restricts Node imports and CI scans both edge bundles for built-ins after compilation.',
+      'The root exports DiscogsSDK. The ./utils entry exposes rate-limit and error helpers, and ./node isolates NodeAuth.',
+      'The client honors Retry-After on 429 responses and throws a typed RateLimitError when retries run out.',
+    ],
     stack: [
-      tech('TypeScript', 'Defines request and response types for Discogs.'),
-      tech('OAuth 1.0a', 'Signs requests for access to a Discogs account.'),
+      tech(
+        'TypeScript',
+        'Ships strict dual ESM/CJS types for Discogs auth, search, collection, and identity endpoints.'
+      ),
+      tech(
+        'OAuth 1.0a',
+        'Signs Discogs requests via Web-standard encoding with pluggable StorageAdapter token persistence.'
+      ),
       tech(
         'Cloudflare Workers',
-        'Runs the main package without Node.js dependencies.'
+        'Verified by ESLint and CI bundle scans that keep Node built-ins out of root and ./utils exports.'
       ),
-      tech('npm', 'Distributes the SDK as @cr8.audio/discogs-sdk.'),
+      tech(
+        'Node.js',
+        'Isolated to the optional ./node export for local CLI NodeAuth callback servers.'
+      ),
     ],
     links: [
       {
-        label: 'View on npm',
+        label: 'npm package',
         href: 'https://www.npmjs.com/package/@cr8.audio/discogs-sdk',
       },
       {
-        label: 'View source',
+        label: 'Discogs SDK source',
         href: 'https://github.com/Cr8-audio/discogs-sdk',
       },
     ],
   },
   {
-    id: 'numedia',
+    id: 'academy',
+    evidenceId: 'academy',
+    kind: 'product',
+    title: 'Builder Academy',
+    shortTitle: 'Builder Academy',
+    year: '2023–25',
     ownership: 'Built',
-    facets: ['built'],
-    organization: 'Technical advisory',
-    title: 'Numedia E-commerce & Infrastructure',
+    organization: 'Builder.io',
+    image: {
+      src: '/work/academy.webp',
+      alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
+    },
     summary:
-      'I moved Numedia’s storefront and PostgreSQL database to Ubuntu, set up Cloudflare, and automated encrypted backups.',
+      'Course platform built from zero on React, TypeScript, Convex, and Builder CMS for Builder.io learners, including progress tracking and integrations.',
+    story: [
+      'Builder customers and partners needed a way to learn the platform at their own pace.',
+      'I built Builder Academy from scratch on React, TypeScript, and Convex, using Builder.io as the CMS, and owned the initial application engineering from learner progress tracking to platform integrations. Enablement and content teammates joined later. A broader team maintains the platform today.',
+    ],
+    highlights: [
+      'Convex backs learner state and saved progress so customers and partners can pick up courses where they left off.',
+      'Builder.io acts as the CMS so enablement and content teams can update the curriculum without an application deployment.',
+      'I documented the application and its content models for the team taking over maintenance.',
+    ],
+    stack: [
+      tech(
+        'React',
+        'Renders the course catalog, lesson views, and learner progress states.'
+      ),
+      tech(
+        'TypeScript',
+        'Models course structures, completion state, and platform integration contracts.'
+      ),
+      tech(
+        'Convex',
+        'Stores learner progress, course completion state, and backend application data.'
+      ),
+      tech(
+        'Builder.io',
+        'Serves as the CMS for enablement-authored curriculum content and visual pages.'
+      ),
+    ],
+    links: [
+      { label: 'academy.builder.io', href: 'https://academy.builder.io' },
+    ],
+  },
+  {
+    id: 'numedia',
+    evidenceId: 'numedia',
+    kind: 'product',
+    title: 'Numedia E-commerce & Infrastructure',
+    shortTitle: 'Numedia',
+    year: '2026',
+    ownership: 'Built',
+    organization: 'Technical advisory',
     image: {
       src: '/work/numedia.webp',
       alt: 'Numedia’s French-language storefront displays computer accessories, appliances, and prices in Tunisian dinars.',
     },
+    summary:
+      'Migrated a Tunisian Next.js + Payload CMS storefront and PostgreSQL database onto containerized Ubuntu Linux behind Cloudflare with automated encrypted backups.',
+    story: [
+      'Numedia needed to move its French-language storefront to infrastructure the team could operate itself.',
+      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database to Ubuntu Linux. I containerized the runtime, set up HTTPS and media delivery through Cloudflare, and automated encrypted backups. Host and access details stay private.',
+    ],
+    highlights: [
+      'The migration covered the Next.js 16 storefront, Payload CMS 3 admin and API, and PostgreSQL data.',
+      'Docker packages the application for repeatable deployments. Cloudflare caches product imagery.',
+      'Scheduled, encrypted database backups cover catalog and order data.',
+    ],
     stack: [
-      tech('Next.js', 'Runs Numedia’s storefront.'),
-      tech('PostgreSQL', 'Stores the storefront’s product catalog.'),
-      tech('Docker', 'Packages the storefront for deployment.'),
-      tech('Cloudflare', 'Handles HTTPS and serves product images.'),
-      tech('Ubuntu Linux', 'Hosts the storefront and its database.'),
+      tech(
+        'Next.js',
+        'Serves the storefront frontend and embedded Payload CMS 3 routes.'
+      ),
+      tech(
+        'Payload CMS',
+        'Manages the e-commerce product catalog, media storage, and admin workflows.'
+      ),
+      tech(
+        'PostgreSQL',
+        'Stores the Payload CMS catalog, storefront records, and relational state.'
+      ),
+      tech(
+        'Docker',
+        'Containerizes the storefront runtime for repeatable deployments on Ubuntu.'
+      ),
+      tech(
+        'Cloudflare',
+        'Terminates HTTPS, protects the origin, and caches product imagery.'
+      ),
+      tech(
+        'Ubuntu Linux',
+        'Hosts the containerized storefront, PostgreSQL database, and encrypted backup jobs.'
+      ),
     ],
     links: [],
   },
   {
     id: 'galite',
-    ownership: 'Building',
-    facets: ['built', 'building'],
-    organization: 'Independent',
+    evidenceId: 'galite',
+    kind: 'product',
     title: 'Galite',
-    summary:
-      'I’m building a Mac app that turns notes and AI sessions into a work profile. Its MCP server lets you share that profile with AI tools you authorize.',
+    shortTitle: 'Galite',
+    year: 'Now',
+    ownership: 'Building (alpha)',
+    organization: 'Independent',
     image: {
       src: '/work/galite.webp',
       alt: 'The Galite desktop app site shows how notes and AI sessions connect to a work profile.',
     },
-    stack: [
-      tech('Tauri', 'Packages Galite as a desktop application.'),
-      tech('Rust', 'Implements the native side of the desktop app.'),
-      tech('React', 'Renders the Mac app’s interface.'),
-      tech('Convex', 'Stores the work context selected for Galite.'),
-      tech('MCP', 'Makes selected context available to authorized AI clients.'),
+    summary:
+      'Early-alpha macOS desktop and web app that turns local notes and AI sessions into an evidence-backed career profile exposed via OAuth-scoped MCP.',
+    story: [
+      'I’m building Galite so people can share evidence of their work with AI assistants while keeping control of their local files.',
+      'The early-alpha macOS app imports selected notes and AI session logs into a career profile. People review the facts they want to share, then authorize clients to query that context through an OAuth-protected MCP server.',
     ],
-    links: [{ label: 'Open Galite', href: 'https://galite.ai/' }],
+    highlights: [
+      'Rust uses cap-std directory handles, rejects symlinks and sensitive paths, and limits reads to 16 MiB per file and 64 MiB per inventory.',
+      'The desktop client validates OAuth state and PKCE on a temporary loopback listener. If Keychain is unavailable, credential storage stops.',
+      'Convex builds a stateless MCP server for each request and registers only the tools permitted by the caller’s scopes.',
+    ],
+    stack: [
+      tech(
+        'Tauri',
+        'Packages the native macOS shell with strict per-command IPC capability manifests.'
+      ),
+      tech(
+        'Rust',
+        'Enforces cap-std directory handles, loopback OAuth PKCE callbacks, and OS Keychain storage.'
+      ),
+      tech(
+        'React',
+        'Renders onboarding, explicit fact review, and source intake flows.'
+      ),
+      tech(
+        'TypeScript',
+        'Shares intake schemas, Convex functions, and MCP tool contracts across web and desktop.'
+      ),
+      tech(
+        'Convex',
+        'Stores private originals, runs durable agent workflows, and hosts the HTTP MCP boundary.'
+      ),
+      tech(
+        'OAuth',
+        'Binds Better Auth OAuth 2.1 tokens and RFC 9728 resource metadata to scoped MCP access.'
+      ),
+      tech(
+        'MCP',
+        'Exposes owner-approved career context to authorized AI clients per principal scope.'
+      ),
+    ],
+    links: [{ label: 'galite.ai', href: 'https://galite.ai/' }],
+  },
+  {
+    id: 'nomad',
+    evidenceId: 'nomad',
+    kind: 'product',
+    title: 'Nomad',
+    shortTitle: 'Nomad',
+    year: 'Now',
+    ownership: 'Building',
+    organization: 'Open source',
+    image: {
+      src: '/work/nomad.webp',
+      alt: 'Nomad’s presence dashboard maps stays and shows visa-day counts and upcoming limits.',
+    },
+    summary:
+      'Open-source travel-presence and tax-day tracker built on Agent Native, combining a deterministic compliance engine with a multi-model agent on the same ledger.',
+    story: [
+      'Trips across time zones make it easy to miscount days in a rolling travel window.',
+      'I’m building Nomad on Agent Native. A deterministic engine counts calendar days, while the map and a multi-model agent share one Drizzle-backed record of stays. The estimates are informational only. Consult a qualified professional for legal or tax advice.',
+    ],
+    highlights: [
+      'The engine uses inclusive dates and saved time zones to check Schengen 90/180 windows, calendar-year thresholds, and visa expiry.',
+      'Per-owner lock rows serialize updates so concurrent edits cannot create duplicate confirmed open stays.',
+      'Signed requests delegate read-only travel searches to Agent Native Mail. Imported stays await confirmation, and Nomad never holds Gmail credentials.',
+    ],
+    stack: [
+      tech(
+        'Agent Native',
+        'Shares one typed action surface between the React cockpit, CLI scripts, and embedded agent.'
+      ),
+      tech(
+        'TypeScript',
+        'Implements the pure calendar-date compliance engine (d3-geo map + Zod-validated actions).'
+      ),
+      tech(
+        'AI SDK',
+        'Supports multi-provider model routing across Anthropic, OpenAI, Google, Groq, Mistral, Cohere, OpenRouter, and Ollama.'
+      ),
+      tech(
+        'Drizzle',
+        'Persists stays, visas, rules, and serialized owner locks across PostgreSQL and libSQL.'
+      ),
+    ],
+    links: [
+      { label: 'Nomad source', href: 'https://github.com/paprikaf/nomad' },
+      {
+        label: 'Agent Native listing',
+        href: 'https://www.agent-native.com/apps/community/nomad/',
+      },
+    ],
   },
   {
     id: 'agent-native',
-    ownership: 'Contributor',
-    facets: ['contributed'],
-    organization: 'Open source',
+    evidenceId: 'agent-native',
+    kind: 'system',
     title: 'Agent Native',
+    shortTitle: 'Agent Native',
+    year: '2026',
+    ownership: 'Contributor',
+    organization: 'Open source',
     summary:
-      'I contributed approval screens, meeting capture and history, OAuth link detection, and controls for managing team roles.',
+      'Six merged open-source PRs to Builder’s Agent Native framework covering approval UI, meeting capture and history, OAuth terminal detection, org role controls, and docs.',
+    story: [
+      'I contributed six merged pull requests to Builder’s open-source Agent Native framework.',
+      'While building Nomad, I worked on approval flows, meeting tools, and sign-in links. I also contributed organization role UI and template documentation. My role on the framework is contributor. The core team owns maintenance and authorization.',
+    ],
+    highlights: [
+      'PRs #59 and #2647 cover terminal OAuth link detection and human approval screens.',
+      'PRs #2823 and #2887 cover meeting capture and browsable meeting history.',
+      'PR #4409 covers role controls and member search in the UI. PR #4506 documents installing Nomad as a community template.',
+    ],
     stack: [
-      tech('TypeScript', 'Defines team roles and meeting records.'),
-      tech('React', 'Renders approval flows and meeting history.'),
-      tech('OAuth', 'I added detection for sign-in links in terminal output.'),
-      tech('GitHub', 'My changes are in the public pull request history.'),
+      tech(
+        'TypeScript',
+        'Types approval states, meeting records, and organization role UI components.'
+      ),
+      tech(
+        'React',
+        'Renders approval prompts, meeting capture/history views, and member search controls.'
+      ),
+      tech(
+        'OAuth',
+        'Detects sign-in URLs emitted in terminal output so users can complete auth directly.'
+      ),
     ],
     links: [
       {
-        label: 'Merged pull requests',
+        label: 'Merged PRs',
         href: 'https://github.com/BuilderIO/agent-native/pulls?q=is%3Apr+is%3Amerged+author%3Apaprikaf',
       },
     ],
   },
   {
-    id: 'nomad',
-    ownership: 'Building',
-    facets: ['built', 'building'],
+    id: 'portfolio',
+    evidenceId: 'portfolio',
+    kind: 'system',
+    title: 'paprikaf.com',
+    shortTitle: 'paprikaf.com',
+    year: 'Now',
+    ownership: 'Creator + maintainer',
     organization: 'Open source',
-    title: 'Nomad',
     summary:
-      'I’m building a travel log that maps stays and estimates days toward visa and tax residency limits. Its AI assistant can answer questions about the same trips.',
-    image: {
-      src: '/work/nomad.webp',
-      alt: 'Nomad’s presence dashboard maps stays and shows visa-day counts and upcoming limits.',
-    },
+      'Open-source Vite/React portfolio with a hand-rolled stateless MCP server, schema-constrained role comparison, and an SSRF-hardened job-posting importer.',
+    story: [
+      'I wanted people and their AI tools to see exactly which published claims support a role comparison.',
+      'I built a stateless MCP server and a role-fit pipeline around approved-claims.json. The model selects approved claim IDs and quotes from the supplied role. The server validates those references and writes the visible brief. PDF and DOCX extraction stays in the browser.',
+    ],
+    highlights: [
+      'One schema-constrained model call classifies requirements. The server rejects unknown or duplicate IDs, missing excerpts, and uncovered requirements.',
+      'The HTTPS importer checks IPv4 and IPv6 destinations on each redirect and limits response size and time. DNS resolution still precedes the connection.',
+      'The Streamable HTTP server exposes project lookups, role comparison, and ChatGPT search and fetch tools with origin checks and bounded request bodies.',
+    ],
     stack: [
-      tech('Agent Native', 'Connects the travel record to its agent.'),
-      tech('TypeScript', 'Models trip dates and stay calculations.'),
       tech(
-        'Multi-model AI SDK',
-        'Gives the travel agent access to multiple models.'
+        'React',
+        'Renders the portfolio, /work index, résumé, and role-fit workbench.'
       ),
-      tech('Drizzle', 'Queries the stored travel records.'),
+      tech(
+        'TypeScript',
+        'Enforces Zod schemas across approved claims, MCP JSON-RPC, and URL guard rules.'
+      ),
+      tech(
+        'TanStack Router',
+        'Handles client routing and URL-synced project selection and filters.'
+      ),
+      tech(
+        'MCP',
+        'Hand-rolled stateless Streamable HTTP server with Origin allowlist and ChatGPT search/fetch support.'
+      ),
+      tech(
+        'AI SDK',
+        'Runs schema-constrained classification (Output.object) and streams pipeline stage updates via SSE.'
+      ),
+      tech(
+        'WebGPU',
+        'Drives the stage-reactive vgpu WGSL wait field with automatic CSS and reduced-motion fallbacks.'
+      ),
+      tech(
+        'Vercel',
+        'Hosts the static Vite SPA, API Functions, and edge WAF rate limits on /api/fit.'
+      ),
     ],
     links: [
+      { label: 'Site source', href: 'https://github.com/paprikaf/site' },
       {
-        label: 'View on GitHub',
-        href: 'https://github.com/paprikaf/nomad',
+        label: 'MCP server docs',
+        href: 'https://github.com/paprikaf/site/blob/main/docs/MCP_SERVER.md',
       },
       {
-        label: 'Community page',
-        href: 'https://www.agent-native.com/apps/community/nomad/',
+        label: 'Role-fit architecture',
+        href: 'https://github.com/paprikaf/site/blob/main/ROLE_FIT_SYSTEM.md',
       },
     ],
   },
-];
-
-export const siteStack: TechItem[] = [
-  tech('React', 'Renders the portfolio and interactive role comparison.'),
-  tech('TypeScript', 'Types the shared evidence and role-fit responses.'),
-  tech('TanStack Router', 'Routes pages and keeps work filters in the URL.'),
-  tech('MCP', 'Exposes published portfolio evidence to AI clients.'),
-  tech('AI SDK', 'Streams the role comparison against approved evidence.'),
-  tech('WebGPU', 'Renders the loading animation during role comparison.'),
-  tech('Vercel', 'Serves the site and its API functions.'),
 ];
 
 export const experience: Experience[] = [
   {
     company: 'Builder.io',
     roles: [
-      { title: 'GTM Engineer', period: 'Oct 2025—Now' },
-      { title: 'Partnerships Engineer', period: 'Dec 2024—Oct 2025' },
-      { title: 'Customer Engineer', period: 'Apr 2023—Dec 2024' },
+      { title: 'GTM Engineer', period: 'Oct 2025–Now' },
+      { title: 'Partnerships Engineer', period: 'Dec 2024–Oct 2025' },
+      { title: 'Customer Engineer', period: 'Apr 2023–Dec 2024' },
     ],
     summary:
-      'Helped customers and partners integrate Builder. Now I build tools for the sales team.',
+      'Architected the internal AI GTM platform, shipped the v1 Builder CMS MCP server, and built Builder Academy from scratch after starting on customer and partner integrations.',
   },
   {
     company: 'Appnovation',
-    roles: [{ title: 'Full-Stack Developer', period: '2021—2023' }],
+    roles: [{ title: 'Full-Stack Developer', period: '2021–2023' }],
     summary:
-      'Built React and Electron apps and shared design-system tools with TypeScript, Contentful, and GCP.',
+      'Built React and Electron applications and shared design-system tooling with TypeScript, Contentful, and GCP.',
   },
   {
     company: 'Jesta I.S.',
-    roles: [{ title: 'Web Developer', period: '2019—2021' }],
-    summary: 'Built retail software with the product and design teams.',
+    roles: [{ title: 'Web Developer', period: '2019–2021' }],
+    summary:
+      'Built enterprise retail software with product and design teams across core operational workflows.',
   },
 ];
 
 export const expertise = [
   {
-    title: 'First versions',
+    title: 'Zero-to-one scoping',
     description:
-      'I start with one task, watch people use the first version, and adjust it.',
+      'Define the smallest workflow that resolves the real task, ship it in front of users, and cut scope that does not earn its keep.',
   },
   {
-    title: 'AI systems',
+    title: 'AI system boundaries',
     description:
-      'I test agent decisions against examples that people have reviewed.',
+      'Separate model judgment from deterministic server code. Constrain outputs with schemas, evaluate against human-reviewed examples, and gate external actions behind review loops.',
   },
   {
-    title: 'Production systems',
-    description: 'I log failures and plan how to recover from them.',
+    title: 'Failure-first production systems',
+    description:
+      'Map data flows, explicit access boundaries, structured failure modes, and recovery paths before scaling automation.',
   },
   {
-    title: 'Customer work',
+    title: 'Customer-to-product leverage',
     description:
-      'When customers hit the same snag, I look for a fix they can all use.',
+      'When customers or internal teams hit the same integration friction repeatedly, replace one-off workarounds with reusable tooling.',
+  },
+];
+
+export const engineeringPractices = [
+  {
+    title: 'Product scope',
+    description:
+      'Turn ambiguous workflows into focused first versions, validate against real user tasks, and cut features that obscure the core path.',
+  },
+  {
+    title: 'System architecture',
+    description:
+      'Define explicit service boundaries, data flows, and failure modes around real latency, cost, and security constraints.',
+  },
+  {
+    title: 'Frontend systems',
+    description:
+      'Build accessible React interfaces and shared design-system primitives that stay legible as workflows grow.',
+  },
+  {
+    title: 'Backend & auth',
+    description:
+      'Model relational and reactive schemas with strict ownership rules, input bounds, and explicit authorization boundaries.',
+  },
+  {
+    title: 'AI & MCP engineering',
+    description:
+      'Route across models by task and latency, enforce schema-constrained outputs and human review gates, and expose MCP only where structured tool boundaries fit.',
+  },
+  {
+    title: 'Operations & delivery',
+    description:
+      'Automate builds, contract tests, encrypted backups, and recovery procedures so releases stay reversible and failures stay diagnosable.',
   },
 ];
 

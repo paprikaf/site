@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.2",
+  "version": "2026-12-16.3",
   "reviewedAt": "2026-12-16",
   "claims": [
     {
@@ -19,7 +19,7 @@
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=academy",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -41,19 +41,23 @@
       "projectId": "academy",
       "title": "Builder Academy",
       "organization": "Builder.io",
-      "claim": "Ahmed's application-engineering work on Builder Academy included learner progress and integrations.",
+      "claim": "Ahmed built Builder Academy on React, TypeScript, and Convex with Builder.io as the CMS, covering learner progress tracking and platform integrations.",
       "ownership": "built",
       "capabilities": [
         "product-engineering",
         "integrations",
-        "learning-products"
+        "learning-products",
+        "react",
+        "typescript",
+        "convex",
+        "builder-cms"
       ],
       "status": "shipped",
       "sources": [
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=academy",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -88,7 +92,7 @@
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=mcp",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -329,8 +333,8 @@
       "ownership": "current-work",
       "capabilities": [
         "gtm",
-        "claude-code",
-        "cursor",
+        "multi-model-llms",
+        "evaluation-loops",
         "ai-assisted-development"
       ],
       "status": "current",
@@ -564,7 +568,7 @@
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=galite",
           "provenance": "ahmed-published-claim"
         },
         {
@@ -701,7 +705,7 @@
         {
           "id": "ahmed-public-portfolio",
           "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/#work",
+          "url": "https://paprikaf.com/work?project=3p",
           "provenance": "ahmed-published-claim"
         }
       ],
@@ -713,13 +717,14 @@
     },
     {
       "id": "independent-infrastructure",
-      "projectId": "infrastructure-advisory",
+      "projectId": "numedia",
       "title": "Numedia E-commerce & Infrastructure",
       "organization": "Technical advisory",
-      "claim": "Ahmed migrated Numedia’s Next.js storefront and PostgreSQL database to Ubuntu Linux. He used Docker and Cloudflare and automated encrypted backups.",
+      "claim": "Ahmed migrated Numedia’s Next.js 16 and Payload CMS 3 storefront and PostgreSQL database to Ubuntu Linux. He used Docker and Cloudflare and automated encrypted backups.",
       "ownership": "built",
       "capabilities": [
         "nextjs",
+        "payload-cms",
         "postgresql",
         "docker",
         "cloudflare",
@@ -770,7 +775,7 @@
       "id": "builder-role-progression",
       "title": "Builder.io role progression",
       "organization": "Builder.io",
-      "claim": "Ahmed built software in three roles at Builder.io: Customer Engineer (Apr 2023—Dec 2024), Partnerships Engineer (Dec 2024—Oct 2025), and GTM Engineer (Oct 2025—Now).",
+      "claim": "Ahmed built software in three roles at Builder.io: Customer Engineer (Apr 2023–Dec 2024), Partnerships Engineer (Dec 2024–Oct 2025), and GTM Engineer (Oct 2025–Now).",
       "ownership": "role",
       "capabilities": [
         "customer-facing",
@@ -1101,9 +1106,9 @@
     },
     {
       "id": "education-computer-science",
-      "title": "Bachelor's in Computer Science",
+      "title": "Bachelor’s in Computer Science",
       "organization": "Collège LaSalle, Montréal",
-      "claim": "Ahmed earned a Bachelor’s in Computer Science at Collège LaSalle, Montréal (2016 — 2019).",
+      "claim": "Ahmed earned a Bachelor’s in Computer Science at Collège LaSalle, Montréal (2016–2019).",
       "ownership": "role",
       "capabilities": ["computer-science-education"],
       "status": "historical",

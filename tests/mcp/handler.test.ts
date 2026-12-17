@@ -6,6 +6,8 @@ import {
 } from '../../server/mcp/handler';
 import { LATEST_PROTOCOL_VERSION } from '../../server/mcp/protocol';
 import approvedClaims from '../../content/approved-claims.json';
+import { projects } from '../../src/data/portfolio';
+import { requestMcp } from '../../src/features/agent-access/useMcpRequest';
 
 type ToolContent = { type: string; text: string };
 type ToolCallResult = {
@@ -320,6 +322,47 @@ describe('MCP tools', () => {
 
     expect(body).toContain('Builder Academy');
     expect(body).toContain('claimId: builder-academy-built');
+  });
+
+  it('serves structured, source-backed evidence for every portfolio selection', async () => {
+    for (const { evidenceId } of projects) {
+      const result = await callTool('get_project', { projectId: evidenceId });
+      const expected = approvedClaims.claims.filter(
+        (claim) => claim.projectId === evidenceId
+      );
+      expect(expected.length, evidenceId).toBeGreaterThan(0);
+      expect(result.structuredContent).toMatchObject({
+        projectId: evidenceId,
+        provenance: expect.stringContaining('Provenance'),
+        claims: expected.map(({ id, claim, caveats, sources }) => ({
+          id,
+          claim,
+          caveats,
+          sources,
+        })),
+      });
+    }
+  });
+
+  it('retrieves Numedia through the inspector and the actual MCP handler', async () => {
+    const fetcher = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        expect(input).toBe('/api/mcp');
+        return handleMcpRequest(
+          new Request('https://paprikaf.com/api/mcp', init)
+        );
+      });
+    try {
+      const result = await requestMcp(new AbortController().signal, 'numedia');
+      expect(result.evidence?.claims[0].claim).toContain('Payload CMS 3');
+      expect(result.evidence?.claims[0].caveats.join(' ')).toContain('private');
+      expect(JSON.parse(result.json!).result.structuredContent.projectId).toBe(
+        'numedia'
+      );
+    } finally {
+      fetcher.mockRestore();
+    }
   });
 
   it('get_project names the known ids when asked for a missing one', async () => {

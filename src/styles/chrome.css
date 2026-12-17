@@ -1,3 +1,6 @@
+.site-frame[data-gallery='true'] {
+  --page-width: var(--page-width-gallery);
+}
 .site-nav {
   display: flex;
   align-items: center;
@@ -31,7 +34,12 @@
 .site-nav__links :is(a, button):is(:hover, :focus-visible, [aria-current]) {
   color: var(--ink);
 }
-.site-nav__links a[aria-current] {
+.site-nav a:is(:hover, :focus-visible),
+.site-footer a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+.site-nav__links a[aria-current]:not(:hover, :focus-visible) {
   text-decoration: underline;
   text-decoration-color: var(--line);
 }
@@ -53,7 +61,7 @@
   padding-block: 1.25rem 2rem;
   border-top: 1px solid var(--hairline);
   color: var(--muted);
-  font: 400 var(--text-label) / 1.9 var(--font-mono);
+  font: 400 var(--text-meta) / 1.9 var(--font-body);
 }
 .site-footer nav {
   display: flex;
@@ -73,10 +81,6 @@
     margin-top: 0.3rem;
   }
 }
-.site-footer a:hover {
-  color: var(--ink);
-  text-decoration: underline;
-}
 @media (max-width: 23rem) {
   .site-nav__links {
     gap: 0.55rem;
@@ -86,5 +90,41 @@
   }
   .theme-toggle {
     width: 1.5rem;
+  }
+}
+
+@media (max-width: 21rem) {
+  .site-nav {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-block: 0.6rem;
+  }
+  .site-nav__links {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Theme changes suppress surface transitions. Keep the icon swap independent. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle[data-changed='true'] [data-visible='true'] {
+    animation: theme-glyph 180ms var(--ease-out);
+  }
+  .theme-toggle[data-changed='true'] [data-visible='false'] {
+    animation: theme-glyph-out 150ms ease-out;
+  }
+  @keyframes theme-glyph {
+    from {
+      transform: scale(0.25);
+      filter: blur(4px);
+      opacity: 0;
+    }
+  }
+  @keyframes theme-glyph-out {
+    from {
+      transform: scale(1);
+      filter: blur(0);
+      opacity: 1;
+    }
   }
 }

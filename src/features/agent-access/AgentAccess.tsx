@@ -8,101 +8,22 @@ import {
   Copy,
 } from 'lucide-react';
 
-import {
-  AGENT_WAYS,
-  DEFAULT_AGENT_WAY,
-  MCP_PATH,
-  type AgentWayId,
-} from './ways';
+import { AGENT_WAYS, DEFAULT_AGENT_WAY, type AgentWayId } from './ways';
 
-type PingResult = { summary: string; json?: string };
-
-async function requestTools(signal: AbortSignal): Promise<PingResult> {
-  const start = performance.now();
-  const response = await fetch(MCP_PATH, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json, text/event-stream',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
-    signal,
-  });
-  const body = await response.text();
-  const elapsed = Math.round(performance.now() - start);
-  const reason = response.statusText || (response.status === 200 ? 'OK' : '');
-  const http = `${response.status} ${reason}`.trimEnd();
-  const timing = `${http} · ${elapsed} ms`;
-
-  try {
-    const rpc = JSON.parse(body);
-    const tools = rpc?.result?.tools;
-    const valid =
-      response.ok &&
-      rpc?.jsonrpc === '2.0' &&
-      rpc.id === 1 &&
-      Array.isArray(tools);
-    return {
-      summary: valid
-        ? `${timing} · ${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}`
-        : `${timing} · Tool list unavailable`,
-      json: JSON.stringify(rpc, null, 2),
-    };
-  } catch {
-    return { summary: `${http} · MCP unavailable` };
-  }
-}
+import { useMcpRequest } from './useMcpRequest';
 
 function LivePing() {
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<PingResult | null>(null);
-  const pending = useRef<AbortController | null>(null);
-
-  useEffect(
-    () => () => {
-      pending.current?.abort();
-      pending.current = null;
-    },
-    []
-  );
-
-  async function ping() {
-    if (pending.current) return;
-    const controller = new AbortController();
-    pending.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 8000);
-    setResult(null);
-    setBusy(true);
-    try {
-      const next = await requestTools(controller.signal);
-      if (pending.current === controller) setResult(next);
-    } catch {
-      if (pending.current === controller) {
-        setResult({
-          summary: controller.signal.aborted
-            ? 'Request timed out. Try again.'
-            : 'Couldn’t reach the MCP server.',
-        });
-      }
-    } finally {
-      window.clearTimeout(timeout);
-      if (pending.current === controller) {
-        pending.current = null;
-        setBusy(false);
-      }
-    }
-  }
-
+  const { busy, result, run } = useMcpRequest();
   return (
     <>
       <button
         type="button"
         className="agent-access__action agent-access__ping"
         aria-disabled={busy}
-        onClick={() => void ping()}
+        onClick={() => void run()}
       >
         <Activity aria-hidden="true" />
-        {busy ? 'Pinging…' : 'Ping'}
+        {busy ? 'Pinging…' : 'Ping live'}
       </button>
       <span
         role="status"
@@ -182,6 +103,28 @@ function CopyAction({ text }: { text: string }) {
 }
 
 export function AgentAccess() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="agent-disclosure" id="ask-your-ai">
+      <button
+        type="button"
+        id="agent-label"
+        aria-expanded={open}
+        aria-controls="agent-console"
+        onClick={() => setOpen(!open)}
+      >
+        <ChevronRight aria-hidden="true" /> For agents
+      </button>
+      <div id="agent-console" inert={!open} data-open={open}>
+        <div>
+          <AgentConsole active={open} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AgentConsole({ active }: { active: boolean }) {
   const [way, setWay] = useState<AgentWayId>(DEFAULT_AGENT_WAY);
   const tabRefs = useRef(new Map<AgentWayId, HTMLButtonElement>());
 
@@ -215,11 +158,8 @@ export function AgentAccess() {
   }
 
   return (
-    <div className="agent-access" id="ask-your-ai">
+    <div className="agent-access">
       <div className="agent-access__header">
-        <span id="agent-label" className="agent-access__label">
-          For agents
-        </span>
         <div
           className="agent-access__tabs"
           role="tablist"
@@ -262,7 +202,7 @@ export function AgentAccess() {
                   {text}
                 </code>
                 <CopyAction text={text} />
-                {id === 'mcp' && <LivePing />}
+                {active && id === 'mcp' && <LivePing />}
               </div>
               {note && (
                 <a

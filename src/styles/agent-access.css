@@ -1,38 +1,56 @@
-.agent-access {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0 1rem;
-  margin-top: 1.25rem;
-  padding-block: 0.6rem;
-  border-block: 1px solid var(--hairline);
+.agent-disclosure {
+  border-top: 1px solid var(--hairline);
+  padding-block: 1rem;
   color: var(--muted);
-  font: 400 var(--text-label) / 1.6 var(--font-mono);
+  font-size: 0.875rem;
 }
-.agent-access__header,
+.agent-disclosure > button {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.25rem;
+}
+.agent-disclosure > button:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--ink);
+}
+.agent-disclosure > button svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.agent-disclosure > button[aria-expanded='true'] svg {
+  rotate: 90deg;
+}
+#agent-console {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+#agent-console > div {
+  overflow: hidden;
+  min-height: 0;
+}
+#agent-console[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #agent-console {
+    transition:
+      grid-template-rows 200ms var(--ease-out),
+      opacity 180ms ease-out;
+  }
+}
+.agent-access {
+  padding: 0.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
 .agent-access__tabs {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-}
-.agent-access__header {
-  gap: 0.75rem;
-}
-.agent-access__label {
-  color: var(--ink);
-  white-space: nowrap;
-}
-.agent-access__tabs {
-  gap: 0.85rem;
-}
-.agent-access__tabs button {
-  position: relative;
-}
-.agent-access__tabs button + button::before {
-  content: '·' / '';
-  position: absolute;
-  left: -0.6rem;
-  color: var(--muted);
+  gap: 1rem;
 }
 .agent-access__tabs button,
 .agent-access__action {
@@ -59,14 +77,14 @@
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: inherit;
+  font: 400 var(--text-meta) / 1.6 var(--font-mono);
 }
 .agent-access__response pre {
   min-width: 0;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
-  font: inherit;
+  font: 400 var(--text-meta) / 1.6 var(--font-mono);
 }
 .agent-access__action,
 .agent-access__inspect,
@@ -137,7 +155,7 @@
     min-height: 2rem;
   }
 }
-@media (max-width: 23rem) {
+@media (max-width: 32rem) {
   .agent-access__console[data-mcp='true'] {
     grid-template-columns: 1fr auto;
   }
