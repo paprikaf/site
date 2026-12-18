@@ -90,7 +90,6 @@
   text-decoration-color: var(--line);
 }
 .role-fit__sample,
-.role-fit__retry,
 .wait-plate__cancel {
   padding: 0.3rem 0.7rem;
   border: 1px solid var(--control-border);
@@ -102,9 +101,7 @@
   cursor: pointer;
 }
 
-:is(.role-fit__sample, .role-fit__retry, .wait-plate__cancel):not(
-    :disabled
-  ):active {
+:is(.role-fit__sample, .wait-plate__cancel):not(:disabled):active {
   background-color: var(--accent-soft);
 }
 .role-fit__sample:disabled {
@@ -159,7 +156,6 @@
 .role-fit__count,
 .role-fit__gate,
 .role-fit__desk-label,
-.role-fit__meta,
 .wait-plate__count {
   color: var(--muted);
   font: 400 var(--text-meta) / 1.5 var(--font-body);
@@ -253,10 +249,6 @@
   pointer-events: none;
 }
 
-.role-fit [data-draft-hidden='true'] {
-  visibility: hidden;
-}
-
 .role-fit__file-list {
   display: grid;
   gap: 0.4rem;
@@ -331,40 +323,12 @@
   max-width: 44ch;
 }
 
-.role-fit__privacy,
-.role-fit__error {
+.role-fit__privacy {
   padding: 0.9rem var(--fit-inset);
   border-top: 1px solid var(--hairline);
-}
-
-.role-fit__privacy {
   color: var(--muted);
   font-size: var(--text-meta);
   line-height: 1.55;
-}
-
-.role-fit__error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  font-size: 0.9rem;
-}
-
-.role-fit__error-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
-.role-fit__error a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 44px;
-  text-decoration: underline;
 }
 
 /* The GPU canvas and the CSS fallback share the current stage's ink. */
@@ -545,8 +509,8 @@
 
 .role-fit__result-actions {
   justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.75rem var(--fit-inset);
+  gap: 0.2rem 1rem;
+  padding: 0.5rem var(--fit-inset);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -556,67 +520,106 @@
 
 .role-fit__desk-header,
 .role-fit__desk-section,
-.role-fit__priorities,
+.role-fit__breakdown,
 .role-fit__disclosure {
   padding-inline: var(--fit-inset);
 }
 
 .role-fit__desk-header {
   display: grid;
-  gap: 1rem;
-  padding-block: clamp(1.5rem, 4vw, 3rem) 1rem;
+  gap: 0.5rem;
+  padding-block: 1.5rem 1rem;
 }
 
 .role-fit__desk-label {
-  margin-bottom: 0.55rem;
-  letter-spacing: 0.055em;
+  margin-right: auto;
+  font: 400 var(--text-label) / 1.5 var(--font-mono);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .role-fit__desk-header h3 {
-  max-width: 28ch;
-  font-size: 1.375rem;
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
   text-wrap: balance;
 }
 
-.role-fit__summary {
-  max-width: var(--measure);
-  color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.role-fit__priorities {
-  padding-bottom: 1rem;
-}
-
-.role-fit__priorities summary {
-  width: fit-content;
-  padding-block: 0.65rem;
+.role-fit__summary,
+.role-fit__posting {
   color: var(--muted);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.role-fit__requirements {
-  display: grid;
-  gap: 0.5rem;
-  max-width: var(--measure);
-  padding-bottom: 0.5rem;
-  list-style: none;
-}
-
-.role-fit__requirements li {
-  display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0.2rem 1rem;
   font-size: 0.9rem;
 }
 
-.role-fit__requirements span {
+.role-fit__posting p {
+  white-space: pre-line;
+  margin-block: 0.5rem;
+}
+
+.role-fit__filters,
+.role-fit__question-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem clamp(0.75rem, 3vw, 1.5rem);
+}
+.role-fit__filters button {
+  padding-block: 0.55rem;
   color: var(--muted);
-  font: 400 var(--text-meta) / 1.5 var(--font-body);
+  font-size: 0.875rem;
+  border-bottom: 2px solid transparent;
+}
+.role-fit__filters button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: currentColor;
+}
+.role-fit__filters span {
+  font: 400 var(--text-label) / 1.5 var(--font-mono);
+}
+.role-fit__requirements {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.role-fit__requirements > li {
+  border-top: 1px solid var(--hairline);
+}
+.role-fit__desk .role-fit__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 1rem;
+  gap: 0.4rem 1rem;
+  align-items: start;
+  padding-block: 1.15rem;
+  line-height: 1.45;
+}
+.role-fit__row > svg {
+  margin-top: 0.25rem;
+}
+.role-fit__relation {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  padding-top: 0.15rem;
+}
+.role-fit__relation small,
+.role-fit__reference {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 0.25rem;
+  font-size: var(--text-meta);
+}
+.role-fit__excerpt {
+  font-weight: 550;
+}
+.role-fit__proof {
+  padding: 0 0 1.25rem 8rem;
+  font-size: 0.9375rem;
+}
+.role-fit__question-head {
+  justify-content: space-between;
+}
+.role-fit__question-head button {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
 }
 
 .role-fit__desk-section {
@@ -633,30 +636,6 @@
   text-wrap: balance;
 }
 
-.role-fit__desk-section h5 {
-  max-width: 44ch;
-  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
-  line-height: 1.35;
-}
-
-.role-fit__match + .role-fit__match {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.role-fit__match blockquote {
-  margin: 0.4rem 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.role-fit__rationale,
-.role-fit__unknowns article > p {
-  max-width: var(--measure);
-  margin-top: 0.45rem;
-}
-
 .role-fit__evidence-record {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
@@ -671,20 +650,15 @@
   gap: 0.15rem 0.65rem;
 }
 
-.role-fit__evidence-heading h6 {
+.role-fit__evidence-heading strong {
   margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.4;
 }
 
-.role-fit__evidence-heading span,
-.role-fit__empty-result,
-.role-fit__unknowns article > p {
-  color: var(--muted);
-}
-
 .role-fit__evidence-heading span {
+  color: var(--muted);
   font-size: var(--text-meta);
 }
 
@@ -744,16 +718,6 @@ a.role-fit__source .role-fit__source-label {
   list-style: disc;
 }
 
-.role-fit__unknowns {
-  display: grid;
-  gap: 1.15rem;
-}
-
-.role-fit__unknowns article {
-  padding-left: 1rem;
-  border-left: 2px solid var(--line);
-}
-
 .role-fit__questions {
   display: grid;
   gap: 0.9rem;
@@ -790,10 +754,6 @@ a.role-fit__source .role-fit__source-label {
   text-decoration: underline;
 }
 
-.role-fit__meta {
-  margin-top: 0.75rem;
-}
-
 .role-fit__brief-links {
   gap: 0.5rem;
 }
@@ -802,9 +762,36 @@ a.role-fit__source .role-fit__source-label {
   min-height: 44px;
 }
 
+@media (max-width: 23rem) {
+  .role-fit__desk-label {
+    width: 100%;
+  }
+  .role-fit__result-actions {
+    justify-content: flex-start;
+  }
+}
 @media (max-width: 38rem) {
-  .role-fit__requirements li {
-    grid-template-columns: minmax(0, 1fr);
+  .role-fit__desk .role-fit__row {
+    grid-template-columns: minmax(0, 1fr) 1rem;
+    gap: 0.4rem;
+  }
+  .role-fit__relation {
+    display: flex;
+    gap: 0.75rem;
+    padding-top: 0;
+  }
+  .role-fit__relation small {
+    margin: 0;
+  }
+  .role-fit__excerpt {
+    grid-column: 1 / -1;
+  }
+  .role-fit__row > svg {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+  .role-fit__proof {
+    padding-left: 0;
   }
   .role-fit__submit-row {
     gap: 0.5rem 1rem;
@@ -814,17 +801,15 @@ a.role-fit__source .role-fit__source-label {
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.role-fit__sample, .role-fit__retry, .wait-plate__cancel):not(
-      :disabled,
-      :active
-    ):hover {
+  :is(.role-fit__sample, .wait-plate__cancel):not(:disabled, :active):hover {
     border-color: var(--muted);
     background-color: var(--surface);
   }
   :is(.role-fit__tabs, .role-fit__result-actions, .role-fit__file-row)
     button:not(:disabled):hover,
   .role-fit__brief-links a:hover,
-  .role-fit__priorities summary:hover {
+  .role-fit__desk summary:hover,
+  .role-fit__filters button:hover {
     color: var(--ink);
     text-decoration-color: currentColor;
   }
@@ -842,8 +827,7 @@ a.role-fit__source .role-fit__source-label {
       width var(--feedback);
   }
   .wait-plate,
-  .role-fit__result,
-  .role-fit__error {
+  .role-fit__result {
     animation: result-in 180ms var(--ease-out);
   }
   .role-fit__source-label {

@@ -1,13 +1,12 @@
 # How does Ahmed fit this role?
 
-Status: implemented v1
-Last reviewed: 2026-08-27
+Last reviewed on 2026-12-18
 
 ## Product decision
 
 The first public AI feature is a one-shot role comparison, not a chatbot.
 
-A visitor pastes a public job description. The site returns:
+Visitors can paste a job description, import a link or attach a file. A comparison includes
 
 1. up to six important requirements found in the description;
 2. matches to claims and links Ahmed has published for each supported
@@ -28,9 +27,9 @@ vector database, or a retrieval service.
 This is still a small form of retrieval-augmented generation:
 
 - the server loads every checked-in public claim;
-- the model reads the role and selects requirement and claim IDs;
+- the model pairs each requirement excerpt with a classification and claim IDs;
 - the server rejects unknown IDs; and
-- only server-owned claim wording, caveats, and links reach the page.
+- the browser displays only the approved claim wording, caveats, and sources.
 
 ## Shipped architecture
 
@@ -50,7 +49,7 @@ Load all checked-in public claims
   |
   v
 One schema-constrained OpenAI generation
-  |  returns role requirements + relationship/claim/reason IDs
+  |  returns one row per excerpt with a relationship and claim IDs
   v
 Validate exact excerpts + IDs + complete requirement coverage
   |
@@ -64,12 +63,30 @@ Typed evidence brief in React
 This is a fixed pipeline. The model has no tools, cannot browse, and cannot
 choose another data source.
 
+## Sample and local comparison
+
+The sample opens a prepared brief in the browser without a request to
+`/api/fit`. Its six excerpts come from the sample posting and its citations
+resolve against the checked-in public claims. Viewing the example preserves
+the visitor’s draft and attachments.
+
+For custom roles the browser requests a live brief. If the network, provider
+or stream fails, the browser selects up to six excerpts and looks for
+capability terms in the public corpus. A shared term can suggest related work
+only. Unmatched excerpts become questions. The local label describes the
+method. A failed live request may already have sent the text to OpenAI.
+Cancellation, invalid input and origin rejection never trigger a local brief.
+
+An HTTP 429 switches the mounted form to local comparisons through
+`Retry-After` (seconds or HTTP date). If the edge omits the header, the form
+uses the documented ten-minute window. A new submission after the deadline
+can use AI again. There is no automatic resubmission or persistent storage.
+
 ## Main files
 
 - `content/approved-claims.json` — versioned claims Ahmed has chosen to publish
 - `server/role-fit/evidence.ts` — corpus schema and lookup
-- `server/role-fit/model-contract.ts` — IDs and role interpretation the model may
-  return
+- `server/role-fit/model-contract.ts` — provider selections and the validated internal brief
 - `server/role-fit/hydration.ts` — validation and server-authored visible prose
 - `server/role-fit/validation.ts` — request limits and text normalization
 - `server/role-fit/rate-limit.ts` — best-effort anonymous demo limit
@@ -77,6 +94,9 @@ choose another data source.
   diagnostics
 - `api/fit.ts` — Vercel Function entry point
 - `src/features/role-fit/RoleFit.tsx` — browser experience
+- `src/features/role-fit/compare-role.ts` — live stream, cancellation and fallback
+- `src/features/role-fit/local-report.ts` — local excerpts and evidence matching
+- `src/features/role-fit/FitReport.tsx` — filters, sources and interview questions
 - `tests/role-fit/` — deterministic corpus, validation, and hydration tests
 
 ## Evidence and provenance
@@ -121,6 +141,11 @@ The server accepts 250–12,000 normalized characters and a request body large
 enough for the worst-case UTF-8 representation of that text.
 
 ### Response
+
+The Function returns a UI message event stream. The `data-stage` events
+report progress, `data-brief` carries the result below, and `data-error`
+signals a generation failure after streaming has begun. Pre-stream errors
+use HTTP status codes. The browser also accepts a complete JSON brief.
 
 ```ts
 type FitBrief = {
@@ -213,16 +238,20 @@ comparison budget.
 
 The server sends the role description and every current public claim to the
 OpenAI model configured by `FIT_MODEL` (default `gpt-5.4-mini`). The
-credential is server-only in `OPENAI_API_KEY` (or `AI_GATEWAY_API_KEY` via
-Vercel AI Gateway).
+server first looks for `OPENAI_API_KEY` for direct OpenAI access. Vercel AI
+Gateway can use `AI_GATEWAY_API_KEY` or, when neither key is set, the
+[deployment’s OIDC identity](https://vercel.com/docs/ai-gateway/authentication-and-byok).
+The SDK reads credentials at request time. They stay on the server.
 
-The model may return only:
+The model may return only these fields
 
 - role title and company, retained only when present in the pasted text;
-- requirement IDs, priorities, and exact source excerpts (the server derives
-  each visible label from the validated excerpt);
-- match requirement IDs, relationship codes, and claim IDs; and
-- unknown requirement IDs and reason codes.
+- exact source excerpts and their priorities
+- one relationship per excerpt with approved claim IDs, or an empty list for unknowns
+
+The server generates requirement IDs and derives the labels, match records
+and unknown reasons from those rows. The public brief and MCP contracts
+are unchanged.
 
 Hydration fails closed when:
 
@@ -233,9 +262,10 @@ Hydration fails closed when:
 - a requirement appears in both; or
 - the structured output is malformed.
 
-The request has a 20-second model timeout, a 1,200-token output limit, and at
-most one provider retry. Browser cancellation propagates through the Vercel
-Function.
+The request has a 20-second model deadline and a 2,000-token output limit.
+One repair attempt for invalid selections or malformed model output shares
+that deadline. The SDK may retry a transient provider failure once per attempt.
+OpenAI calls set `store: false`. Browser cancellation propagates through the Function.
 
 ## Privacy and abuse controls
 
@@ -257,19 +287,11 @@ rate limit. A provider budget remains a useful hard account-level ceiling.
 
 ## Browser states
 
-The UI supports:
-
-- empty and too-short input;
-- loading with cancellation;
-- success with edit and reset actions;
-- invalid input, origin rejection, temporary limit, timeout, and provider
-  failure; and
-- keyboard focus and live-region announcements for validation and results.
-
-The report uses **Mapped overlap** and **Related work**, never a number. It
-renders every classified match (at most six) so the summary cannot count
-evidence that the visitor cannot inspect. Every source label states what kind
-of proof it is, and the disclosure identifies the result as AI-assisted.
+The form validates normalized input, announces progress and supports
+cancellation. The result receives focus and distinguishes sample, local and
+AI-assisted comparisons. Visitors can filter requirements, inspect each
+source and its provenance, copy three interview questions, or edit the draft.
+The numbers in the filters count requirements. There is no hiring score.
 
 ## Verification
 

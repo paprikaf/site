@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import {
-  Activity,
-  ArrowUpRight,
-  Check,
-  ChevronRight,
-  Copy,
-} from 'lucide-react';
+import { Activity, ArrowUpRight, ChevronRight } from 'lucide-react';
 
+import { CopyAction } from '@/components/CopyAction';
 import { BusyLabel } from '@/components/BusyLabel';
 import { useTabIndicator } from '@/lib/useTabIndicator';
 import { AGENT_WAYS, DEFAULT_AGENT_WAY, type AgentWayId } from './ways';
@@ -49,58 +44,6 @@ function LivePing() {
           </pre>
         </details>
       )}
-    </>
-  );
-}
-
-function CopyAction({ text }: { text: string }) {
-  const [feedback, setFeedback] = useState<'idle' | 'copied' | 'manual'>(
-    'idle'
-  );
-  const button = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (feedback === 'idle') return;
-    const timer = window.setTimeout(
-      () => setFeedback('idle'),
-      feedback === 'copied' ? 1800 : 6000
-    );
-    return () => window.clearTimeout(timer);
-  }, [feedback]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      if (button.current) setFeedback('manual');
-      return;
-    }
-    if (button.current) setFeedback('copied');
-  }
-
-  const copied = feedback === 'copied';
-  return (
-    <>
-      <button
-        ref={button}
-        type="button"
-        className="agent-access__action agent-access__copy"
-        data-copied={copied}
-        onClick={() => void copy()}
-      >
-        <span className="icon-swap" aria-hidden="true">
-          <Copy data-visible={!copied} />
-          <Check data-visible={copied} />
-        </span>
-        {copied ? 'Copied' : 'Copy'}
-      </button>
-      <span
-        role="status"
-        className={feedback === 'manual' ? 'agent-access__feedback' : 'sr-only'}
-      >
-        {copied && 'Copied to clipboard.'}
-        {feedback === 'manual' && 'Select the text and copy it manually.'}
-      </span>
     </>
   );
 }
@@ -250,7 +193,11 @@ function AgentConsole({ active }: { active: boolean }) {
                 <code className="agent-access__command" tabIndex={0}>
                   {text}
                 </code>
-                <CopyAction text={text} />
+                <CopyAction
+                  text={text}
+                  label="Copy"
+                  className="agent-access__action agent-access__copy"
+                />
                 {active && id === 'mcp' && <LivePing />}
               </div>
               {note && (

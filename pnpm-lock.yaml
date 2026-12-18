@@ -20,6 +20,9 @@ importers:
       '@tanstack/react-router':
         specifier: ^1.133.28
         version: 1.133.28(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@vercel/oidc':
+        specifier: 6.0.3
+        version: 6.0.3
       '@vgpu/wgsl':
         specifier: 0.5.0
         version: 0.5.0(@vgpu/adapter-node@0.5.0)
