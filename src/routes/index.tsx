@@ -105,9 +105,8 @@ function IndexComponent() {
           internal AI platform across Slack and HubSpot.
         </p>
         <p>
-          Independently, I build developer tools and AI-native software —
-          including Crate, @cr8.audio/discogs-sdk, and Galite — and take on
-          focused technical advisory builds.
+          Independently, I build developer tools and AI-native software and take
+          on focused technical advisory builds.
         </p>
         <nav className="about-links" id="contact" aria-label="Contact Ahmed">
           <a href={publicLinks.calendar}>Book a call</a>
