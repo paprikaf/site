@@ -72,14 +72,15 @@ function defaultFailureLogger(diagnostic: FitFailureDiagnostic): void {
   console.error(diagnostic);
 }
 
-function safeErrorClass(error: unknown, fallback: string): string {
+function safeErrorClass(failure: unknown, fallback: string): string {
+  const error = RetryError.isInstance(failure) ? failure.lastError : failure;
   if (error instanceof Error) {
     const className = error.constructor.name;
     const statusCode =
       'statusCode' in error &&
-      typeof (error as { statusCode?: unknown }).statusCode === 'number' &&
-      Number.isInteger((error as { statusCode: number }).statusCode)
-        ? `_${(error as { statusCode: number }).statusCode}`
+      typeof error.statusCode === 'number' &&
+      Number.isInteger(error.statusCode)
+        ? `_${error.statusCode}`
         : '';
     const candidate = `${className}${statusCode}`;
     if (/^[A-Za-z_$][A-Za-z0-9_$]{0,99}$/.test(candidate)) {
