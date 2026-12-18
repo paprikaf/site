@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
@@ -8,15 +8,23 @@ const repositoryRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   '../..'
 );
+
+function collectTsFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...collectTsFiles(full));
+    } else if (entry.isFile() && entry.name.endsWith('.ts')) {
+      out.push(relative(repositoryRoot, full).replaceAll('\\', '/'));
+    }
+  }
+  return out.sort();
+}
+
 const runtimeFiles = [
-  'api/fit.ts',
-  'server/role-fit/evidence.ts',
-  'server/role-fit/generation.ts',
-  'server/role-fit/handler.ts',
-  'server/role-fit/hydration.ts',
-  'server/role-fit/model-contract.ts',
-  'server/role-fit/rate-limit.ts',
-  'server/role-fit/validation.ts',
+  ...collectTsFiles(resolve(repositoryRoot, 'api')),
+  ...collectTsFiles(resolve(repositoryRoot, 'server')),
 ];
 
 describe('Vercel Function runtime imports', () => {

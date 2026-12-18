@@ -38,9 +38,8 @@ function WorkPage() {
         <header className="work-heading">
           <h1>Work</h1>
           <p>
-            Systems I’ve built from zero, maintained in production, or
-            contributed to — with explicit ownership boundaries and verified
-            stacks.
+            Eleven products, internal systems, and open-source tools — noting
+            what I built, what I contributed, and where each one stands today.
           </p>
           <WorkFilters search={search} />
         </header>
@@ -58,5 +57,16 @@ function WorkPage() {
 
 export const Route = createFileRoute('/work')({
   validateSearch: validateWorkSearch,
+  head: () => ({
+    meta: [
+      { title: 'Work — Ahmed Felfel' },
+      {
+        name: 'description',
+        content:
+          'Eleven products, internal AI systems, MCP servers, and open-source tools built or contributed to by Ahmed Felfel.',
+      },
+    ],
+    links: [{ rel: 'canonical', href: 'https://paprikaf.com/work' }],
+  }),
   component: WorkPage,
 });

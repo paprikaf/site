@@ -10,6 +10,16 @@ const featured = projects
   .filter((project) => project.featured)
   .sort((a, b) => Number(a.kind === 'system') - Number(b.kind === 'system'));
 
+const SYSTEM_TILES: Partial<Record<string, string>> = {
+  'operational-ai': `triage → Slack review
+  ├─ compare vs. rep decision
+  └─ gate HubSpot follow-up`,
+  mcp: `"builder-cms": {
+  "url": "…/mcp/publish",
+  "transport": "http"
+}`,
+};
+
 function SelectedWork() {
   return (
     <section id="work" aria-labelledby="work-title">
@@ -20,15 +30,7 @@ function SelectedWork() {
         </Link>
       </header>
       {featured.map(
-        ({
-          id,
-          image,
-          title,
-          shortTitle,
-          summary,
-          organization,
-          ownership,
-        }) => (
+        ({ id, image, title, summary, organization, ownership }, index) => (
           <Link
             key={id}
             to="/work"
@@ -45,19 +47,18 @@ function SelectedWork() {
                     alt=""
                     width={1600}
                     height={1000}
-                    loading={id === '3p' ? 'eager' : 'lazy'}
+                    loading={index === 0 ? 'eager' : 'lazy'}
                     decoding="async"
                   />
                 ) : (
-                  <code className="protocol-tile">{`"builder-cms": {
-  "url": "…/mcp/publish",
-  "transport": "http"
-}`}</code>
+                  <code className="protocol-tile">
+                    {SYSTEM_TILES[id] ?? ''}
+                  </code>
                 )}
               </div>
             </div>
             <div className="featured-copy">
-              <h3>{id === '3p' ? shortTitle : title}</h3>
+              <h3>{title}</h3>
               <p className="project-meta">
                 <span>{ownership}</span>
                 <span>{organization}</span>
@@ -78,27 +79,39 @@ function IndexComponent() {
   return (
     <div className="portfolio-page site-container">
       <section className="about" id="about" aria-labelledby="portfolio-title">
-        <h1 id="portfolio-title">I’m Ahmed, a product engineer in Montréal.</h1>
+        <header className="about-heading">
+          <div className="mat about-portrait">
+            <img
+              src="/avatar.webp"
+              alt="Ahmed Felfel"
+              width={533}
+              height={800}
+              decoding="async"
+              loading="eager"
+            />
+          </div>
+          <h1 id="portfolio-title">
+            Ahmed Felfel — senior product engineer building AI systems and 0→1
+            products.
+          </h1>
+        </header>
         <p>
-          At Builder.io, I build our internal AI GTM stack — multi-model account
-          research, territory planning, and inbound/outbound automation built
-          around Slack and HubSpot. Alongside GTM, I take on 0→1 special
-          projects across the company: I shipped the first production version of
-          Builder’s CMS MCP server and built Builder Academy from scratch.
+          Based in Montréal. At Builder.io, I take ambiguous problems from
+          prototype to production: I launched the first version of Builder’s CMS
+          MCP server, built Builder Academy from scratch, and now own our
+          internal AI platform across Slack and HubSpot.
         </p>
         <p>
-          Independently, I build developer tools and open-source software:
-          @cr8.audio/discogs-sdk and Crate, the record room and MCP server I use
-          to plan DJ sets, plus Galite, an alpha macOS app for sharing work
-          evidence over MCP. I also take on occasional technical advisory
-          engagements, including 3P Packaging’s 3D configurator and factory
-          platform.
+          Independently, I build developer tools and AI-native software —
+          including Crate, @cr8.audio/discogs-sdk, and Galite — and take on
+          focused technical advisory builds.
         </p>
         <nav className="about-links" id="contact" aria-label="Contact Ahmed">
-          <Link to="/work">All work</Link>
+          <a href={publicLinks.calendar}>Book a call</a>
+          <a href="#role-fit">Check role fit</a>
+          <a href={publicLinks.email}>Email</a>
           <a href={publicLinks.github}>GitHub</a>
           <a href={publicLinks.linkedin}>LinkedIn</a>
-          <a href={publicLinks.email}>Email</a>
         </nav>
       </section>
       <SelectedWork />
@@ -154,4 +167,10 @@ function IndexComponent() {
 }
 
 // Legacy ?work= ownership filters no longer apply to the curated homepage.
-export const Route = createFileRoute('/')({ component: IndexComponent });
+export const Route = createFileRoute('/')({
+  head: () => ({
+    meta: [{ title: 'Ahmed Felfel — Senior Product Engineer' }],
+    links: [{ rel: 'canonical', href: 'https://paprikaf.com/' }],
+  }),
+  component: IndexComponent,
+});

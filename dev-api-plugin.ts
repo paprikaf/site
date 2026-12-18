@@ -1,6 +1,6 @@
 import { once } from 'node:events';
+import { Readable } from 'node:stream';
 import type { Plugin } from 'vite';
-import { MAX_REQUEST_BODY_BYTES } from './server/role-fit/validation';
 
 /**
  * Serve the `api/` Vercel Functions during `vite dev`.
@@ -40,47 +40,66 @@ export function devApiPlugin(): Plugin {
             string,
             ((request: Request) => Promise<Response>) | undefined
           >;
-          const handler = module[req.method ?? 'GET'];
+          const method = (req.method ?? 'GET').toUpperCase();
+          const handler = module[method];
 
           if (!handler) {
-            res.statusCode = 405;
-            res.end(JSON.stringify({ error: 'method not allowed' }));
+            const allowed = Object.keys(module)
+              .filter(
+                (key) =>
+                  typeof module[key] === 'function' && /^[A-Z]+$/.test(key)
+              )
+              .join(', ');
+            res.writeHead(405, {
+              'Content-Type': 'application/json; charset=utf-8',
+              ...(allowed ? { Allow: allowed } : {}),
+            });
+            res.end(
+              JSON.stringify({
+                error: {
+                  code: 'method-not-allowed',
+                  message: 'Method not allowed.',
+                },
+              })
+            );
             return;
           }
 
-          const tooLarge = () => {
-            res.writeHead(413, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'Request body too large.' }));
-          };
-          if (Number(req.headers['content-length']) > MAX_REQUEST_BODY_BYTES) {
-            tooLarge();
-            return;
-          }
-          const chunks: Buffer[] = [];
-          let bytes = 0;
-          // Allow the 413 to reach the client even on an early iterator exit.
-          for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-            bytes += chunk.byteLength;
-            if (bytes > MAX_REQUEST_BODY_BYTES) {
-              tooLarge();
-              req.resume();
-              return;
-            }
-            chunks.push(chunk);
-          }
-          const body = Buffer.concat(chunks, bytes);
+          const forwardedProto = req.headers['x-forwarded-proto'];
+          const proto =
+            typeof forwardedProto === 'string' && forwardedProto
+              ? forwardedProto.split(',')[0]?.trim() || 'http'
+              : 'encrypted' in req.socket && req.socket.encrypted
+                ? 'https'
+                : 'http';
           const host = req.headers.host ?? 'localhost';
 
-          const request = new Request(`http://${host}${req.url ?? '/'}`, {
-            method: req.method,
-            headers: Object.entries(req.headers).flatMap(([key, value]) =>
-              typeof value === 'string'
-                ? [[key, value] as [string, string]]
-                : []
-            ),
+          const headers = new Headers();
+          for (const [key, value] of Object.entries(req.headers)) {
+            if (typeof value === 'string') {
+              headers.append(key, value);
+            } else if (Array.isArray(value)) {
+              for (const item of value) {
+                headers.append(key, item);
+              }
+            }
+          }
+
+          const hasBody = method !== 'GET' && method !== 'HEAD';
+          const init: RequestInit & { duplex?: 'half' } = {
+            method,
+            headers,
             signal: controller.signal,
-            ...(body.length > 0 ? { body } : {}),
-          });
+          };
+          if (hasBody) {
+            init.body = Readable.toWeb(req) as unknown as BodyInit;
+            init.duplex = 'half';
+          }
+
+          const request = new Request(
+            `${proto}://${host}${req.url ?? '/'}`,
+            init
+          );
 
           const response = await handler(request);
           if (res.destroyed) {

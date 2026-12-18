@@ -193,7 +193,7 @@ export function ScreenshotInspector({ project }: { project: Product }) {
             steps={[
               [
                 'Workflow shift',
-                'Self-serve lessons and focused checkpoints roughly cut live onboarding calls in half, freeing Customer Engineers for deeper work.',
+                'By our team’s estimate, self-serve lessons and focused checkpoints roughly cut live onboarding calls in half, freeing Customer Engineers for deeper work.',
               ],
               [
                 'Application',

@@ -25,14 +25,24 @@ export function ProjectStage({ project }: { project: Project }) {
         </div>
         {project.links.length > 0 && (
           <div className="project-links">
-            {project.links.map(({ href, label }) => (
-              <a key={href} href={href}>
-                {label}
-                {href.startsWith('https:') && (
-                  <ArrowUpRight aria-hidden="true" />
-                )}
-              </a>
-            ))}
+            {project.links.map(({ href, label }) => {
+              if (href.startsWith('/')) {
+                const [toPath, hash] = href.split('#');
+                return (
+                  <Link key={href} to={toPath || '/'} hash={hash}>
+                    {label}
+                  </Link>
+                );
+              }
+              return (
+                <a key={href} href={href}>
+                  {label}
+                  {href.startsWith('https:') && (
+                    <ArrowUpRight aria-hidden="true" />
+                  )}
+                </a>
+              );
+            })}
           </div>
         )}
       </header>

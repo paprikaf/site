@@ -16,6 +16,7 @@ import type {
   FormEvent,
   KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
+import { publicLinks } from '@/data/portfolio';
 import { useTabIndicator } from '@/lib/useTabIndicator';
 import { detectPastedUrl } from './pasted-url';
 import {
@@ -64,13 +65,15 @@ const MATCH_SECTIONS = [
   },
   {
     relationship: 'adjacent',
-    title: 'Related experience',
+    title: 'Related work',
     empty: 'No related work found.',
   },
 ] as const;
 
 const MIN_ROLE_LENGTH = 250;
 const MAX_ROLE_LENGTH = 12_000;
+const URL_IMPORT_TIMEOUT_MS = 20_000;
+const FIT_REQUEST_TIMEOUT_MS = 35_000;
 const DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
   month: 'short',
@@ -398,7 +401,7 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
         className="role-fit__desk-section"
         aria-labelledby="fit-unknowns-title"
       >
-        <h4 id="fit-unknowns-title">Open questions</h4>
+        <h4 id="fit-unknowns-title">Not covered here</h4>
         <div className="role-fit__unknowns">
           {brief.unknowns.length === 0 && (
             <p className="role-fit__empty-result">
@@ -444,12 +447,13 @@ function FitBriefView({ brief }: { brief: FitBrief }) {
           </p>
         </div>
         <div className="role-fit__brief-links">
+          <a href={publicLinks.calendar}>
+            Book a call <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a href={publicLinks.email}>Email Ahmed</a>
           <Link to="/resume">
             View résumé <ArrowUpRight aria-hidden="true" />
           </Link>
-          <a href="#contact">
-            Contact Ahmed <ArrowRight aria-hidden="true" />
-          </a>
         </div>
       </footer>
     </article>
@@ -476,6 +480,9 @@ export function RoleFit() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const errorRef = useRef<HTMLDivElement | null>(null);
+  const roleFilesRef = useRef<RoleFileState[]>(roleFiles);
+  roleFilesRef.current = roleFiles;
   const readyFiles = useMemo(
     () =>
       roleFiles.reduce<Array<{ name: string; text: string }>>(
@@ -512,15 +519,19 @@ export function RoleFit() {
   }, []);
 
   useEffect(() => {
-    if (requestState.status !== 'success') {
-      return;
+    if (requestState.status === 'success') {
+      const frame = window.requestAnimationFrame(() => {
+        resultRef.current?.focus();
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
 
-    const frame = window.requestAnimationFrame(() => {
-      resultRef.current?.focus();
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    if (requestState.status === 'error') {
+      const frame = window.requestAnimationFrame(() => {
+        errorRef.current?.focus();
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
   }, [requestState.status]);
 
   const focusTextarea = (toStart = false) => {
@@ -553,8 +564,9 @@ export function RoleFit() {
 
     clearTransientState();
 
+    const currentFiles = roleFilesRef.current;
     const existingIds = new Set(
-      roleFiles.map((roleFile) => roleFile.fingerprint)
+      currentFiles.map((roleFile) => roleFile.fingerprint)
     );
     const incomingIds = new Set<string>();
     const uniqueFiles = incomingFiles.filter((file) => {
@@ -564,7 +576,7 @@ export function RoleFit() {
       incomingIds.add(id);
       return true;
     });
-    const remainingSlots = Math.max(0, MAX_FILES - roleFiles.length);
+    const remainingSlots = Math.max(0, MAX_FILES - currentFiles.length);
     const filesToRead = uniqueFiles.slice(0, remainingSlots);
 
     if (filesToRead.length === 0) {
@@ -577,7 +589,7 @@ export function RoleFit() {
     }
 
     if (uniqueFiles.length > remainingSlots) {
-      setFieldError(
+      setNotice(
         `Added ${filesToRead.length} file${filesToRead.length === 1 ? '' : 's'}. You can use up to ${MAX_FILES} at a time.`
       );
     }
@@ -595,7 +607,9 @@ export function RoleFit() {
       };
     });
 
-    setRoleFiles((current) => [...current, ...pendingFiles]);
+    const nextFiles = [...currentFiles, ...pendingFiles];
+    roleFilesRef.current = nextFiles;
+    setRoleFiles(nextFiles);
 
     pendingFiles.forEach((pendingFile) => {
       const controller = new AbortController();
@@ -612,6 +626,12 @@ export function RoleFit() {
           );
         })
         .catch((error: unknown) => {
+          if (
+            controller.signal.aborted ||
+            (error instanceof DOMException && error.name === 'AbortError')
+          ) {
+            return;
+          }
           const message =
             error instanceof Error
               ? error.message
@@ -701,6 +721,11 @@ export function RoleFit() {
     urlControllerRef.current?.abort();
     const controller = new AbortController();
     urlControllerRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, URL_IMPORT_TIMEOUT_MS);
 
     setUrlState({ status: 'loading' });
     setFieldError(null);
@@ -723,7 +748,7 @@ export function RoleFit() {
           status: 'error',
           message:
             apiError?.error.message ??
-            'That link could not be read. Paste the description instead.',
+            'Couldn’t read that link. Paste the description instead.',
         });
         return;
       }
@@ -756,17 +781,31 @@ export function RoleFit() {
       setInputMode('paste');
       focusTextarea(true);
     } catch {
+      if (timedOut) {
+        setUrlState({
+          status: 'error',
+          message: 'Importing timed out. Try again or paste the description.',
+        });
+        return;
+      }
       if (controller.signal.aborted) return;
 
       setUrlState({
         status: 'error',
-        message: 'Couldn’t open the link. Check it or paste the text.',
+        message: 'Couldn’t open that link. Check it or paste the text.',
       });
     } finally {
+      window.clearTimeout(timeoutId);
       if (urlControllerRef.current === controller) {
         urlControllerRef.current = null;
       }
     }
+  };
+
+  const handleCancelImport = () => {
+    urlControllerRef.current?.abort();
+    urlControllerRef.current = null;
+    setUrlState({ status: 'idle' });
   };
 
   const compareRole = async (text: string) => {
@@ -792,6 +831,11 @@ export function RoleFit() {
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    let clientTimedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      clientTimedOut = true;
+      controller.abort();
+    }, FIT_REQUEST_TIMEOUT_MS);
     setFieldError(null);
     setNotice(null);
     setRequestState({
@@ -821,7 +865,8 @@ export function RoleFit() {
         const apiError = getApiError(errorPayload);
         const message =
           response.status === 429
-            ? 'Too many requests. Try again later.'
+            ? (API_ERROR_MESSAGES['rate-limited'] ??
+              'Too many requests right now. Try again in a few minutes.')
             : apiError
               ? (API_ERROR_MESSAGES[apiError.error.code] ??
                 apiError.error.message)
@@ -876,17 +921,31 @@ export function RoleFit() {
             return;
           }
 
-          streamError =
-            API_ERROR_MESSAGES[event.error.code] ??
-            (event.error.message !== FIT_STOPPED_COPY
-              ? event.error.message
-              : API_ERROR_MESSAGES['generation-failed']) ??
-            FIT_STOPPED_COPY;
+          // Keep the first structured stream error so a generic trailing chunk
+          // cannot overwrite a more specific code such as `provider-timeout`.
+          if (!streamError) {
+            streamError =
+              API_ERROR_MESSAGES[event.error.code] ??
+              (event.error.message !== FIT_STOPPED_COPY
+                ? event.error.message
+                : API_ERROR_MESSAGES['generation-failed']) ??
+              FIT_STOPPED_COPY;
+          }
         },
         controller.signal
       );
 
       if (abortControllerRef.current !== controller) {
+        return;
+      }
+
+      if (clientTimedOut) {
+        setRequestState({
+          status: 'error',
+          message:
+            API_ERROR_MESSAGES['provider-timeout'] ??
+            'The comparison timed out. Try again.',
+        });
         return;
       }
 
@@ -915,6 +974,16 @@ export function RoleFit() {
         return;
       }
 
+      if (clientTimedOut) {
+        setRequestState({
+          status: 'error',
+          message:
+            API_ERROR_MESSAGES['provider-timeout'] ??
+            'The comparison timed out. Try again.',
+        });
+        return;
+      }
+
       if (controller.signal.aborted) {
         setRequestState({ status: 'idle' });
         setNotice(FIT_STOPPED_COPY);
@@ -929,6 +998,7 @@ export function RoleFit() {
             : FIT_STOPPED_COPY,
       });
     } finally {
+      window.clearTimeout(timeoutId);
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
       }
@@ -948,6 +1018,7 @@ export function RoleFit() {
   const handleCancel = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    setRunningSample(false);
     setRequestState({ status: 'idle' });
     setNotice(FIT_STOPPED_COPY);
     returnToInput();
@@ -965,8 +1036,10 @@ export function RoleFit() {
     fileReadersRef.current.clear();
     urlControllerRef.current?.abort();
     urlControllerRef.current = null;
+    setRunningSample(false);
     setInputMode('paste');
     setRoleText('');
+    roleFilesRef.current = [];
     setRoleFiles([]);
     setRoleUrl('');
     setUrlState({ status: 'idle' });
@@ -1086,7 +1159,9 @@ export function RoleFit() {
             : belowFloor
               ? inputLength
                 ? `Add ${MIN_ROLE_LENGTH - inputLength} more characters to compare.`
-                : `Minimum ${MIN_ROLE_LENGTH} characters`
+                : inputMode === 'file'
+                  ? 'Attach a PDF, DOCX, TXT, or Markdown file.'
+                  : `Minimum ${MIN_ROLE_LENGTH} characters`
               : `Submit with ${SUBMIT_SHORTCUT}`;
 
   return (
@@ -1098,8 +1173,8 @@ export function RoleFit() {
       <header className="role-fit__intro">
         <h2 id="role-fit-title">Role fit</h2>
         <p>
-          Paste a job description, link, or file to see where my published work
-          lines up — with source links, caveats, and explicit gaps.
+          Paste a job description, enter a link, or drop a file to see where my
+          published work matches — with source links, caveats, and gaps.
         </p>
       </header>
 
@@ -1108,7 +1183,6 @@ export function RoleFit() {
           <div className="role-fit__sheet">
             <form
               className="role-fit__form"
-              aria-labelledby="role-fit-title"
               onSubmit={handleSubmit}
               onDragEnter={handleDragOver}
               onDragOver={handleDragOver}
@@ -1241,14 +1315,23 @@ export function RoleFit() {
                     placeholder="https://…"
                     spellCheck={false}
                     autoComplete="off"
-                    aria-describedby="role-fit-url-help"
+                    aria-invalid={urlState.status === 'error' || undefined}
+                    aria-describedby={
+                      urlState.status === 'error'
+                        ? 'role-fit-url-help role-fit-url-error'
+                        : 'role-fit-url-help'
+                    }
                     disabled={isLoading || importing}
                   />
                   <p className="role-fit__hint" id="role-fit-url-help">
                     Use a public link that opens without signing in.
                   </p>
                   {urlState.status === 'error' && (
-                    <p className="role-fit__feedback" role="alert">
+                    <p
+                      id="role-fit-url-error"
+                      className="role-fit__feedback"
+                      role="alert"
+                    >
                       {urlState.message}
                     </p>
                   )}
@@ -1401,6 +1484,15 @@ export function RoleFit() {
                         <ArrowRight aria-hidden="true" />
                       ) : null}
                     </button>
+                    {importing ? (
+                      <button
+                        type="button"
+                        className="role-fit__button wait-plate__cancel"
+                        onClick={handleCancelImport}
+                      >
+                        Cancel
+                      </button>
+                    ) : null}
                     <p className="role-fit__gate" id="role-fit-gate">
                       {gateHint}
                     </p>
@@ -1414,7 +1506,12 @@ export function RoleFit() {
             </p>
 
             {requestState.status === 'error' && (
-              <div className="role-fit__error" role="alert">
+              <div
+                ref={errorRef}
+                tabIndex={-1}
+                className="role-fit__error"
+                role="alert"
+              >
                 <div>
                   <strong>Comparison incomplete</strong>
                   <p>{requestState.message}</p>

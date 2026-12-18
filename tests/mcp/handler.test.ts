@@ -183,6 +183,27 @@ describe('MCP transport', () => {
     }
   });
 
+  it('blocks loopback origins in production and requires application/json on POST', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    try {
+      const loopback = await handleMcpRequest(
+        post(rpc('ping'), { Origin: 'http://localhost:5173' })
+      );
+      expect(loopback.status).toBe(403);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    const wrongType = await handleMcpRequest(
+      new Request('https://paprikaf.com/api/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(rpc('ping')),
+      })
+    );
+    expect(wrongType.status).toBe(415);
+  });
+
   it('rejects invalid envelopes and answers each invalid legacy member', async () => {
     const response = await handleMcpRequest(post({}));
     const invalid = { jsonrpc: '2.0', id: null, error: { code: -32600 } };
@@ -704,6 +725,15 @@ describe('ChatGPT compatibility', () => {
     expect(
       (result.structuredContent as { results: SearchResult[] }).results
     ).toHaveLength(0);
+
+    // Symbol-heavy queries like C++ or C# must never fabricate unrelated claims.
+    for (const symbolQuery of ['C++', 'C#', 'a']) {
+      const symbolSearch = await callTool('search', { query: symbolQuery });
+      expect(
+        (symbolSearch.structuredContent as { results: SearchResult[] }).results,
+        symbolQuery
+      ).toHaveLength(0);
+    }
   });
 
   it('fetches every id that search hands back', async () => {

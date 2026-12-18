@@ -102,7 +102,6 @@ export const projects: Project[] = [
     year: '2026',
     ownership: 'Built',
     organization: 'Technical advisory',
-    featured: true,
     image: {
       src: '/work/3p.webp',
       alt: 'The 3P configurator shows a black Dorka PET bottle and its FT21/29 cap in an exploded view.',
@@ -302,6 +301,7 @@ export const projects: Project[] = [
     year: '2025–Now',
     ownership: 'Current work',
     organization: 'Builder.io',
+    featured: true,
     summary:
       'A multi-model platform for account research, territory planning, and inbound triage in Slack and HubSpot.',
     story: [
@@ -362,7 +362,7 @@ export const projects: Project[] = [
     ],
     highlights: [
       'One schema-constrained model call classifies requirements. The server rejects unknown or duplicate IDs, missing excerpts, and uncovered requirements.',
-      'The HTTPS importer supports the Greenhouse API and checks each redirect. It unwraps embedded IPv4 addresses in RFC 6052 DNS64/NAT64 results and blocks the RFC 8215 local-use prefix. DNS resolution still precedes the connection.',
+      'The HTTPS job importer supports the Greenhouse API, re-validates every redirect hop, and blocks private, metadata, non-443, and IPv6-embedded internal addresses (DNS still resolves before connect).',
       'The Streamable HTTP server exposes project lookups, role comparison, and ChatGPT search and fetch tools with origin checks and bounded request bodies.',
     ],
     stack: [
@@ -421,10 +421,10 @@ export const projects: Project[] = [
       alt: 'Numedia’s French-language storefront displays computer accessories, appliances, and prices in Tunisian dinars.',
     },
     summary:
-      'Migrated a Tunisian Next.js + Payload CMS storefront and PostgreSQL database onto containerized Ubuntu Linux behind Cloudflare, closing Docker’s UFW bypass with DOCKER-USER rules, Full (strict) origin TLS, forced-command SSH deploys, and encrypted backups.',
+      'Containerized Next.js + Payload CMS storefront and PostgreSQL migration to hardened Ubuntu Linux behind Cloudflare, with strict origin TLS and encrypted backups.',
     story: [
       'Numedia needed to move its French-language storefront to infrastructure the team could operate itself.',
-      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database to Ubuntu Linux. I containerized the runtime, closed Docker’s UFW bypass with a systemd-managed DOCKER-USER Cloudflare-only allowlist and Full (strict) origin TLS, locked admin access behind SSH port-forwarding and forced-command deploy keys, and automated encrypted backups. Host and access details stay private.',
+      'In a separate advisory engagement, I migrated the Next.js and Payload CMS application and its PostgreSQL database onto Ubuntu Linux with Docker. I hardened origin traffic behind Cloudflare, locked down admin access and CI deploys over SSH, and automated encrypted database backups. Host and access details stay private.',
     ],
     highlights: [
       'The migration covered the Next.js 16 storefront, Payload CMS 3 admin and API, and PostgreSQL data.',
@@ -470,7 +470,7 @@ export const projects: Project[] = [
     organization: 'Builder.io',
     featured: true,
     summary:
-      'I launched the first production server so AI clients could inspect Builder Space schemas and create or update CMS entries through the Builder API.',
+      'First production MCP server for Builder.io, letting AI clients inspect Space schemas and create or update CMS entries over Streamable HTTP with OAuth 2.0.',
     story: [
       'Teams were copying schemas and JSON into AI assistants by hand.',
       'I built and launched v1 in TypeScript and Node.js over Streamable HTTP with OAuth 2.0 and dynamic client registration. The first tools let clients inspect a Space’s schema and author CMS content through the Builder API. Builder’s core team now owns and expands the server.',
@@ -518,6 +518,7 @@ export const projects: Project[] = [
     year: '2024–25',
     ownership: 'Built',
     organization: 'Builder.io',
+    featured: true,
     image: {
       src: '/work/academy.webp',
       alt: 'Builder Academy’s course catalog, showing courses on frontend development and visual CMS workflows.',
@@ -526,7 +527,7 @@ export const projects: Project[] = [
       'Self-serve courses for customers and partners, with a HubSpot CRM dashboard for onboarding progress and cross-sell opportunities.',
     story: [
       'Customer Engineers were repeating the same walkthrough on every onboarding call.',
-      'I built Builder Academy from scratch with React, TypeScript, Convex, and Builder.io as the CMS. Self-serve lessons and focused checkpoints roughly cut live onboarding calls in half. A HubSpot CRM dashboard shows Customer Success how onboarding is going and flags interest in other products.',
+      'I built Builder Academy from scratch with React, TypeScript, Convex, and Builder.io as the CMS. By our team’s estimate, self-serve lessons and focused checkpoints roughly cut live onboarding calls in half. A HubSpot CRM dashboard shows Customer Success how onboarding is going and flags interest in other products.',
     ],
     highlights: [
       'Convex saves learner progress so people can pick up a course where they left off.',
@@ -564,7 +565,6 @@ export const projects: Project[] = [
     year: '2024–Now',
     ownership: 'Building',
     organization: 'Independent',
-    featured: true,
     relatedProjectId: 'discogs-sdk',
     image: {
       src: '/work/crate.webp',
@@ -574,7 +574,7 @@ export const projects: Project[] = [
       'A record room for DJs to sync Discogs collections, play tracks, and build shareable sets through Crate’s MCP server.',
     story: [
       'I wanted to listen through my Discogs collection and put a DJ set in order.',
-      'I built Crate to search records, play tracks through YouTube, and share playlists. I curated “Paprika Selects” through Crate’s MCP server. I’m the main contributor. Another contributor has also committed to the repository.',
+      'I built Crate to search records, play tracks through YouTube, and share playlists. I curated “Paprika Selects” through Crate’s MCP server. Built mostly by me, with contributions from one collaborator.',
     ],
     highlights: [
       'A custom ConvexCredentials provider binds each Discogs OAuth 1.0a request token to a browser nonce. A shared five-state progress card estimates time remaining from the live import rate.',
@@ -676,12 +676,21 @@ export const experience: Experience[] = [
   {
     company: 'Builder.io',
     roles: [
-      { title: 'GTM Engineer', period: 'Oct 2025–Now' },
-      { title: 'Partnerships Engineer', period: 'Dec 2024–Oct 2025' },
-      { title: 'Customer Engineer', period: 'Apr 2023–Dec 2024' },
+      {
+        title: 'GTM Engineer — Applied AI & Internal Systems',
+        period: 'Oct 2025–Now',
+      },
+      {
+        title: 'Partnerships Engineer — MCP & Ecosystem Engineering',
+        period: 'Dec 2024–Oct 2025',
+      },
+      {
+        title: 'Customer Engineer — Product Enablement & Builder Academy',
+        period: 'Apr 2023–Dec 2024',
+      },
     ],
     summary:
-      'Architected the internal AI GTM platform, shipped the v1 Builder CMS MCP server, and built Builder Academy from scratch after starting on customer and partner integrations.',
+      'Owned 0→1 external and internal software across developer tooling, onboarding, and applied AI — shipping the v1 Builder CMS MCP server, Builder Academy from scratch, and our internal AI platform.',
   },
   {
     company: 'Appnovation',

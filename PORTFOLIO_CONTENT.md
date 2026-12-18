@@ -96,9 +96,8 @@ data, or unpublished metrics.
 
 ## Open editorial checks
 
-- Ahmed’s preferred public email address, if any
 - Precise opportunity constraints
-- Approved outcome evidence for Builder Academy
+- Approved outcome evidence for Builder Academy (currently hedged as team estimate on site/evidence)
 - Approved public boundaries for internal GTM work
 - Real-world usage evidence for the Discogs SDK
 - The first Galite loop that works with real data

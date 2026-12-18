@@ -1,8 +1,13 @@
-import approvedClaimsJson from '../../content/approved-claims.json' with { type: 'json' };
 import { withinDeadline } from '../deadline.js';
 import { readBoundedBody } from '../role-fit/body.js';
+import { approvedEvidence } from '../role-fit/evidence.js';
 import { createFitRateLimiter } from '../role-fit/rate-limit.js';
-import { MAX_REQUEST_BODY_BYTES } from '../role-fit/validation.js';
+import {
+  MAX_REQUEST_BODY_BYTES,
+  MAX_ROLE_TEXT_LENGTH,
+  MIN_ROLE_TEXT_LENGTH,
+  sanitizeRoleText,
+} from '../role-fit/validation.js';
 import { evidenceMeta } from './profile.js';
 import {
   DEFAULT_PROTOCOL_VERSION,
@@ -38,6 +43,10 @@ function isAllowedBrowserOrigin(origin: string): boolean {
   if (previews.some((host) => host && origin === `https://${host}`))
     return true;
 
+  if (process.env.VERCEL_ENV === 'production') {
+    return false;
+  }
+
   try {
     const parsed = new URL(origin);
     return (
@@ -55,7 +64,7 @@ function buildCorsHeaders(
 ): Record<string, string> {
   return {
     ...(allowedOrigin ? { 'Access-Control-Allow-Origin': allowedOrigin } : {}),
-    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers':
       'Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID',
     'Access-Control-Expose-Headers': 'MCP-Protocol-Version, Mcp-Session-Id',
@@ -206,7 +215,7 @@ function handleResourcesRead(message: JsonRpcRequest): JsonRpcResponse {
       {
         uri: 'paprikaf://evidence/claims',
         mimeType: 'application/json',
-        text: JSON.stringify(approvedClaimsJson, null, 2),
+        text: JSON.stringify(approvedEvidence, null, 2),
       },
     ],
   });
@@ -276,6 +285,19 @@ async function handleToolsCall(
     );
   }
 
+  if (
+    rawArgs !== undefined &&
+    (typeof rawArgs !== 'object' || rawArgs === null || Array.isArray(rawArgs))
+  ) {
+    return failure(
+      message.id,
+      JsonRpcErrorCode.InvalidParams,
+      'tools/call "arguments" must be a JSON object.'
+    );
+  }
+
+  const args = (rawArgs as Record<string, unknown> | undefined) ?? {};
+
   if (tool.metered) {
     if (context.usedMeteredTool) {
       return failure(
@@ -285,24 +307,31 @@ async function handleToolsCall(
       );
     }
     context.usedMeteredTool = true;
-    const decision = takeMcpRateLimit(context.request);
-    if (!decision.allowed) {
-      return success(
-        message.id,
-        toolError(
-          `This tool is rate limited. Try again in about ${Math.ceil(
-            decision.retryAfterSeconds / 60
-          )} minutes, or read the published evidence with search_work and ` +
-            'get_project, which are not limited.'
-        ) as unknown as Record<string, unknown>
-      );
+
+    // Only debit the rate limit for well-formed inputs so empty/short calls
+    // do not burn the visitor's quota before reaching the model boundary.
+    const roleLength =
+      typeof args.roleText === 'string'
+        ? sanitizeRoleText(args.roleText).length
+        : 0;
+    if (
+      roleLength >= MIN_ROLE_TEXT_LENGTH &&
+      roleLength <= MAX_ROLE_TEXT_LENGTH
+    ) {
+      const decision = takeMcpRateLimit(context.request);
+      if (!decision.allowed) {
+        return success(
+          message.id,
+          toolError(
+            `This tool is rate limited. Try again in about ${Math.ceil(
+              decision.retryAfterSeconds / 60
+            )} minutes, or read the published evidence with search_work and ` +
+              'get_project, which are not limited.'
+          ) as unknown as Record<string, unknown>
+        );
+      }
     }
   }
-
-  const args =
-    typeof rawArgs === 'object' && rawArgs !== null && !Array.isArray(rawArgs)
-      ? (rawArgs as Record<string, unknown>)
-      : {};
 
   const result = await callTool(name, args, context.signal);
   return success(message.id, result as unknown as Record<string, unknown>);
@@ -424,6 +453,20 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       protocolVersion,
       allowedOrigin,
       `${request.method} is not supported by this MCP endpoint.`
+    );
+  }
+
+  const contentType = request.headers.get('content-type')?.toLowerCase() ?? '';
+  if (!contentType.startsWith('application/json')) {
+    return jsonResponse(
+      failure(
+        null,
+        JsonRpcErrorCode.InvalidRequest,
+        'Use an application/json request body.'
+      ),
+      415,
+      protocolVersion,
+      allowedOrigin
     );
   }
 

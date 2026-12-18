@@ -86,6 +86,14 @@ describe('htmlToText', () => {
     ).toBe('R&D — 5+ years "senior"');
   });
 
+  it('survives out-of-range numeric entities and unclosed script tags without crashing', () => {
+    expect(
+      htmlToText('<p>Role &#9999999; &#x110000; &#55296; summary</p>')
+    ).toBe('Role &#9999999; &#x110000; &#55296; summary');
+    const unclosed = '<script>'.repeat(500) + '<p>Real text</p>';
+    expect(htmlToText(unclosed)).toContain('Real text');
+  });
+
   it('reads a job board page into usable role text', () => {
     const text = htmlToText(jobPageHtml);
 

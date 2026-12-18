@@ -28,14 +28,18 @@ function ResumeComponent() {
     <article className="resume-page site-container">
       <header className="resume-header">
         <h1>Ahmed Felfel</h1>
-        <p className="resume-title">Product engineer · Montréal, Canada</p>
+        <p className="resume-title">
+          Senior Product Engineer · AI Systems &amp; 0→1 Products · Montréal,
+          Canada
+        </p>
         <p>
-          I build multi-model AI systems, MCP servers, and full-stack web
-          products. At Builder.io, I built our internal GTM platform and tested
-          inbound triage against sales reps’ decisions before automating
-          follow-ups.
+          I build AI systems, developer tools, and 0→1 web products, taking
+          early prototypes from first version to production. At Builder.io, I
+          launched the v1 CMS MCP server, built Builder Academy from scratch,
+          and own our internal AI platform.
         </p>
         <nav className="resume-contacts" aria-label="Résumé contact links">
+          <a href={publicLinks.calendar}>Book a call</a>
           <a href={publicLinks.email}>ahmed@galite.ai</a>
           <a href={publicLinks.github}>GitHub</a>
           <a href={publicLinks.linkedin}>LinkedIn</a>
@@ -154,4 +158,17 @@ function ResumeComponent() {
   );
 }
 
-export const Route = createFileRoute('/resume')({ component: ResumeComponent });
+export const Route = createFileRoute('/resume')({
+  head: () => ({
+    meta: [
+      { title: 'Résumé — Ahmed Felfel' },
+      {
+        name: 'description',
+        content:
+          'Résumé for Ahmed Felfel, Senior Product Engineer in Montréal building AI systems and 0→1 products.',
+      },
+    ],
+    links: [{ rel: 'canonical', href: 'https://paprikaf.com/resume' }],
+  }),
+  component: ResumeComponent,
+});

@@ -84,7 +84,7 @@ Purpose: nourish world-class UX judgment for paprikaf.com. Prefer primary source
 
 ## Operating principles for paprikaf.com
 
-1. **Elevate neobrutalism, don’t replace it** — paper/ink/steel, hard shadows, radius 0.
+1. **Warm editorial mat system** — paper/mat/ink palette, monochrome accent, subtle `4px–20px` radii, restrained elevation on hover; don’t paste unrelated aesthetics.
 2. **Every flourish earns its place** — Kaari: every feature should earn.
 3. **Name why** — hierarchy, contrast, spacing, motion restraint, a11y; no “make it pop.”
 4. **Median visitor outcome** — homepage, resume, role-fit should feel sharp for a cold visitor, not only for Ahmed.

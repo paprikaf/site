@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const MAX_TRACKED_CLIENTS = 1_000;
 
 type RateLimitWindow = {
   count: number;
@@ -12,13 +13,23 @@ export type RateLimitDecision =
   | { allowed: true }
   | { allowed: false; retryAfterSeconds: number };
 
-function getClientAddress(request: Request): string {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    return forwardedFor.split(',')[0]?.trim() || 'unknown';
-  }
+function parseForwardedAddress(header: string | null): string | null {
+  if (!header) return null;
+  const parts = header
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return parts.at(-1) ?? null;
+}
 
-  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+function getClientAddress(request: Request): string {
+  // Prefer Vercel's edge-set headers over client-appendable x-forwarded-for.
+  return (
+    parseForwardedAddress(request.headers.get('x-vercel-forwarded-for')) ??
+    request.headers.get('x-real-ip')?.trim() ??
+    parseForwardedAddress(request.headers.get('x-forwarded-for')) ??
+    'unknown'
+  );
 }
 
 function getClientKey(request: Request): string {
@@ -39,8 +50,8 @@ export function createFitRateLimiter(): (
 ) => RateLimitDecision {
   const windows = new Map<string, RateLimitWindow>();
 
-  function discardExpiredWindows(now: number): void {
-    if (windows.size < 1_000) {
+  function pruneWindows(now: number): void {
+    if (windows.size < MAX_TRACKED_CLIENTS) {
       return;
     }
 
@@ -49,15 +60,25 @@ export function createFitRateLimiter(): (
         windows.delete(key);
       }
     }
+
+    // Hard cap: evict oldest entries if active keys still exceed the ceiling.
+    while (windows.size >= MAX_TRACKED_CLIENTS) {
+      const oldest = windows.keys().next().value;
+      if (oldest === undefined) break;
+      windows.delete(oldest);
+    }
   }
 
   return (request: Request, now = Date.now()): RateLimitDecision => {
-    discardExpiredWindows(now);
-
     const key = getClientKey(request);
     const current = windows.get(key);
 
     if (!current || current.resetAt <= now) {
+      if (current) {
+        windows.delete(key);
+      } else {
+        pruneWindows(now);
+      }
       windows.set(key, {
         count: 1,
         resetAt: now + RATE_LIMIT_WINDOW_MS,

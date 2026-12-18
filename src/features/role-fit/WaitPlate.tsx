@@ -65,15 +65,21 @@ export function WaitPlate({
     <div className="wait-plate" data-stage={stage} aria-busy="true">
       {appearance !== 'static' && <WaitField key={appearance} stage={stage} />}
       <div className="wait-plate__head">
-        <div className="wait-plate__body" role="status" aria-atomic="true">
-          <span className="wait-plate__label">
-            <LoaderCircle className="role-fit__spinner" aria-hidden="true" />
-            <span>{label}…</span>
-          </span>
-          <span className="wait-plate__count">
-            Step {stage} of {FIT_STAGE_IDS.length}
-            {elapsedSeconds > 0 ? ` · ${elapsedSeconds}s` : ''}
-          </span>
+        <div className="wait-plate__body">
+          <div role="status" aria-atomic="true">
+            <span className="wait-plate__label">
+              <LoaderCircle className="role-fit__spinner" aria-hidden="true" />
+              <span>{label}…</span>
+            </span>
+            <span className="wait-plate__count">
+              Step {stage} of {FIT_STAGE_IDS.length}
+            </span>
+          </div>
+          {elapsedSeconds > 0 ? (
+            <span className="wait-plate__count" aria-hidden="true">
+              {elapsedSeconds}s elapsed
+            </span>
+          ) : null}
         </div>
         <button
           type="button"

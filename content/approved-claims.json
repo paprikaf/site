@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-17.3",
-  "reviewedAt": "2026-12-17",
+  "version": "2026-12-18.1",
+  "reviewedAt": "2026-12-18",
   "claims": [
     {
       "id": "builder-academy-built",
@@ -201,9 +201,9 @@
       "status": "current",
       "sources": [
         {
-          "id": "ahmed-public-resume",
-          "label": "Ahmed's public résumé",
-          "url": "https://paprikaf.com/resume",
+          "id": "ahmed-public-evidence",
+          "label": "Published portfolio record",
+          "url": "https://paprikaf.com/evidence.md",
           "provenance": "ahmed-published-claim"
         }
       ],
@@ -211,7 +211,7 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "builder-gtm-enrichment-stack",
@@ -233,9 +233,9 @@
       "status": "current",
       "sources": [
         {
-          "id": "ahmed-public-resume",
-          "label": "Ahmed's public résumé",
-          "url": "https://paprikaf.com/resume",
+          "id": "ahmed-public-evidence",
+          "label": "Published portfolio record",
+          "url": "https://paprikaf.com/evidence.md",
           "provenance": "ahmed-published-claim"
         }
       ],
@@ -243,7 +243,7 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "builder-gtm-signals-outbound",
@@ -394,7 +394,7 @@
       "projectId": "operational-ai",
       "title": "AI-assisted GTM engineering",
       "organization": "Builder.io",
-      "claim": "Ahmed builds multi-model agent workflows (selecting different models across tasks, latency, and evaluation needs) and uses AI coding assistants daily to build and iterate on internal GTM tools.",
+      "claim": "Ahmed builds multi-model agent workflows in TypeScript, selecting different models for research, synthesis, and classification based on task, latency, and evaluation results.",
       "ownership": "current-work",
       "capabilities": [
         "gtm",
@@ -405,9 +405,9 @@
       "status": "current",
       "sources": [
         {
-          "id": "ahmed-public-resume",
-          "label": "Ahmed's public résumé",
-          "url": "https://paprikaf.com/resume",
+          "id": "ahmed-public-work-operational-ai",
+          "label": "Internal AI GTM Platform on paprikaf.com",
+          "url": "https://paprikaf.com/work?project=operational-ai",
           "provenance": "ahmed-published-claim"
         }
       ],
@@ -415,7 +415,7 @@
         "Self-reported work and adoption; no lead counts, revenue impact, or time savings are claimed."
       ],
       "public": true,
-      "reviewedAt": "2026-10-26"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "agent-native-contributions",
@@ -947,9 +947,9 @@
       "status": "current",
       "sources": [
         {
-          "id": "ahmed-public-portfolio",
-          "label": "Ahmed's public portfolio",
-          "url": "https://paprikaf.com/",
+          "id": "ahmed-public-resume-pdf",
+          "label": "Ahmed's public résumé PDF",
+          "url": "https://paprikaf.com/resume.pdf",
           "provenance": "ahmed-published-claim"
         }
       ],
@@ -957,13 +957,13 @@
         "Personal device usage, not production enterprise Tailscale deployment."
       ],
       "public": true,
-      "reviewedAt": "2026-12-16"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "builder-role-progression",
       "title": "Builder.io role progression",
       "organization": "Builder.io",
-      "claim": "Ahmed built software across three Builder.io roles: Customer Engineer (Apr 2023–Dec 2024), Partnerships Engineer (Dec 2024–Oct 2025), and GTM Engineer (Oct 2025–Now), partnering with customers and agencies while originating 0→1 tools like Builder Academy and the v1 CMS MCP server.",
+      "claim": "Ahmed owned 0→1 software across three Builder.io roles: GTM Engineer — Applied AI & Internal Systems (Oct 2025–Now), Partnerships Engineer — MCP & Ecosystem Engineering (Dec 2024–Oct 2025), and Customer Engineer — Product Enablement & Builder Academy (Apr 2023–Dec 2024).",
       "ownership": "role",
       "capabilities": [
         "customer-facing",
@@ -1137,9 +1137,9 @@
     },
     {
       "id": "portfolio-customer-product-translation",
-      "title": "Customer-to-product practice",
+      "title": "Customer-to-product leverage",
       "organization": "Public portfolio",
-      "claim": "Ahmed's public portfolio says he turns repeated customer problems into reusable software instead of one-off fixes.",
+      "claim": "Ahmed's public portfolio says that when customers or internal teams hit the same integration friction repeatedly, he replaces one-off workarounds with reusable tooling.",
       "ownership": "role",
       "capabilities": [
         "customer-facing",
@@ -1158,13 +1158,13 @@
       ],
       "caveats": ["This is Ahmed's self-published practice summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "resume-ai-practice",
-      "title": "AI system design",
+      "title": "AI & MCP engineering",
       "organization": "Public résumé",
-      "claim": "Ahmed's public résumé says he designs production AI systems around agent orchestration, authoritative context, evaluations, human review, and recovery, using MCP when it is the right interface.",
+      "claim": "Ahmed's public résumé says he routes across models by task and latency, enforces schema-constrained outputs and human review gates, and exposes MCP only where structured tool boundaries fit.",
       "ownership": "role",
       "capabilities": [
         "agent-orchestration",
@@ -1185,13 +1185,13 @@
       ],
       "caveats": ["This is a self-published skills summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "resume-engineering-toolkit",
       "title": "Frontend systems",
       "organization": "Public résumé",
-      "claim": "Ahmed's public résumé says he builds polished, accessible interfaces and design systems that keep complex workflows clear as products and teams grow.",
+      "claim": "Ahmed's public résumé says he builds accessible React interfaces and shared design-system primitives that stay legible as workflows grow.",
       "ownership": "role",
       "capabilities": [
         "frontend-engineering",
@@ -1211,13 +1211,13 @@
       ],
       "caveats": ["This is a self-published practice summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "resume-system-architecture",
       "title": "System architecture",
       "organization": "Public résumé",
-      "claim": "Ahmed's public résumé says he sets system boundaries, data flows, and failure modes around real constraints, balancing speed, cost, reliability, and room to evolve.",
+      "claim": "Ahmed's public résumé says he defines explicit service boundaries, data flows, and failure modes around real latency, cost, and security constraints.",
       "ownership": "role",
       "capabilities": [
         "system-architecture",
@@ -1240,7 +1240,7 @@
       ],
       "caveats": ["This is a self-published practice summary."],
       "public": true,
-      "reviewedAt": "2026-08-27"
+      "reviewedAt": "2026-12-18"
     },
     {
       "id": "resume-backend-cloud",

@@ -1,12 +1,12 @@
 # Ahmed Felfel
 
-Ahmed Felfel is a product engineer based in Montréal.
+Ahmed Felfel is a Senior Product Engineer in Montréal building AI systems and 0→1 products, currently at Builder.io.
 
 ## Builder.io roles
 
-- Customer Engineer (Apr 2023–Dec 2024)
-- Partnerships Engineer (Dec 2024–Oct 2025)
-- GTM Engineer (Oct 2025–Now)
+- GTM Engineer — Applied AI & Internal Systems (Oct 2025–Now)
+- Partnerships Engineer — MCP & Ecosystem Engineering (Dec 2024–Oct 2025)
+- Customer Engineer — Product Enablement & Builder Academy (Apr 2023–Dec 2024)
 
 ## Selected public work
 
@@ -90,6 +90,8 @@ Explore all 11 projects at https://paprikaf.com/work
 Résumé: https://paprikaf.com/resume
 
 Download the résumé PDF: https://paprikaf.com/resume.pdf
+
+Email: ahmed@galite.ai
 
 Book a call with Ahmed: https://calendar.agent-native.com/book/ahmed-2/chat-with-ahmed
 

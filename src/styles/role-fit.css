@@ -69,7 +69,7 @@
 .role-fit__toolbar {
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-block: 0.3rem 0;
+  padding-block: 0.45rem 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -97,9 +97,8 @@
 .role-fit__sample,
 .role-fit__retry,
 .wait-plate__cancel {
-  min-height: 2rem;
   padding: 0.3rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);
@@ -109,8 +108,7 @@
   transition:
     background 140ms var(--ease-out),
     border-color 140ms var(--ease-out),
-    color 140ms var(--ease-out),
-    transform 110ms var(--ease-out);
+    color 140ms var(--ease-out);
 }
 .role-fit__sample:not(:disabled):hover,
 .role-fit__retry:not(:disabled):hover,
@@ -119,18 +117,9 @@
   background: var(--surface);
   color: var(--ink);
 }
-.role-fit__sample:not(:disabled):active,
-.role-fit__retry:not(:disabled):active,
-.wait-plate__cancel:not(:disabled):active,
-.role-fit__submit:not(:disabled, [aria-disabled='true']):active {
-  transform: scale(0.97);
-}
 .role-fit__sample:disabled {
   opacity: 0.65;
   cursor: progress;
-}
-.role-fit__toolbar {
-  padding-block: 0.45rem 0;
 }
 .role-fit__sample {
   margin-bottom: 0.35rem;
@@ -205,7 +194,7 @@
   width: 100%;
   margin-top: 0.6rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);

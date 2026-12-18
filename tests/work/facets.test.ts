@@ -48,7 +48,7 @@ describe('work index', () => {
       projects
         .filter((project) => project.featured)
         .map((project) => project.id)
-    ).toEqual(['3p', 'mcp', 'crate']);
+    ).toEqual(['operational-ai', 'mcp', 'academy']);
     expect(projects.find((project) => project.id === 'numedia')?.links).toEqual(
       []
     );

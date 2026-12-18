@@ -23,11 +23,12 @@
   --mat-pad: clamp(0.625rem, 1.8vw, 1rem);
   --mat-radius: calc(var(--shot-radius) + var(--mat-pad));
   --surface: #f7f7f7;
-  --ink: #111;
+  --ink: #111111;
   --muted: #5c5f66;
   --hairline: rgba(17, 17, 17, 0.09);
   --accent: var(--ink);
   --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  --control-border: #767a82;
   --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--paper));
   --danger: var(--accent);
   --font-body:
@@ -76,6 +77,7 @@
   --ink: #ededed;
   --muted: #8e9299;
   --hairline: rgba(255, 255, 255, 0.09);
+  --control-border: #71757d;
 }
 
 /* Also follow the device when JavaScript is unavailable. */
@@ -89,6 +91,7 @@
     --ink: #ededed;
     --muted: #8e9299;
     --hairline: rgba(255, 255, 255, 0.09);
+    --control-border: #71757d;
   }
 }
 

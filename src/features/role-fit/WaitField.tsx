@@ -10,9 +10,9 @@ type FieldSession = {
   setPaused: (paused: boolean) => void;
 };
 
-const READING: Rgb = [94 / 255, 107 / 255, 115 / 255];
-const MATCHING: Rgb = [36 / 255, 87 / 255, 230 / 255];
-const DRAFTING: Rgb = [244 / 255, 173 / 255, 33 / 255];
+const READING: Rgb = [92 / 255, 95 / 255, 102 / 255];
+const MATCHING: Rgb = [17 / 255, 17 / 255, 17 / 255];
+const DRAFTING: Rgb = [17 / 255, 17 / 255, 17 / 255];
 
 type Rgb = [number, number, number];
 
@@ -21,15 +21,37 @@ function readCssRgb(
   name: string,
   fallback: Rgb
 ): Rgb {
-  const match = /^#([0-9a-f]{6})$/i.exec(styles.getPropertyValue(name).trim());
-  if (!match) return [...fallback];
+  const raw = styles.getPropertyValue(name).trim();
+  const hex6 = /^#([0-9a-f]{6})$/i.exec(raw);
+  if (hex6) {
+    const hex = hex6[1];
+    return [
+      Number.parseInt(hex.slice(0, 2), 16) / 255,
+      Number.parseInt(hex.slice(2, 4), 16) / 255,
+      Number.parseInt(hex.slice(4, 6), 16) / 255,
+    ];
+  }
 
-  const hex = match[1];
-  return [
-    Number.parseInt(hex.slice(0, 2), 16) / 255,
-    Number.parseInt(hex.slice(2, 4), 16) / 255,
-    Number.parseInt(hex.slice(4, 6), 16) / 255,
-  ];
+  const hex3 = /^#([0-9a-f]{3})$/i.exec(raw);
+  if (hex3) {
+    const [r, g, b] = hex3[1];
+    return [
+      Number.parseInt(r + r, 16) / 255,
+      Number.parseInt(g + g, 16) / 255,
+      Number.parseInt(b + b, 16) / 255,
+    ];
+  }
+
+  const rgbMatch = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(raw);
+  if (rgbMatch) {
+    return [
+      Math.min(255, Number(rgbMatch[1])) / 255,
+      Math.min(255, Number(rgbMatch[2])) / 255,
+      Math.min(255, Number(rgbMatch[3])) / 255,
+    ];
+  }
+
+  return [...fallback];
 }
 
 async function startField(

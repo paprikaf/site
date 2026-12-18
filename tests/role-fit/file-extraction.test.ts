@@ -167,7 +167,7 @@ describe('role file extraction', () => {
 
     await expect(
       extractRoleFile(textFile('cancelled.txt', 'Role text'), controller.signal)
-    ).rejects.toEqual(expect.objectContaining({ code: 'unreadable-file' }));
+    ).rejects.toMatchObject({ name: 'AbortError' });
   });
 });
 

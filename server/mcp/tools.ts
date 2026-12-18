@@ -282,11 +282,10 @@ function runGetProfile(): ToolResult {
   const body = [
     '# Ahmed Felfel',
     '',
-    'Product engineer in Montréal. Ahmed built Builder Academy and launched ' +
-      'Builder.io’s first production CMS MCP server. He now builds a multi-model AI platform for sales and marketing.',
+    'Senior Product Engineer in Montréal building AI systems and 0→1 products.',
     getClaim('builder-role-progression')?.claim,
     '',
-    `Site: ${SITE_URL} · Work: ${SITE_URL}/work · Résumé: ${SITE_URL}/resume · GitHub: https://github.com/paprikaf`,
+    `Site: ${SITE_URL} · Work: ${SITE_URL}/work · Résumé: ${SITE_URL}/resume · GitHub: https://github.com/paprikaf · Email: ahmed@galite.ai · Book a call: https://calendar.agent-native.com/book/ahmed-2/chat-with-ahmed`,
     `Evidence set ${meta.version}, last reviewed ${meta.reviewedAt}.`,
     '',
     '## Projects with public artifacts',
@@ -407,13 +406,21 @@ function runGetProject(args: Record<string, unknown>): ToolResult {
   };
 }
 
+function sanitizeMarkdownInline(value: string): string {
+  return value
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/([\\`*_{}[\]()#+\-.!|<>])/g, '\\$1');
+}
+
 function renderBrief(brief: FitBrief): string {
   const requirementById = new Map(
     brief.role.requirements.map((requirement) => [requirement.id, requirement])
   );
-  const roleName =
+  const rawRoleName =
     [brief.role.title, brief.role.company].filter(Boolean).join(' · ') ||
     'the submitted role';
+  const roleName = sanitizeMarkdownInline(rawRoleName);
 
   const lines = [
     `# Role fit brief — ${roleName}`,
@@ -426,7 +433,7 @@ function renderBrief(brief: FitBrief): string {
     '',
     ...brief.role.requirements.map(
       (requirement) =>
-        `- [${requirement.priority}] ${requirement.label} — “${requirement.sourceExcerpt}”`
+        `- [${requirement.priority}] ${sanitizeMarkdownInline(requirement.label)} — “${sanitizeMarkdownInline(requirement.sourceExcerpt)}”`
     ),
     '',
     '## Where Ahmed’s public work lines up',
@@ -442,8 +449,8 @@ function renderBrief(brief: FitBrief): string {
     for (const match of brief.matches) {
       const requirement = requirementById.get(match.requirementId);
       lines.push(
-        `### ${requirement?.label ?? match.requirementId} (${
-          match.relationship === 'direct' ? 'mapped overlap' : 'related work'
+        `### ${sanitizeMarkdownInline(requirement?.label ?? match.requirementId)} (${
+          match.relationship === 'direct' ? 'direct match' : 'related work'
         })`,
         '',
         match.rationale,
@@ -467,7 +474,7 @@ function renderBrief(brief: FitBrief): string {
     }
   }
 
-  lines.push('## What this evidence cannot answer', '');
+  lines.push('## Not covered here', '');
 
   if (brief.unknowns.length === 0) {
     lines.push('Every listed requirement had related public work.');
@@ -475,7 +482,7 @@ function renderBrief(brief: FitBrief): string {
     for (const unknown of brief.unknowns) {
       const requirement = requirementById.get(unknown.requirementId);
       lines.push(
-        `- ${requirement?.label ?? unknown.requirementId}: ${unknown.explanation}`
+        `- ${sanitizeMarkdownInline(requirement?.label ?? unknown.requirementId)}: ${unknown.explanation}`
       );
     }
   }
@@ -525,10 +532,21 @@ async function runCompareRole(
     );
   }
 
+  const startedAt = Date.now();
   try {
     const brief = await generateFitBrief(roleText, randomUUID(), signal);
     return text(renderBrief(brief));
-  } catch {
+  } catch (error) {
+    if (signal.aborted) {
+      throw error;
+    }
+    console.error(
+      JSON.stringify({
+        event: 'mcp_compare_role_error',
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+        durationMs: Math.max(0, Date.now() - startedAt),
+      })
+    );
     return toolError(
       'The comparison did not finish. Try again, or use search_work and ' +
         `get_project against the published evidence at ${SITE_URL}.`

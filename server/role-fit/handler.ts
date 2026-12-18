@@ -119,10 +119,19 @@ function isProviderTimeout(
     return true;
   }
 
-  return (
-    error instanceof Error &&
-    (error.name === 'TimeoutError' || /timed?\s*out/i.test(error.message))
-  );
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && current instanceof Error; depth += 1) {
+    if (
+      current.name === 'TimeoutError' ||
+      current.name === 'AbortError' ||
+      /timed?\s*out/i.test(current.message)
+    ) {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+
+  return false;
 }
 
 function writeStage(
@@ -257,9 +266,6 @@ export async function handleFitRequest(
         const code: FitApiErrorCode = timedOut
           ? 'provider-timeout'
           : 'generation-failed';
-        const message = timedOut
-          ? 'The comparison took too long. Please try again.'
-          : 'The comparison could not be generated. Please try again.';
         const errorClass = timedOut
           ? 'ProviderTimeoutError'
           : safeErrorClass(error, 'GenerationError');
@@ -275,6 +281,8 @@ export async function handleFitRequest(
           // Diagnostics must never alter the public API response.
         }
 
+        // Emit only the structured data-error chunk; a trailing generic `error`
+        // chunk would clobber `provider-timeout` with `generation-failed`.
         writer.write({
           type: 'data-error',
           id: 'fit-error',
@@ -283,10 +291,6 @@ export async function handleFitRequest(
             message: FIT_STOPPED_COPY,
           },
           transient: true,
-        });
-        writer.write({
-          type: 'error',
-          errorText: message,
         });
       }
     },

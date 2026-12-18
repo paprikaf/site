@@ -97,4 +97,22 @@ describe('consumeFitUiMessageStream', () => {
       },
     });
   });
+
+  it('handles CRLF delimiters and trailing buffered frames without a final blank line', async () => {
+    const onEvent = vi.fn();
+    const body =
+      `data: ${JSON.stringify({ type: 'data-stage', data: { stage: 2, label: FIT_STAGE_COPY[2] } })}\r\n\r\n` +
+      `data: ${JSON.stringify({ type: 'data-brief', data: brief })}`;
+    const response = new Response(body, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+
+    await consumeFitUiMessageStream(response, onEvent);
+
+    expect(onEvent.mock.calls.map((call) => call[0].type)).toEqual([
+      'stage',
+      'brief',
+    ]);
+  });
 });
