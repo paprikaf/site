@@ -422,7 +422,7 @@ export const projects: Project[] = [
     organization: 'Technical advisory',
     image: {
       src: '/work/numedia.webp',
-      alt: 'Numedia’s French-language storefront displays computer accessories, appliances, and prices in Tunisian dinars.',
+      alt: 'Numedia’s French-language storefront displays featured electronics, appliances, category shortcuts, and prices in Tunisian dinars.',
     },
     summary:
       'Containerized Next.js + Payload CMS storefront and PostgreSQL migration to hardened Ubuntu Linux behind Cloudflare, with strict origin TLS and encrypted backups.',
