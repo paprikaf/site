@@ -1,3 +1,4 @@
+import { APICallError, RetryError } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../server/role-fit/generation', () => ({
@@ -176,6 +177,40 @@ describe('role-fit HTTP handler', () => {
     const serializedLog = JSON.stringify(logFailure.mock.calls);
     expect(serializedLog).not.toContain('PRIVATE ROLE MATERIAL');
     expect(serializedLog).not.toContain('api-key-secret');
+  });
+
+  it('keeps the final provider status after retries without logging the request', async () => {
+    const logFailure = vi.fn<(diagnostic: FitFailureDiagnostic) => void>();
+    const response = await handleFitRequest(requestFor(), {
+      createRequestId: () => 'request-retried',
+      now: clock(3_000, 3_030),
+      logFailure,
+      takeFitRateLimit: () => ({ allowed: true }),
+      generateFitBrief: async () => {
+        throw new RetryError({
+          reason: 'maxRetriesExceeded',
+          message: 'private retry details',
+          errors: [
+            new Error('first attempt'),
+            new APICallError({
+              message: 'private provider details',
+              statusCode: 429,
+              url: 'https://example.com',
+              requestBodyValues: { prompt: privateRoleText },
+            }),
+          ],
+        });
+      },
+    });
+    const body = await response.text();
+    expect(body).toContain('generation-failed');
+    expect(body).not.toMatch(/private|429|APICallError/i);
+    expect(logFailure).toHaveBeenCalledWith({
+      requestId: 'request-retried',
+      errorClass: 'APICallError_429',
+      status: 502,
+      durationMs: 30,
+    });
   });
 
   it('preserves rate-limit status, retry headers, and safe diagnostics', async () => {
