@@ -8,6 +8,7 @@ import {
   Copy,
 } from 'lucide-react';
 
+import { BusyLabel } from '@/components/BusyLabel';
 import { useTabIndicator } from '@/lib/useTabIndicator';
 import { AGENT_WAYS, DEFAULT_AGENT_WAY, type AgentWayId } from './ways';
 import { useMcpRequest } from './useMcpRequest';
@@ -20,10 +21,12 @@ function LivePing() {
         type="button"
         className="agent-access__action agent-access__ping"
         aria-disabled={busy}
+        aria-busy={busy}
         onClick={() => void run()}
       >
-        <Activity aria-hidden="true" />
-        {busy ? 'Pinging…' : 'Ping MCP server'}
+        <BusyLabel busy={busy} pending="Pinging…">
+          <Activity aria-hidden="true" /> Ping MCP server
+        </BusyLabel>
       </button>
       <span
         role="status"

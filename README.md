@@ -46,7 +46,7 @@ pnpm lint         # ESLint + Prettier checks
 pnpm build        # tsc -b && vite build
 ```
 
-Optional live semantic evals (makes 3 paid Anthropic calls):
+Optional live semantic evals (makes 3 paid OpenAI calls):
 
 ```bash
 RUN_ROLE_FIT_EVALS=1 pnpm test -- tests/role-fit/live-semantic-evals.test.ts

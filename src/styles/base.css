@@ -44,7 +44,6 @@
   }
   a {
     color: inherit;
-    transition: text-decoration-color 120ms ease-out;
     text-underline-offset: 0.23em;
   }
   button,
@@ -56,6 +55,9 @@
   button:not(:disabled),
   summary {
     cursor: pointer;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
   }
   :focus-visible {
     outline: var(--focus-ring);
@@ -128,16 +130,6 @@ details[open] > summary > svg,
   text-decoration-thickness: 1px;
   text-underline-offset: 0.23em;
 }
-:is(
-  .text-link,
-  .about-links a,
-  .listening-intro a,
-  .project-links a,
-  .resume-page a,
-  .resume-actions button
-):is(:hover, :focus-visible) {
-  text-decoration-color: currentColor;
-}
 .not-found-page {
   padding-block: var(--section-space);
 }
@@ -158,13 +150,9 @@ details[open] > summary > svg,
 .icon-swap > svg {
   grid-area: 1/1;
   opacity: 1;
-  filter: blur(0);
-  transform: scale(1);
 }
 .icon-swap > svg[data-visible='false'] {
   opacity: 0;
-  filter: blur(4px);
-  transform: scale(0.25);
 }
 
 .tech-stack__items {
@@ -187,10 +175,10 @@ details[open] > summary > svg,
   height: 0.88rem;
   flex: none;
 }
-.tech-stack__item:is(:hover, :focus-visible, [aria-pressed='true']) {
+.tech-stack__item:is(:focus-visible, [aria-pressed='true']) {
   color: var(--ink);
 }
-.tech-stack__item:is(:hover, :focus-visible, [aria-pressed='true']) svg {
+.tech-stack__item:is(:focus-visible, [aria-pressed='true']) svg {
   color: color-mix(in srgb, var(--tech-color) 75%, var(--ink));
 }
 .tech-stack__item[aria-pressed='true'] {
@@ -253,59 +241,154 @@ details[open] > summary > svg,
   transition: none !important;
 }
 
+/* Busy and idle labels share a grid cell so the control keeps its footprint. */
+.action-labels {
+  display: inline-grid;
+  place-items: center;
+}
+.action-labels > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+.action-labels > [aria-hidden='true'] {
+  opacity: 0;
+}
+
+.ink-action {
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.24);
+  --press-scale: 0.985;
+  border: 1px solid var(--ink);
+  border-radius: var(--shot-radius);
+  background-color: var(--ink);
+  color: var(--paper);
+  box-shadow:
+    var(--edge),
+    0 1px 2px rgb(0 0 0 / 0.14);
+}
+.ink-action:is(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+}
+.ink-action:not(:disabled, [aria-disabled='true']):active {
+  background-color: var(--ink);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16);
+}
+.link-arrow {
+  display: inline-block;
+}
+:is(
+  .text-link,
+  .about-links a,
+  .listening-intro a,
+  .project-links a,
+  .resume-page a,
+  .resume-actions button
+):focus-visible {
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    .text-link,
+    .about-links a,
+    .listening-intro a,
+    .project-links a,
+    .resume-page a,
+    .resume-actions button
+  ):hover {
+    text-decoration-color: currentColor;
+  }
+  .ink-action:not(:disabled, [aria-disabled='true'], :active):hover {
+    background-color: color-mix(in srgb, var(--ink) 91%, var(--paper));
+    box-shadow:
+      var(--edge),
+      0 2px 4px rgb(0 0 0 / 0.18);
+  }
+  summary:hover,
+  .tech-stack__item:hover {
+    color: var(--ink);
+  }
+  .tech-stack__item:hover svg {
+    color: color-mix(in srgb, var(--tech-color) 75%, var(--ink));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  summary > svg,
-  .agent-disclosure > button svg,
-  .agent-access__inspect svg {
+  :where(a, button, summary, input, textarea, select) {
     transition:
-      rotate 180ms var(--ease-out),
-      scale var(--press-return);
+      color var(--feedback),
+      background-color var(--feedback),
+      border-color var(--feedback),
+      text-decoration-color var(--feedback),
+      box-shadow var(--feedback),
+      opacity var(--feedback),
+      scale var(--press-timing, var(--press-return));
   }
-  .theme-switching .theme-toggle .icon-swap > svg {
-    transition:
-      filter 150ms ease-out,
-      opacity 150ms ease-out,
-      transform 180ms var(--ease-out) !important;
-  }
-  :where(button) {
-    transition: scale var(--press-return);
-  }
-  button:not(
+  :where(
+    button:not(
       :disabled,
       [aria-disabled='true'],
-      .shot-trigger,
       [role='tab'],
-      .work-filters button,
-      .work-step button,
-      .tech-stack__item
-    ):active {
-    scale: 0.96;
-    transition: scale var(--press-down) ease-out;
+      .work-filters button
+    ),
+    .resume-actions a
+  ):active {
+    --press-timing: var(--press-down);
+    scale: var(--press-scale, 0.98);
   }
-  .shot-trigger:active {
-    scale: 0.992;
-    transition: scale var(--press-down) ease-out;
+  :where(
+    summary > svg,
+    .agent-disclosure > button svg,
+    .agent-access__inspect svg
+  ) {
+    transition: rotate var(--feedback);
   }
-  :where(button, a) > :where(.icon-swap, svg),
-  .shot-expand > svg {
-    transition: scale var(--press-return);
-  }
-  :is(button:not(:disabled, [aria-disabled='true']), a):active
-    > :is(.icon-swap, svg),
-  .shot-trigger:active .shot-expand > svg {
-    scale: 0.8;
-    transition: scale var(--press-down) ease-out;
-  }
+  .action-labels > span,
   .icon-swap > svg {
-    transition:
-      filter 150ms ease-out,
-      opacity 150ms ease-out,
-      transform 180ms var(--ease-out);
+    transition: opacity var(--feedback);
+  }
+  .tech-stack__item svg {
+    transition: color var(--feedback);
   }
   .tech-stack__note {
     transition:
       grid-template-rows 200ms var(--ease-out),
-      opacity 180ms ease-out;
+      opacity var(--feedback);
+  }
+  .busy-spinner {
+    animation: control-spin 850ms linear infinite;
+  }
+  @keyframes control-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes result-in {
+    from {
+      opacity: 0;
+      translate: 0 2px;
+    }
+  }
+  :where(
+    .link-arrow,
+    .lucide-arrow-right,
+    .lucide-arrow-left,
+    .lucide-arrow-up-right
+  ) {
+    transition: translate var(--feedback);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(a, button:not(:disabled, [aria-disabled='true'])):hover
+      :is(.link-arrow, .lucide-arrow-right) {
+      translate: 2px 0;
+    }
+    button:not(:disabled):hover .lucide-arrow-left {
+      translate: -2px 0;
+    }
+    a:hover .lucide-arrow-up-right {
+      translate: 1.5px -1.5px;
+    }
   }
 }
 

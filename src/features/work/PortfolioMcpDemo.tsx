@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react';
+import { BusyLabel } from '@/components/BusyLabel';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PROVENANCE_LABELS } from '@/features/role-fit/evidence';
@@ -10,57 +11,66 @@ function EvidenceRequest({ projectId }: { projectId: string }) {
   return (
     <>
       <button
-        className="mcp-run"
+        className="mcp-run ink-action"
         type="button"
         aria-disabled={busy}
+        aria-busy={busy}
         onClick={() => void run()}
       >
-        {busy ? 'Inspecting…' : 'Inspect via /api/mcp'}
+        <BusyLabel busy={busy} pending="Inspecting…">
+          Inspect via /api/mcp
+        </BusyLabel>
       </button>
       <p role="status">
-        {busy ? 'Requesting published evidence…' : result?.summary}
+        <span key={busy ? 'pending' : 'complete'}>
+          {busy ? 'Requesting published evidence…' : result?.summary}
+        </span>
       </p>
-      {result?.evidence && (
-        <div className="mcp-claims">
-          <p>{result.evidence.provenance}</p>
-          {result.evidence.claims.map((claim) => (
-            <section key={claim.id}>
-              <h4>{claim.title}</h4>
-              <p>{claim.claim}</p>
-              {claim.caveats.map((caveat) => (
-                <p className="artifact-note" key={caveat}>
-                  {caveat}
-                </p>
+      {result && (
+        <div className="mcp-result" aria-busy={busy}>
+          {result.evidence && (
+            <div className="mcp-claims">
+              <p>{result.evidence.provenance}</p>
+              {result.evidence.claims.map((claim) => (
+                <section key={claim.id}>
+                  <h4>{claim.title}</h4>
+                  <p>{claim.claim}</p>
+                  {claim.caveats.map((caveat) => (
+                    <p className="artifact-note" key={caveat}>
+                      {caveat}
+                    </p>
+                  ))}
+                  <ul>
+                    {claim.sources.map((source) => (
+                      <li key={source.id}>
+                        {source.url ? (
+                          <a className="text-link" href={source.url}>
+                            {source.label}
+                          </a>
+                        ) : (
+                          source.label
+                        )}
+                        {' · '}
+                        {PROVENANCE_LABELS[source.provenance]}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-              <ul>
-                {claim.sources.map((source) => (
-                  <li key={source.id}>
-                    {source.url ? (
-                      <a className="text-link" href={source.url}>
-                        {source.label}
-                      </a>
-                    ) : (
-                      source.label
-                    )}
-                    {' · '}
-                    {PROVENANCE_LABELS[source.provenance]}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+            </div>
+          )}
+          {result.json && (
+            <details>
+              <summary>
+                <ChevronRight aria-hidden="true" />
+                Raw JSON
+              </summary>
+              <pre tabIndex={0}>
+                <code>{result.json}</code>
+              </pre>
+            </details>
+          )}
         </div>
-      )}
-      {result?.json && (
-        <details>
-          <summary>
-            <ChevronRight aria-hidden="true" />
-            Raw JSON
-          </summary>
-          <pre tabIndex={0}>
-            <code>{result.json}</code>
-          </pre>
-        </details>
       )}
     </>
   );
@@ -91,7 +101,10 @@ export function PortfolioMcpDemo() {
           <EvidenceRequest key={projectId} projectId={projectId} />
         </div>
         <Link className="text-link" to="/" hash="role-fit">
-          Compare a job description in Role fit →
+          Compare a job description in Role fit{' '}
+          <span className="link-arrow" aria-hidden="true">
+            →
+          </span>
         </Link>
       </div>
     </div>

@@ -8,6 +8,7 @@ import {
   LoaderCircle,
   X,
 } from 'lucide-react';
+import { BusyLabel } from '@/components/BusyLabel';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
@@ -1165,17 +1166,9 @@ export function RoleFit() {
                   disabled={isLoading || importing || filesAreReading}
                   aria-busy={isLoading && runningSample ? true : undefined}
                 >
-                  {isLoading && runningSample ? (
-                    <>
-                      <LoaderCircle
-                        className="role-fit__spinner"
-                        aria-hidden="true"
-                      />
-                      Running sample…
-                    </>
-                  ) : (
-                    'Run sample'
-                  )}
+                  <BusyLabel busy={showingSample} pending="Running sample…">
+                    Run sample
+                  </BusyLabel>
                 </button>
               </div>
               <div className="role-fit__editor">
@@ -1303,7 +1296,7 @@ export function RoleFit() {
                     <li key={roleFile.id} className="role-fit__file-row">
                       {roleFile.status === 'reading' ? (
                         <LoaderCircle
-                          className="role-fit__spinner"
+                          className="busy-spinner"
                           aria-hidden="true"
                         />
                       ) : roleFile.status === 'ready' ? (
@@ -1368,7 +1361,7 @@ export function RoleFit() {
                 ) : (
                   <div className="role-fit__submit-row">
                     <button
-                      className="role-fit__button role-fit__submit"
+                      className="role-fit__button role-fit__submit ink-action"
                       type="submit"
                       disabled={
                         (inputMode === 'url' &&
@@ -1386,7 +1379,7 @@ export function RoleFit() {
                     >
                       {importing || filesAreReading ? (
                         <LoaderCircle
-                          className="role-fit__spinner"
+                          className="busy-spinner"
                           aria-hidden="true"
                         />
                       ) : null}
@@ -1409,7 +1402,7 @@ export function RoleFit() {
               </div>
             </form>
             <p className="role-fit__privacy">
-              Files stay in your browser. Anthropic receives the role text. This
+              Files stay in your browser. OpenAI receives the role text. This
               site saves neither the text nor the comparison.
             </p>
 

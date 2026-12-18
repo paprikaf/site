@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import type { Project } from '@/data/portfolio';
 import { Architecture, Inspector } from './Inspector';
 import { PortfolioMcpDemo } from './PortfolioMcpDemo';
@@ -302,45 +301,44 @@ function SdkComparison() {
 
 const contributions = [
   [
-    59,
+    'Sign-in',
     'OAuth URL detection',
-    'Make sign-in links in terminal output clickable.',
+    'Make sign-in links in terminal output clickable so auth completes cleanly from the CLI.',
   ],
   [
-    2647,
-    'Approval flow',
-    'Let people review a proposed action before approving it.',
-  ],
-  [2823, 'Meeting capture', 'Add controls to capture a meeting.'],
-  [2887, 'Meeting history', 'Let people browse previously captured meetings.'],
-  [
-    4409,
-    'Organization roles and member search',
-    'Frontend only. Backend authorization stayed with the core team.',
+    'Approvals',
+    'Human-in-the-loop approval flow',
+    'Keep proposed-action review controls visible before a user approves agent steps.',
   ],
   [
-    4506,
-    'Nomad documentation',
-    'Document how to install Nomad as a community template.',
+    'Meetings',
+    'Capture and session history',
+    'Add live meeting capture controls and a browsable view for previously captured sessions.',
+  ],
+  [
+    'Organizations',
+    'Role controls and member search',
+    'Frontend role controls and member search; backend authorization belongs to the core team.',
+  ],
+  [
+    'Templates',
+    'Community template docs',
+    'Document how to install and configure Nomad as a community template.',
   ],
 ] as const;
 
 function Contributions() {
   return (
     <Architecture
-      title="Selected contributions"
-      steps={contributions.map(([number, title, scope]) => [
-        `#${number}`,
+      title="Areas contributed to"
+      steps={contributions.map(([area, title, scope]) => [
+        area,
         <>
-          <a
-            className="text-link"
-            href={`https://github.com/BuilderIO/agent-native/pull/${number}`}
-          >
-            {title} <ArrowUpRight aria-hidden="true" />
-          </a>
+          <strong>{title}</strong>
           <p>{scope}</p>
         </>,
       ])}
+      note="Builder.io’s open-source agent framework. I contributed as a team member; the core team owns maintenance and backend authorization."
     />
   );
 }

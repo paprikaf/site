@@ -80,7 +80,8 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: 0.65rem;
-  padding: 0.5rem 0.25rem 0.5rem 0.85rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+  border-radius: var(--shot-radius);
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--muted);
@@ -90,8 +91,14 @@
 }
 .work-index:has([data-dimmed='true'])
   .work-index__row:not([data-dimmed='true']),
-.work-index__row:is(:hover, :focus-visible, [aria-current='true']) {
+.work-index__row:is(:focus-visible, [aria-current='true']) {
   color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-index__row:hover {
+    color: var(--ink);
+    background-color: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
 }
 .work-index__row[aria-current='true'] .work-index__name {
   font-weight: 600;
@@ -368,23 +375,38 @@ html:has(.shot-viewer[open]) {
   min-width: 0;
   max-width: 100%;
   min-height: 2.75rem;
-  padding-inline: 0.6rem;
+  padding-inline: 0.65rem;
   border: 1px solid var(--line);
   border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);
   font-size: var(--text-body);
 }
+@media (hover: hover) and (pointer: fine) {
+  .work-page select:hover {
+    border-color: var(--ink);
+  }
+}
 .mcp-run {
   padding: 0.6rem 0.95rem;
   min-height: 2.75rem;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: var(--shot-radius);
   font-size: 0.875rem;
+  font-weight: 500;
 }
 .mcp-run[aria-disabled='true'] {
   cursor: progress;
+}
+.mcp-result {
+  transition: opacity var(--feedback);
+}
+.mcp-result[aria-busy='true'] {
+  opacity: 0.58;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mcp-result,
+  .mcp-controls [role='status'] > span {
+    animation: result-in 180ms var(--ease-out);
+  }
 }
 .mcp-claims section {
   border-top: 1px solid var(--hairline);
