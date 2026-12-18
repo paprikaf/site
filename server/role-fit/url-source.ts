@@ -4,6 +4,7 @@ import {
   htmlTagPattern,
   MIN_ROLE_TEXT_LENGTH,
   sanitizeRoleText,
+  stripHtmlCommentsAndBlocks,
 } from './validation.js';
 
 /**
@@ -199,8 +200,19 @@ async function guardedFetch(
       );
     }
 
+    let body: string;
+    try {
+      body = await readCapped(response);
+    } catch (error) {
+      if (error instanceof RoleSourceError) throw error;
+      throw new RoleSourceError(
+        'unreachable',
+        'That link did not finish responding. Paste the description instead.'
+      );
+    }
+
     return {
-      body: await readCapped(response),
+      body,
       finalUrl: url.toString(),
       contentType,
     };
@@ -228,13 +240,38 @@ const HTML_ENTITIES: Record<string, string> = {
   rdquo: '”',
 };
 
+const HTML_STRIP_BLOCK_TAGS = new Set([
+  'script',
+  'style',
+  'noscript',
+  'svg',
+  'head',
+  'nav',
+  'header',
+  'footer',
+  'form',
+  'iframe',
+]);
+
+function safeFromCodePoint(codePoint: number, fallback: string): string {
+  if (
+    !Number.isInteger(codePoint) ||
+    codePoint < 0 ||
+    codePoint > 0x10ffff ||
+    (codePoint >= 0xd800 && codePoint <= 0xdfff)
+  ) {
+    return fallback;
+  }
+  return String.fromCodePoint(codePoint);
+}
+
 function decodeEntities(value: string): string {
   return value
-    .replace(/&#(\d+);/g, (_, code: string) =>
-      String.fromCodePoint(Number(code))
+    .replace(/&#(\d+);/g, (match, code: string) =>
+      safeFromCodePoint(Number(code), match)
     )
-    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) =>
-      String.fromCodePoint(Number.parseInt(code, 16))
+    .replace(/&#x([0-9a-f]+);/gi, (match, code: string) =>
+      safeFromCodePoint(Number.parseInt(code, 16), match)
     )
     .replace(
       /&([a-z]+);/gi,
@@ -244,12 +281,7 @@ function decodeEntities(value: string): string {
 
 /** Strip markup to readable text, keeping list and paragraph breaks. */
 export function htmlToText(html: string): string {
-  let working = html
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(
-      /<(script|style|noscript|svg|head|nav|header|footer|form|iframe)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
-      ' '
-    );
+  let working = stripHtmlCommentsAndBlocks(html, HTML_STRIP_BLOCK_TAGS);
 
   // Keep the document's own structure as newlines before dropping tags.
   working = working
@@ -391,11 +423,11 @@ export async function fetchRoleFromUrl(
   const greenhouse = parseGreenhouseUrl(url);
   if (greenhouse) {
     const fromApi = await loadFromGreenhouse(greenhouse, deadline);
-    if (
-      fromApi &&
-      sanitizeRoleText(fromApi.text).length >= MIN_ROLE_TEXT_LENGTH
-    ) {
-      return { ...fromApi, text: sanitizeRoleText(fromApi.text) };
+    if (fromApi) {
+      const cleaned = sanitizeRoleText(fromApi.text);
+      if (cleaned.length >= MIN_ROLE_TEXT_LENGTH) {
+        return { ...fromApi, text: cleaned };
+      }
     }
   }
 

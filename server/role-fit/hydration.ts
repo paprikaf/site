@@ -57,7 +57,7 @@ function canonicalRoleExcerpt(roleText: string, value: string): string | null {
     .map(escapeRegularExpression)
     .join('\\s+');
   const match = new RegExp(pattern, 'iu').exec(roleText);
-  const canonical = match?.[0].trim() ?? '';
+  const canonical = match?.[0].replace(/\s+/g, ' ').trim() ?? '';
   return canonical ? canonical : null;
 }
 
@@ -115,8 +115,8 @@ function composeSummary(
     clauses.push(
       countClause(
         directCount,
-        'was mapped to Ahmed’s published claims and links as direct overlap',
-        'were mapped to Ahmed’s published claims and links as direct overlap'
+        'matches published work directly',
+        'match published work directly'
       )
     );
   }
@@ -124,8 +124,8 @@ function composeSummary(
     clauses.push(
       countClause(
         adjacentCount,
-        'was mapped to related work on this site',
-        'were mapped to related work on this site'
+        'connects to related work',
+        'connect to related work'
       )
     );
   }
@@ -133,15 +133,15 @@ function composeSummary(
     clauses.push(
       countClause(
         unknownCount,
-        'is not covered on this site',
-        'are not covered on this site'
+        'isn’t covered on this site',
+        'aren’t covered on this site'
       )
     );
   }
 
-  const scope = `Of the ${requirementCount} role requirements identified, ${joinClauses(clauses)}.`;
+  const scope = `Across ${requirementCount} role requirements: ${joinClauses(clauses)}.`;
   if (unknownCount > 0) {
-    return `${scope} A missing public record is a question to investigate, not proof that the experience is absent.`;
+    return `${scope} Anything missing here is an open question to ask Ahmed, not proof he hasn’t done it.`;
   }
   return `${scope} This comparison is limited to public information and is not a hiring recommendation.`;
 }
@@ -152,14 +152,14 @@ function composeMatchRationale(
 ): string {
   const titles = formatClaimTitles(claimTitles);
   if (relationship === 'direct') {
-    return `Direct overlap from ${titles} (details and caveats below).`;
+    return `Direct match in ${titles}.`;
   }
-  return `Related experience from ${titles}, though it does not directly confirm this exact requirement.`;
+  return `Related work in ${titles}, though it does not directly confirm this exact requirement.`;
 }
 
 function composeUnknownExplanation(requirement: RoleRequirement): string {
   const label = compact(requirement.label, 90);
-  return `No published record on this site covers “${label}.” That leaves a question to ask rather than a conclusion about Ahmed’s experience.`;
+  return `Not covered in Ahmed’s published work (“${label}”) — worth asking directly.`;
 }
 
 function compact(value: string, maxLength: number): string {

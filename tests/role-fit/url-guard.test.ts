@@ -1,4 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn(async (hostname: string) => {
+    if (hostname === 'example.com') {
+      return [{ address: '93.184.216.34', family: 4 }];
+    }
+    throw Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' });
+  }),
+}));
 
 import {
   assertPublicUrl,
@@ -51,16 +60,21 @@ describe('address classification', () => {
     expect(isBlockedAddress('2606:4700::1111', 6)).toBe(false);
   });
 
-  it('blocks documentation, dummy, and SRv6 IPv6 prefixes at their boundaries', () => {
+  it('blocks non-global, documentation, dummy, and SRv6 IPv6 prefixes at their boundaries', () => {
     for (const address of [
       '3fff::',
       '3fff:fff:ffff::1',
       '100:0:0:1::1',
+      '100:0:0:2::1',
       '5f00:ffff::1',
+      '5f01::1',
+      'fe00::1',
+      '2001:10::1',
+      '2001:20::1',
     ]) {
       expect(isBlockedAddress(address, 6), address).toBe(true);
     }
-    for (const address of ['3fff:1000::1', '100:0:0:2::1', '5f01::1']) {
+    for (const address of ['3fff:1000::1', '2606:4700::1111']) {
       expect(isBlockedAddress(address, 6), address).toBe(false);
     }
   });
@@ -153,6 +167,17 @@ describe('assertPublicUrl', () => {
     ]) {
       expect(await guardFailure(host), host).toBe('blocked-address');
     }
+  });
+
+  it('blocks non-443 ports on https links', async () => {
+    expect(await guardFailure('https://example.com:8443/careers/1')).toBe(
+      'blocked-host'
+    );
+    expect(await guardFailure('https://1.1.1.1:22/')).toBe('blocked-host');
+    const explicit443 = await assertPublicUrl(
+      'https://example.com:443/careers/1'
+    );
+    expect(explicit443.hostname).toBe('example.com');
   });
 
   it('allows a public https url', async () => {

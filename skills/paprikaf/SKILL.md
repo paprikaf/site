@@ -35,4 +35,4 @@ To connect the server instead:
   and a few interview questions that would test the fit. Do not give a hiring
   recommendation or a score.
 
-Contact: ahmed@galite.ai · Résumé: https://paprikaf.com/resume
+Contact: ahmed@galite.ai · Book a call: https://calendar.agent-native.com/book/ahmed-2/chat-with-ahmed · Résumé: https://paprikaf.com/resume

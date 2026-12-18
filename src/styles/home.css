@@ -2,8 +2,24 @@
   padding-top: clamp(2rem, 5vw, 3.25rem);
   padding-bottom: var(--section-space);
 }
-.about h1 {
+.about-heading {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
   margin-bottom: 1.1rem;
+}
+.about-portrait {
+  --mat-pad: 0.375rem;
+  --mat-radius: calc(var(--shot-radius) + var(--mat-pad));
+}
+.about-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--shot-radius);
+  outline: 1px solid var(--img-outline);
+  outline-offset: -1px;
 }
 .about > p,
 .expertise dd {
@@ -117,6 +133,12 @@
 }
 .expertise summary {
   width: fit-content;
+  min-height: 2.25rem;
+}
+@media (pointer: coarse) {
+  .expertise summary {
+    min-height: 2.75rem;
+  }
 }
 .expertise dl > div {
   margin-top: 0.65rem;
@@ -144,6 +166,13 @@
   }
 }
 @media (max-width: 40rem) {
+  .about-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .about-portrait {
+    max-width: 4.5rem;
+  }
   .featured-row {
     grid-template-columns: 9rem minmax(0, 1fr);
     gap: 0.6rem 1rem;

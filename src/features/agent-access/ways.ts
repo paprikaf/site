@@ -32,7 +32,7 @@ export const AGENT_WAYS: AgentWay[] = [
     // Works in any assistant that can open a page, with nothing to install.
     id: 'prompt',
     label: 'Prompt',
-    text: 'Summarize paprikaf.com/llms.txt',
+    text: 'Read paprikaf.com/llms.txt and summarize what Ahmed Felfel built, what he owned, and link the public sources.',
   },
   {
     // Claude Code's default scope is the current project only; -s user makes

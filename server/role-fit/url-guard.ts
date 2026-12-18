@@ -183,28 +183,32 @@ function isBlockedIpv6(address: string): boolean {
     return true;
   }
 
-  // Discard-only (100::/64) and dummy IPv6 prefix (100:0:0:1::/64).
-  if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] <= 1) return true;
-  if (h[0] === 0x3fff && (h[1] & 0xf000) === 0) return true; // Documentation /20
-  if (h[0] === 0x5f00) return true; // SRv6 SIDs /16
-
-  // Teredo (2001:0000::/32), benchmarking (2001:2::/48), documentation (2001:db8::/32)
-  if (
-    h[0] === 0x2001 &&
-    (h[1] === 0x0000 || (h[1] === 0x0002 && h[2] === 0x0000) || h[1] === 0x0db8)
-  ) {
+  // Fail closed: outside IPv4-mapped and NAT64 well-known prefixes above, only
+  // IANA Global Unicast space (2000::/3) is reachable on the public internet.
+  if ((h[0] & 0xe000) !== 0x2000) {
     return true;
   }
 
-  // 6to4 (2002::/16) embeds an arbitrary IPv4 address.
+  // Non-globally-routable allocations inside 2000::/3:
+  // - Teredo (2001:0000::/32)
+  // - Benchmarking (2001:2::/48)
+  // - ORCHID / ORCHIDv2 (2001:10::/28, 2001:20::/28)
+  // - Documentation (2001:db8::/32, 3fff::/20)
+  // - 6to4 (2002::/16, embeds an arbitrary IPv4 address)
+  if (
+    h[0] === 0x2001 &&
+    (h[1] === 0x0000 ||
+      (h[1] === 0x0002 && h[2] === 0x0000) ||
+      (h[1] & 0xfff0) === 0x0010 ||
+      (h[1] & 0xfff0) === 0x0020 ||
+      h[1] === 0x0db8)
+  ) {
+    return true;
+  }
   if (h[0] === 0x2002) return true;
+  if (h[0] === 0x3fff && (h[1] & 0xf000) === 0) return true;
 
-  return (
-    (h[0] & 0xfe00) === 0xfc00 || // unique local fc00::/7
-    (h[0] & 0xffc0) === 0xfe80 || // link-local fe80::/10
-    (h[0] & 0xffc0) === 0xfec0 || // deprecated site-local fec0::/10
-    (h[0] & 0xff00) === 0xff00 // multicast ff00::/8
-  );
+  return false;
 }
 
 export function isBlockedAddress(address: string, family: number): boolean {
@@ -238,6 +242,10 @@ export async function assertPublicUrl(rawUrl: string): Promise<URL> {
       'invalid-url',
       'Remove the credentials from the link before loading it.'
     );
+  }
+
+  if (url.port && url.port !== '443') {
+    throw new UrlGuardError('blocked-host', BLOCKED_HOST_MESSAGE);
   }
 
   const hostname = url.hostname.replace(/^\[|\]$/g, '');

@@ -196,6 +196,10 @@ function AgentConsole({ active }: { active: boolean }) {
 
   return (
     <div className="agent-access">
+      <p className="agent-access__intro">
+        Give Claude, ChatGPT, or your coding agent direct read-only access to
+        the same published evidence.
+      </p>
       <div className="agent-access__header">
         <div
           ref={tabListRef}

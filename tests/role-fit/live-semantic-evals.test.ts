@@ -36,7 +36,7 @@ Northstar is hiring a hands-on product engineer to turn repeated customer workfl
     roleText: `Platform Product Engineer at Harbor Cloud
 
 Harbor Cloud is looking for an engineer to build TypeScript and Node APIs and maintain infrastructure modules in Terraform. At least five years of production Go experience is required. You must have operated Kubernetes fleets larger than 500 nodes, including upgrades, networking, and workload debugging. Expert knowledge of AWS EKS, VPC networking, and IAM is required. Candidates must hold an active AWS Solutions Architect Professional certification. You will also partner with product teams to turn platform needs into self-service developer workflows.`,
-    mustAppearClaimIds: ['resume-engineering-toolkit'],
+    mustAppearClaimIds: ['builder-mcp-initial-production'],
     mustNotAppearClaimIds: ['languages', 'location-montreal'],
     minimumUnknowns: 2,
   },

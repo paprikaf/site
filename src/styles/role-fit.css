@@ -64,7 +64,7 @@
 .role-fit__toolbar {
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-block: 0.3rem 0;
+  padding-block: 0.45rem 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -92,9 +92,8 @@
 .role-fit__sample,
 .role-fit__retry,
 .wait-plate__cancel {
-  min-height: 2rem;
   padding: 0.3rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);
@@ -111,9 +110,6 @@
 .role-fit__sample:disabled {
   opacity: 0.65;
   cursor: progress;
-}
-.role-fit__toolbar {
-  padding-block: 0.45rem 0;
 }
 .role-fit__sample {
   margin-bottom: 0.35rem;
@@ -184,7 +180,7 @@
   width: 100%;
   margin-top: 0.6rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);

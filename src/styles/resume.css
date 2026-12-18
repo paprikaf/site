@@ -81,6 +81,12 @@
 }
 .resume-disclosure summary {
   width: fit-content;
+  min-height: 2.25rem;
+}
+@media (pointer: coarse) {
+  .resume-disclosure summary {
+    min-height: 2.75rem;
+  }
 }
 .resume-disclosure dl > div,
 .resume-disclosure li {

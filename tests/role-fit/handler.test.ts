@@ -8,6 +8,10 @@ vi.mock('../../server/role-fit/generation', () => ({
 
 import type { FitApiError, FitBrief } from '../../src/features/role-fit/types';
 import {
+  consumeFitUiMessageStream,
+  type FitStreamEvent,
+} from '../../src/features/role-fit/fit-stream';
+import {
   handleFitRequest,
   type FitFailureDiagnostic,
 } from '../../server/role-fit/handler';
@@ -212,6 +216,20 @@ describe('role-fit HTTP handler', () => {
         throw timeout;
       },
     });
+
+    const events: FitStreamEvent[] = [];
+    await consumeFitUiMessageStream(response.clone(), (event) => {
+      events.push(event);
+    });
+    expect(events).toEqual([
+      {
+        type: 'error',
+        error: {
+          code: 'provider-timeout',
+          message: FIT_STOPPED_COPY,
+        },
+      },
+    ]);
 
     const body = await readSseText(response);
     expect(response.status).toBe(200);

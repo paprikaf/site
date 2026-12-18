@@ -130,6 +130,13 @@ function BuilderOperations() {
                     Documented prompt · “{example}”
                   </p>
                 )}
+                <p className="artifact-note">
+                  Ownership boundary: I built and launched v1 (Streamable HTTP,
+                  OAuth 2.0 + dynamic client registration, Space schema
+                  discovery, and CMS authoring). Builder’s core team now owns
+                  the server and added asset search, custom components, A/B
+                  variations, targeting, and Symbols.
+                </p>
               </div>
             </div>
           ),

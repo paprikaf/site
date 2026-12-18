@@ -83,6 +83,15 @@ export async function handleRoleSourceRequest(
     );
   }
 
+  const contentType = request.headers.get('content-type')?.toLowerCase() ?? '';
+  if (!contentType.startsWith('application/json')) {
+    return errorResponse(
+      415,
+      'invalid-url',
+      'Use an application/json request body.'
+    );
+  }
+
   const body = await readBoundedBody(request, MAX_BODY_BYTES);
   if (body === null) {
     return errorResponse(413, 'too-large', 'That request is too large.');

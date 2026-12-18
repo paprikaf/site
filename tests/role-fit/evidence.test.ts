@@ -64,9 +64,9 @@ describe('approved public evidence', () => {
 
   it('uses the same Builder.io roles and dates across the site and agent sources', () => {
     const roles = [
-      'GTM Engineer (Oct 2025–Now)',
-      'Partnerships Engineer (Dec 2024–Oct 2025)',
-      'Customer Engineer (Apr 2023–Dec 2024)',
+      'GTM Engineer — Applied AI & Internal Systems (Oct 2025–Now)',
+      'Partnerships Engineer — MCP & Ecosystem Engineering (Dec 2024–Oct 2025)',
+      'Customer Engineer — Product Enablement & Builder Academy (Apr 2023–Dec 2024)',
     ];
     const builder = experience.find((entry) => entry.company === 'Builder.io');
     expect(

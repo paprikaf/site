@@ -132,12 +132,10 @@ export function ProjectNavigation({ search }: { search: WorkSearch }) {
       )
         return;
       if (
-        [event.target, document.activeElement].some(
+        ![event.target, document.activeElement].some(
           (target) =>
             target instanceof Element &&
-            target.closest(
-              'input, textarea, select, iframe, dialog, pre, code, [contenteditable], [role="textbox"], [role="tablist"], [role="slider"], [role="combobox"], [role="listbox"]'
-            )
+            target.closest('.work-index, .work-step')
         )
       )
         return;

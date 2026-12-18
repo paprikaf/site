@@ -46,92 +46,103 @@ export async function consumeFitUiMessageStream(
     signal.addEventListener('abort', abort, { once: true });
   }
 
+  const emitFrame = (frame: string) => {
+    for (const line of frame.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data:')) {
+        continue;
+      }
+
+      const payload = trimmed.slice(5).trim();
+      if (!payload || payload === '[DONE]') {
+        continue;
+      }
+
+      let chunk: unknown;
+      try {
+        chunk = JSON.parse(payload) as unknown;
+      } catch {
+        continue;
+      }
+
+      if (!isRecord(chunk) || typeof chunk.type !== 'string') {
+        continue;
+      }
+
+      if (chunk.type === 'data-stage' && isRecord(chunk.data)) {
+        const stage = chunk.data.stage;
+        if (isFitStageId(stage)) {
+          const label =
+            typeof chunk.data.label === 'string'
+              ? chunk.data.label
+              : FIT_STAGE_COPY[stage];
+          onEvent({ type: 'stage', stage, label });
+        }
+        continue;
+      }
+
+      if (chunk.type === 'data-brief' && isRecord(chunk.data)) {
+        onEvent({ type: 'brief', brief: chunk.data as FitBrief });
+        continue;
+      }
+
+      if (chunk.type === 'data-error' && isRecord(chunk.data)) {
+        const code =
+          typeof chunk.data.code === 'string'
+            ? chunk.data.code
+            : 'generation-failed';
+        const message =
+          typeof chunk.data.message === 'string'
+            ? chunk.data.message
+            : FIT_STOPPED_COPY;
+        onEvent({
+          type: 'error',
+          error: {
+            code: code as FitApiError['error']['code'],
+            message,
+          },
+        });
+        continue;
+      }
+
+      if (chunk.type === 'error') {
+        const message =
+          typeof chunk.errorText === 'string'
+            ? chunk.errorText
+            : FIT_STOPPED_COPY;
+        onEvent({
+          type: 'error',
+          error: { code: 'generation-failed', message },
+        });
+      }
+    }
+  };
+
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          for (const frame of buffer.split(/\r?\n\r?\n/)) {
+            emitFrame(frame);
+          }
+        }
         break;
       }
 
       buffer += decoder.decode(value, { stream: true });
-      const frames = buffer.split('\n\n');
+      const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() ?? '';
 
       for (const frame of frames) {
-        for (const line of frame.split('\n')) {
-          const trimmed = line.trim();
-          if (!trimmed.startsWith('data:')) {
-            continue;
-          }
-
-          const payload = trimmed.slice(5).trim();
-          if (!payload || payload === '[DONE]') {
-            continue;
-          }
-
-          let chunk: unknown;
-          try {
-            chunk = JSON.parse(payload) as unknown;
-          } catch {
-            continue;
-          }
-
-          if (!isRecord(chunk) || typeof chunk.type !== 'string') {
-            continue;
-          }
-
-          if (chunk.type === 'data-stage' && isRecord(chunk.data)) {
-            const stage = chunk.data.stage;
-            if (isFitStageId(stage)) {
-              const label =
-                typeof chunk.data.label === 'string'
-                  ? chunk.data.label
-                  : FIT_STAGE_COPY[stage];
-              onEvent({ type: 'stage', stage, label });
-            }
-            continue;
-          }
-
-          if (chunk.type === 'data-brief' && isRecord(chunk.data)) {
-            onEvent({ type: 'brief', brief: chunk.data as FitBrief });
-            continue;
-          }
-
-          if (chunk.type === 'data-error' && isRecord(chunk.data)) {
-            const code =
-              typeof chunk.data.code === 'string'
-                ? chunk.data.code
-                : 'generation-failed';
-            const message =
-              typeof chunk.data.message === 'string'
-                ? chunk.data.message
-                : FIT_STOPPED_COPY;
-            onEvent({
-              type: 'error',
-              error: {
-                code: code as FitApiError['error']['code'],
-                message,
-              },
-            });
-            continue;
-          }
-
-          if (chunk.type === 'error') {
-            const message =
-              typeof chunk.errorText === 'string'
-                ? chunk.errorText
-                : FIT_STOPPED_COPY;
-            onEvent({
-              type: 'error',
-              error: { code: 'generation-failed', message },
-            });
-          }
-        }
+        emitFrame(frame);
       }
     }
   } finally {
     if (signal) {
       signal.removeEventListener('abort', abort);
     }
+    reader.releaseLock();
   }
 }

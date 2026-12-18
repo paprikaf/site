@@ -70,16 +70,47 @@ export type ProjectSummary = {
   links: Array<{ label: string; url: string }>;
 };
 
+const PRESERVED_SYMBOL_TOKENS = new Set(['c++', 'c#', 'f#', '.net']);
+
+function normalizeToken(raw: string): string {
+  if (PRESERVED_SYMBOL_TOKENS.has(raw)) {
+    return raw;
+  }
+  return raw.replace(/^[.+#]+|[.+#]+$/g, '');
+}
+
 function tokenize(query: string): string[] {
   return [
     ...new Set(
       query
         .toLowerCase()
         .split(/[^a-z0-9+#.]+/)
-        .map((token) => token.replace(/^[.+#]+|[.+#]+$/g, ''))
-        .filter((token) => token.length >= 2 && !STOP_WORDS.has(token))
+        .map(normalizeToken)
+        .filter(
+          (token) =>
+            (token.length >= 2 || PRESERVED_SYMBOL_TOKENS.has(token)) &&
+            !STOP_WORDS.has(token)
+        )
     ),
   ];
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsToken(field: string, token: string): boolean {
+  if (PRESERVED_SYMBOL_TOKENS.has(token)) {
+    const pattern = new RegExp(
+      `(^|[^a-z0-9+#.])${escapeRegExp(token)}($|[^a-z0-9+#.])`
+    );
+    return pattern.test(field);
+  }
+
+  if (token.length <= 3) {
+    return new RegExp(`\\b${escapeRegExp(token)}\\b`).test(field);
+  }
+  return new RegExp(`\\b${escapeRegExp(token)}`).test(field);
 }
 
 function haystack(claim: ApprovedClaim): string {
@@ -105,9 +136,7 @@ export function searchProfile(query: string, limit = 6): ProfileSearchHit[] {
   const safeLimit = Math.min(Math.max(limit, 1), 20);
 
   if (tokens.length === 0) {
-    return approvedEvidence.claims
-      .slice(0, safeLimit)
-      .map((claim) => ({ claim, score: 0 }));
+    return [];
   }
 
   const hits = approvedEvidence.claims
@@ -121,9 +150,9 @@ export function searchProfile(query: string, limit = 6): ProfileSearchHit[] {
 
       let score = 0;
       for (const token of tokens) {
-        if (capabilities.includes(token)) score += 3;
-        if (title.includes(token)) score += 2;
-        if (text.includes(token)) score += 1;
+        if (containsToken(capabilities, token)) score += 3;
+        if (containsToken(title, token)) score += 2;
+        if (containsToken(text, token)) score += 1;
       }
 
       return { claim, score };
@@ -144,28 +173,42 @@ export function listClaimIds(): string[] {
   return approvedEvidence.claims.map((claim) => claim.id);
 }
 
+const PROJECT_DISPLAY_TITLES: Record<string, string> = {
+  portfolio: 'paprikaf.com',
+};
+
 /** One row per project, folding together the claims that describe it. */
 export function listProjects(): ProjectSummary[] {
-  const byProject = new Map<string, ProjectSummary>();
+  const byProject = new Map<
+    string,
+    ProjectSummary & {
+      rankedLinks: Array<{ label: string; url: string; independent: boolean }>;
+    }
+  >();
 
   for (const claim of approvedEvidence.claims) {
     const projectId = claim.projectId ?? claim.id;
     const existing = byProject.get(projectId);
 
-    const links = claim.sources
+    const rankedLinks = claim.sources
       .filter((source) => source.url !== undefined)
-      .map((source) => ({ label: source.label, url: source.url as string }));
+      .map((source) => ({
+        label: source.label,
+        url: source.url as string,
+        independent: source.provenance !== 'ahmed-published-claim',
+      }));
 
     if (!existing) {
       byProject.set(projectId, {
         projectId,
-        title: claim.title,
+        title: PROJECT_DISPLAY_TITLES[projectId] ?? claim.title,
         organization: claim.organization,
         ownership: claim.ownership,
         status: claim.status,
         capabilities: [...claim.capabilities],
         claimIds: [claim.id],
-        links,
+        links: [],
+        rankedLinks,
       });
       continue;
     }
@@ -176,14 +219,25 @@ export function listProjects(): ProjectSummary[] {
         existing.capabilities.push(capability);
       }
     }
-    for (const link of links) {
-      if (!existing.links.some((current) => current.url === link.url)) {
-        existing.links.push(link);
+    for (const link of rankedLinks) {
+      const seen = existing.rankedLinks.find(
+        (current) => current.url === link.url
+      );
+      if (!seen) {
+        existing.rankedLinks.push(link);
+      } else if (link.independent && !seen.independent) {
+        seen.independent = true;
       }
     }
   }
 
-  return [...byProject.values()];
+  return [...byProject.values()].map(({ rankedLinks, ...project }) => ({
+    ...project,
+    links: rankedLinks
+      .slice()
+      .sort((a, b) => Number(b.independent) - Number(a.independent))
+      .map(({ label, url }) => ({ label, url })),
+  }));
 }
 
 export function listCapabilities(): Array<{

@@ -1,6 +1,6 @@
 # Ahmed Felfel — published portfolio record
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-18
 
 This file contains the claims used by the public portfolio. It deliberately
 excludes private meeting notes, internal metrics, customer information, and
@@ -8,15 +8,15 @@ unpublished implementation details.
 
 ## Positioning
 
-Ahmed is a product engineer in Montréal and a GTM Engineer at Builder.io.
+Ahmed is a Senior Product Engineer in Montréal building AI systems and 0→1 products, currently at Builder.io.
 
 ## Role progression
 
-Ahmed built software in three roles at Builder.io.
+Ahmed owned 0→1 external and internal software across three roles at Builder.io.
 
-- Customer Engineer (Apr 2023–Dec 2024)
-- Partnerships Engineer (Dec 2024–Oct 2025)
-- GTM Engineer (Oct 2025–Now)
+- GTM Engineer — Applied AI & Internal Systems (Oct 2025–Now)
+- Partnerships Engineer — MCP & Ecosystem Engineering (Dec 2024–Oct 2025)
+- Customer Engineer — Product Enablement & Builder Academy (Apr 2023–Dec 2024)
 
 Earlier roles
 
@@ -213,7 +213,7 @@ Public site: https://galite.ai/
 - **Operations & delivery** — Automate builds, contract tests, encrypted backups,
   and recovery procedures so releases stay reversible and failures diagnosable.
 
-Public sources: https://paprikaf.com/#expertise and https://paprikaf.com/resume
+Public source: https://paprikaf.com/resume
 
 ## Background
 
@@ -224,3 +224,11 @@ Public sources: https://paprikaf.com/#expertise and https://paprikaf.com/resume
 Ahmed provided these details.
 
 Public source: https://paprikaf.com/resume
+
+## Contact
+
+- Email: ahmed@galite.ai
+- Book a call: https://calendar.agent-native.com/book/ahmed-2/chat-with-ahmed
+- Résumé: https://paprikaf.com/resume
+- GitHub: https://github.com/paprikaf
+- LinkedIn: https://www.linkedin.com/in/ahmed-felfel-080895/

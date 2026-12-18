@@ -223,20 +223,37 @@ async function extractPdfText(
   }
 }
 
-async function extractDocxText(file: File): Promise<string> {
-  const { strFromU8, unzipSync } = await import('fflate');
+async function extractDocxText(
+  file: File,
+  signal?: AbortSignal
+): Promise<string> {
+  const { strFromU8, unzip } = await import('fflate');
+  throwIfAborted(signal);
   const bytes = new Uint8Array(await file.arrayBuffer());
+  throwIfAborted(signal);
   let documentTooLarge = false;
-  const archive = unzipSync(bytes, {
-    filter: (entry) => {
-      if (entry.name !== 'word/document.xml') return false;
-      if (entry.originalSize > MAX_DOCUMENT_XML_BYTES) {
-        documentTooLarge = true;
-        return false;
-      }
-      return true;
-    },
-  });
+  const archive = await new Promise<Record<string, Uint8Array>>(
+    (resolve, reject) => {
+      unzip(
+        bytes,
+        {
+          filter: (entry) => {
+            if (entry.name !== 'word/document.xml') return false;
+            if (entry.originalSize > MAX_DOCUMENT_XML_BYTES) {
+              documentTooLarge = true;
+              return false;
+            }
+            return true;
+          },
+        },
+        (error, files) => {
+          if (error) reject(error);
+          else resolve(files);
+        }
+      );
+    }
+  );
+  throwIfAborted(signal);
 
   if (documentTooLarge) {
     throw new RoleFileError(
@@ -326,13 +343,16 @@ export async function extractRoleFile(
       kind === 'pdf'
         ? await extractPdfText(file, signal)
         : kind === 'docx'
-          ? await extractDocxText(file)
+          ? await extractDocxText(file, signal)
           : await file.text();
 
     throwIfAborted(signal);
     return ensureReadableText(text, file.name);
   } catch (error) {
     if (error instanceof RoleFileError) throw error;
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
 
     throw new RoleFileError(
       'unreadable-file',

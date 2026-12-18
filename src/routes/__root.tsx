@@ -1,5 +1,6 @@
 import {
   createRootRoute,
+  HeadContent,
   Link,
   Outlet,
   useLocation,
@@ -13,6 +14,7 @@ function RootComponent() {
   });
   return (
     <div className="site-frame" data-gallery={gallery}>
+      <HeadContent />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>

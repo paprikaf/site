@@ -16,14 +16,15 @@ export function Nav() {
         >
           Work
         </Link>
-        <a
-          href={pathname === '/' ? '#role-fit' : '/#role-fit'}
+        <Link
+          to="/"
+          hash="role-fit"
           aria-current={
             pathname === '/' && hash === 'role-fit' ? 'location' : undefined
           }
         >
           Role fit
-        </a>
+        </Link>
         <Link to="/resume" activeProps={{ 'aria-current': 'page' }}>
           Résumé
         </Link>

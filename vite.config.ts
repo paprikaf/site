@@ -47,7 +47,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       onwarn(warning, warn) {
-        if (warning.code === 'EVAL') return;
+        if (warning.code === 'EVAL' && warning.id?.includes('pdfjs-dist')) {
+          return;
+        }
         warn(warning);
       },
     },

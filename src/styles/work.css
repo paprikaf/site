@@ -376,7 +376,7 @@ html:has(.shot-viewer[open]) {
   max-width: 100%;
   min-height: 2.75rem;
   padding-inline: 0.65rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: var(--shot-radius);
   background: var(--paper);
   color: var(--ink);
