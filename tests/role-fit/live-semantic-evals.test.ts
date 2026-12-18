@@ -63,7 +63,7 @@ liveDescribe('role-fit live semantic evaluations', () => {
   beforeAll(() => {
     if (!hasFitModelCredentials()) {
       throw new Error(
-        'RUN_ROLE_FIT_EVALS=1 requires OPENAI_API_KEY or AI_GATEWAY_API_KEY to run live evaluations.'
+        'RUN_ROLE_FIT_EVALS=1 requires OpenAI or Vercel AI Gateway credentials to run live evaluations.'
       );
     }
   });

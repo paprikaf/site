@@ -17,6 +17,7 @@
     "@ai-sdk/openai": "^4.0.138",
     "@radix-ui/react-slot": "^1.2.3",
     "@tanstack/react-router": "^1.133.28",
+    "@vercel/oidc": "6.0.3",
     "@vgpu/wgsl": "0.5.0",
     "ai": "^7.1.10",
     "class-variance-authority": "^0.7.1",

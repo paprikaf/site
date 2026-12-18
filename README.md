@@ -27,7 +27,8 @@ Full client setup (Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI): [docs/M
 ### 2. Evidence-Backed Role Comparison (`server/role-fit/`)
 
 - Accepts pasted text, uploaded documents (parsed client-side), or public job-board URLs (with a native Greenhouse Boards API adapter).
-- **Deterministic server hydration (`hydration.ts`):** The LLM returns only requirement IDs, verbatim excerpts, and approved claim IDs. Server code verifies every excerpt and ID fail-closed and composes the visible brief and links.
+- **Deterministic server hydration (`hydration.ts`):** The model pairs each verbatim excerpt with a priority, relationship and approved claim IDs. Server code verifies every excerpt and ID fail-closed and composes the visible brief and links.
+- **Browser comparison** opens a prepared sample without spending quota. If a live comparison is unavailable, it matches posting terms to published capabilities and labels the results as related work or open questions.
 - **SSRF risk mitigation (`url-guard.ts`, `url-source.ts`):** Enforces HTTPS-only, rejects embedded credentials and internal hostnames, classifies IPv4 and canonical/hex IPv6 literals (including IPv4-mapped, NAT64, 6to4, Teredo, CGNAT, loopback, and metadata ranges), re-validates every redirect hop manually, cancels unused response bodies, and enforces an overall fetch deadline and 2 MB cap. _(Note: DNS resolution precedes `fetch`, so connection-time IP pinning remains a documented limitation.)_
 
 Full system design: [ROLE_FIT_SYSTEM.md](ROLE_FIT_SYSTEM.md).

@@ -134,6 +134,7 @@
   cursor: progress;
 }
 .agent-access__feedback,
+.agent-access .copy-feedback,
 .agent-access__response {
   grid-column: 1/-1;
   margin-top: 0.35rem;
