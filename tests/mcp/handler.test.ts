@@ -524,7 +524,8 @@ describe('compare_role', () => {
   });
 
   it('explains itself when the model is not configured', async () => {
-    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    vi.stubEnv('AI_GATEWAY_API_KEY', '');
 
     const result = await callTool('compare_role', {
       roleText:
@@ -536,7 +537,8 @@ describe('compare_role', () => {
   });
 
   it('rate limits repeated calls from one client', async () => {
-    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    vi.stubEnv('AI_GATEWAY_API_KEY', '');
 
     const roleText =
       'Build and own customer-facing product surfaces end to end. '.repeat(8);

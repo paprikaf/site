@@ -49,7 +49,7 @@ Vercel WAF rate limit + validate + normalize + same-origin check
 Load all checked-in public claims
   |
   v
-One schema-constrained Anthropic generation
+One schema-constrained OpenAI generation
   |  returns role requirements + relationship/claim/reason IDs
   v
 Validate exact excerpts + IDs + complete requirement coverage
@@ -212,8 +212,9 @@ comparison budget.
 ## Generation boundary
 
 The server sends the role description and every current public claim to the
-Anthropic model configured by `FIT_MODEL` (default `claude-sonnet-4-6`). The
-credential is server-only in `ANTHROPIC_API_KEY`.
+OpenAI model configured by `FIT_MODEL` (default `gpt-5.4-mini`). The
+credential is server-only in `OPENAI_API_KEY` (or `AI_GATEWAY_API_KEY` via
+Vercel AI Gateway).
 
 The model may return only:
 
@@ -238,7 +239,7 @@ Function.
 
 ## Privacy and abuse controls
 
-- The page says plainly that the job description is sent to Anthropic.
+- The page says plainly that the job description is sent to OpenAI.
 - The site does not save the description or comparison.
 - Responses use `Cache-Control: no-store`.
 - Application code does not log request bodies or generated reports. Failure
@@ -313,6 +314,6 @@ worth the cost and the abuse surface.
 - [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 - [Vercel Functions](https://vercel.com/docs/functions)
 - [AI SDK structured output](https://ai-sdk.dev/docs/reference/ai-sdk-core/output)
-- [Anthropic provider for AI SDK](https://ai-sdk.dev/providers/ai-sdk-providers/anthropic)
+- [OpenAI provider for AI SDK](https://ai-sdk.dev/providers/ai-sdk-providers/openai)
 - [Exa Contents API](https://exa.ai/docs/reference/contents-api-guide)
 - [Deploying MCP servers to Vercel](https://vercel.com/docs/mcp/deploy-mcp-servers-to-vercel)

@@ -259,17 +259,17 @@ export const projects: Project[] = [
     shortTitle: 'Agent Native',
     year: '2026',
     ownership: 'Contributor',
-    organization: 'Open source',
+    organization: 'Builder.io',
     summary:
-      'Open-source contributions to Builder’s Agent Native framework covering approval UI, meeting capture and history, OAuth terminal detection, org role controls, and docs.',
+      'Contributed to Builder.io’s open-source Agent Native framework across approval UI, meeting capture and history, terminal OAuth link detection, org role UI, and docs.',
     story: [
-      'I contributed to Builder’s open-source Agent Native framework across the product and developer experience.',
-      'While building Nomad, I worked on approval flows, meeting tools, and sign-in links. I also contributed organization role UI and template documentation. My role on the framework is contributor. The core team owns maintenance and authorization.',
+      'I contributed to Builder.io’s open-source Agent Native framework across the product and developer experience.',
+      'While building Nomad, I worked on approval flows, meeting tools, and CLI sign-in links, and contributed organization role UI and template documentation. The core team owns ongoing maintenance and backend authorization.',
     ],
     highlights: [
-      'PRs #59 and #2647 cover terminal OAuth link detection and human approval screens.',
-      'PRs #2823 and #2887 cover meeting capture and browsable meeting history.',
-      'PR #4409 covers role controls and member search in the UI. PR #4506 documents installing Nomad as a community template.',
+      'Added terminal OAuth URL detection so CLI sign-in links open cleanly, and refined human-in-the-loop approval UI.',
+      'Built meeting capture controls and a browsable history view for captured sessions.',
+      'Contributed organization role UI and member search (frontend only) along with community template documentation for Nomad.',
     ],
     stack: [
       tech(
@@ -287,7 +287,11 @@ export const projects: Project[] = [
     ],
     links: [
       {
-        label: 'Merged PRs',
+        label: 'GitHub',
+        href: 'https://github.com/BuilderIO/agent-native',
+      },
+      {
+        label: 'Contributions',
         href: 'https://github.com/BuilderIO/agent-native/pulls?q=is%3Apr+is%3Amerged+author%3Apaprikaf',
       },
     ],
@@ -457,7 +461,12 @@ export const projects: Project[] = [
         'Hosts the containerized storefront, PostgreSQL database, and encrypted backup jobs.'
       ),
     ],
-    links: [],
+    links: [
+      {
+        label: 'numedia.tn',
+        href: 'https://www.numedia.tn/',
+      },
+    ],
   },
   {
     id: 'mcp',

@@ -58,7 +58,9 @@ export function ProjectStage({ project }: { project: Project }) {
           search={selectProject('all', related.id)}
         >
           {project.id === 'crate' ? 'Built on' : 'Powers'}{' '}
-          <span aria-hidden="true">→</span>{' '}
+          <span className="link-arrow" aria-hidden="true">
+            →
+          </span>{' '}
           <span className="text-link">{related.title}</span>
         </Link>
       )}

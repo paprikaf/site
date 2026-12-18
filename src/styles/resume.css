@@ -50,8 +50,16 @@
 .resume-project h3 a {
   text-decoration-color: transparent;
 }
-.resume-project h3 a:is(:hover, :focus-visible) {
+.resume-project h3 a:focus-visible {
   text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .resume-project h3 a:hover {
+    text-decoration-color: currentColor;
+  }
+  .resume-actions > :hover {
+    color: var(--ink);
+  }
 }
 .resume-project h3 svg {
   display: inline;

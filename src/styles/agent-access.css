@@ -9,7 +9,7 @@
   align-items: center;
   min-height: 2.25rem;
 }
-.agent-disclosure > button:is(:hover, :focus-visible, [aria-expanded='true']) {
+.agent-disclosure > button:is(:focus-visible, [aria-expanded='true']) {
   color: var(--ink);
 }
 #agent-console {
@@ -29,12 +29,12 @@
   #agent-console {
     transition:
       grid-template-rows 200ms var(--ease-out),
-      opacity 180ms ease-out;
+      opacity var(--feedback);
   }
   .agent-access__indicator {
     transition:
-      transform 220ms cubic-bezier(0.2, 0, 0, 1),
-      width 220ms cubic-bezier(0.2, 0, 0, 1);
+      transform var(--feedback),
+      width var(--feedback);
   }
 }
 .agent-access {
@@ -155,8 +155,26 @@
   text-decoration-color: var(--line);
   text-underline-offset: 0.2em;
 }
-.agent-access :is(button, summary, a):hover {
-  color: var(--ink);
+.agent-access__action {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.23em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .agent-disclosure > button:hover,
+  .agent-access :is(button, a):hover {
+    color: var(--ink);
+  }
+  .agent-access
+    :is(.agent-access__action:not([aria-disabled='true']), a):hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-access__response,
+  .agent-access__feedback {
+    animation: result-in 180ms var(--ease-out);
+  }
 }
 @media (max-width: 44rem) {
   .agent-access {

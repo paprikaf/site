@@ -26,7 +26,10 @@ function SelectedWork() {
       <header className="work-header">
         <h2 id="work-title">Selected work</h2>
         <Link to="/work" className="text-link">
-          View all {projects.length} projects →
+          View all {projects.length} projects{' '}
+          <span className="link-arrow" aria-hidden="true">
+            →
+          </span>
         </Link>
       </header>
       {featured.map(
@@ -66,7 +69,7 @@ function SelectedWork() {
               <p className="featured-summary">{summary}</p>
             </div>
             <span className="featured-cue" aria-hidden="true">
-              Inspect →
+              Inspect <span className="link-arrow">→</span>
             </span>
           </Link>
         )

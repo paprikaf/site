@@ -94,7 +94,6 @@ export function useMcpRequest(projectId?: string) {
     const controller = new AbortController();
     pending.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 8000);
-    setResult(null);
     setBusy(true);
     try {
       const next = await requestMcp(controller.signal, projectId);

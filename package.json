@@ -14,11 +14,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.44",
+    "@ai-sdk/openai": "^4.0.138",
     "@radix-ui/react-slot": "^1.2.3",
     "@tanstack/react-router": "^1.133.28",
     "@vgpu/wgsl": "0.5.0",
-    "ai": "^7.0.83",
+    "ai": "^7.1.10",
     "class-variance-authority": "^0.7.1",
     "fflate": "^0.8.3",
     "lucide-react": "^0.548.0",

@@ -19,7 +19,6 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
   );
-  const [changed, setChanged] = useState(false);
   const explicit = useRef<Theme | null>(null);
 
   useEffect(() => {
@@ -47,7 +46,6 @@ export function ThemeToggle() {
 
   const toggle = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
-    setChanged(true);
     explicit.current = next;
     applyTheme(next);
     setTheme(next);
@@ -61,7 +59,6 @@ export function ThemeToggle() {
   return (
     <button
       className="theme-toggle"
-      data-changed={changed}
       type="button"
       onClick={toggle}
       aria-label="Dark theme"

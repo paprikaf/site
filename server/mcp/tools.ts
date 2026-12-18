@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { toFitEvidence, type ApprovedClaim } from '../role-fit/evidence.js';
-import { generateFitBrief } from '../role-fit/generation.js';
+import {
+  generateFitBrief,
+  hasFitModelCredentials,
+} from '../role-fit/generation.js';
 import {
   MAX_ROLE_TEXT_LENGTH,
   MIN_ROLE_TEXT_LENGTH,
@@ -110,7 +113,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       'requirements Ahmed’s published work lines up with, which ones this ' +
       'evidence cannot answer, and three interview questions that would test ' +
       'the fit. Does not return a hiring recommendation or a numeric score. ' +
-      'Sends the submitted role text to Anthropic and is rate limited.',
+      'Sends the submitted role text to OpenAI and is rate limited.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -525,7 +528,7 @@ async function runCompareRole(
     );
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!hasFitModelCredentials()) {
     return toolError(
       'The comparison model is not configured on this deployment. Use ' +
         'search_work and get_project instead.'

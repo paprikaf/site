@@ -96,10 +96,28 @@
 .featured-cue {
   font-size: var(--text-meta);
   color: var(--muted);
-}
-.featured-row:is(:hover, :focus-visible) .featured-cue {
-  color: var(--ink);
   text-decoration: underline;
+  text-decoration-color: transparent;
+}
+.featured-row:focus-visible .featured-cue {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .featured-row:hover {
+    background-color: var(--surface);
+  }
+  .featured-row:hover .featured-cue {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .featured-cue {
+    transition:
+      color var(--feedback),
+      text-decoration-color var(--feedback);
+  }
 }
 #work {
   padding-bottom: 1.25rem;

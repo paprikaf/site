@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { generateFitBrief } from '../../server/role-fit/generation';
+import {
+  generateFitBrief,
+  hasFitModelCredentials,
+} from '../../server/role-fit/generation';
 
 type RoleFitEvalFixture = {
   name: string;
@@ -58,9 +61,9 @@ const liveDescribe =
 
 liveDescribe('role-fit live semantic evaluations', () => {
   beforeAll(() => {
-    if (!process.env.ANTHROPIC_API_KEY) {
+    if (!hasFitModelCredentials()) {
       throw new Error(
-        'RUN_ROLE_FIT_EVALS=1 requires ANTHROPIC_API_KEY to run live evaluations.'
+        'RUN_ROLE_FIT_EVALS=1 requires OPENAI_API_KEY or AI_GATEWAY_API_KEY to run live evaluations.'
       );
     }
   });

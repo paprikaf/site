@@ -128,6 +128,7 @@ using a systemd-managed `DOCKER-USER` Cloudflare-only allowlist, configured
 Cloudflare Full (strict) origin TLS, put admin access behind SSH port-forwarding
 with a forced-command deploy key, and automated encrypted backups.
 
+Public site: https://www.numedia.tn/
 Public source: https://paprikaf.com/work?project=numedia
 
 ### Nomad

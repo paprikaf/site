@@ -68,7 +68,7 @@ export function WaitPlate({
         <div className="wait-plate__body">
           <div role="status" aria-atomic="true">
             <span className="wait-plate__label">
-              <LoaderCircle className="role-fit__spinner" aria-hidden="true" />
+              <LoaderCircle className="busy-spinner" aria-hidden="true" />
               <span>{label}…</span>
             </span>
             <span className="wait-plate__count">
